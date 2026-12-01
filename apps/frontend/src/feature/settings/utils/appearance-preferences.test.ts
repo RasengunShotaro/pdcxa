@@ -14,6 +14,7 @@ describe("保存された表示の設定を読む", () => {
       reduceTransparency: false,
       reduceMotion: false,
       backdrop: "sky",
+      backdropSpeed: 1,
     });
   });
 
@@ -35,6 +36,7 @@ describe("保存された表示の設定を読む", () => {
       reduceTransparency: false,
       reduceMotion: false,
       backdrop: "sky",
+      backdropSpeed: 1,
     });
   });
 
@@ -68,6 +70,24 @@ describe("保存された表示の設定を読む", () => {
 
     expect(settings.backdrop).toBe("sky");
   });
+
+  it("背景の速さを選ぶ前に保存した設定は、普通の速さで開く", () => {
+    const settings = 保存された表示の設定を読む('{"backdrop":"sky"}');
+
+    expect(settings.backdropSpeed).toBe(1);
+  });
+
+  it("選んだ背景の速さを戻す", () => {
+    const settings = 保存された表示の設定を読む('{"backdropSpeed":120}');
+
+    expect(settings.backdropSpeed).toBe(120);
+  });
+
+  it("数でない背景の速さが保存されていたら、普通の速さで開く", () => {
+    const settings = 保存された表示の設定を読む('{"backdropSpeed":"crazy"}');
+
+    expect(settings.backdropSpeed).toBe(1);
+  });
 });
 
 describe("表示の設定を保存できる形にする", () => {
@@ -76,12 +96,14 @@ describe("表示の設定を保存できる形にする", () => {
       reduceTransparency: true,
       reduceMotion: true,
       backdrop: "plain",
+      backdropSpeed: 120,
     });
 
     expect(保存された表示の設定を読む(saved)).toEqual({
       reduceTransparency: true,
       reduceMotion: true,
       backdrop: "plain",
+      backdropSpeed: 120,
     });
   });
 });
