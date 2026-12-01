@@ -24,8 +24,6 @@ const VIEW_PITCH = (36 * Math.PI) / 180;
 const SUN_AZIMUTH = (-34 * Math.PI) / 180;
 const SUN_ELEVATION = (66 * Math.PI) / 180;
 const NIGHT_TURN_PERIOD_SECONDS = 260;
-const METEOR_SECONDS = 0.95;
-const METEOR_CHANCE = 0.7;
 const POINTER_EASE_MS = 900;
 const FULL_TURN = 2 * Math.PI;
 const STAR_TURN_RADIANS_PER_SECOND = FULL_TURN / 86164;
@@ -60,13 +58,6 @@ export interface MotionAmounts {
   readonly starTwinkle: number;
   readonly meteorSlotSeconds: number;
   readonly pointerReach: number;
-}
-
-export interface Meteor {
-  readonly from: Point;
-  readonly to: Point;
-  readonly progress: number;
-  readonly intensity: number;
 }
 
 export const computeRenderSize = ({
@@ -197,6 +188,17 @@ export const starTrailSpan = (speed: number): number =>
 
 const CRAZY_TRAIL_SPAN = starTrailSpan(SKY_SPEED_CRAZY);
 
+export const MIN_TRAIL_SPAN = 0.0005;
+export const FULL_TRAIL_SPAN = 0.01;
+
+export const starTrailWeight = (span: number): number => {
+  const progress = Math.min(
+    1,
+    Math.max(0, (span - MIN_TRAIL_SPAN) / (FULL_TRAIL_SPAN - MIN_TRAIL_SPAN)),
+  );
+  return progress * progress * (3 - 2 * progress);
+};
+
 export const faintStarFade = (span: number): number => {
   const progress = Math.min(1, Math.max(0, span / CRAZY_TRAIL_SPAN));
   const eased = progress * progress * (3 - 2 * progress);
@@ -301,47 +303,6 @@ export const easePointer = ({
   };
 };
 
-const hashUnit = ({
-  slot,
-  salt,
-}: {
-  readonly slot: number;
-  readonly salt: number;
-}): number => {
-  const mixed = Math.imul(slot ^ (salt * 0x9e3779b1), 0x85ebca6b);
-  const scrambled = Math.imul(mixed ^ (mixed >>> 13), 0xc2b2ae35);
-  return ((scrambled ^ (scrambled >>> 16)) >>> 0) / 4294967296;
-};
-
-const NO_METEOR: Meteor = {
-  from: { x: 0, y: 0 },
-  to: { x: 0, y: 0 },
-  progress: 0,
-  intensity: 0,
-};
-
-export const meteorAt = (time: number): Meteor => {
-  const slotSeconds = MOTION.meteorSlotSeconds;
-  const slot = Math.floor(time / slotSeconds);
-  const unit = (salt: number): number => hashUnit({ slot, salt });
-  if (unit(1) > METEOR_CHANCE) return NO_METEOR;
-  const startsAt =
-    slot * slotSeconds + unit(2) * (slotSeconds - METEOR_SECONDS);
-  const progress = (time - startsAt) / METEOR_SECONDS;
-  if (progress <= 0 || progress >= 1) return NO_METEOR;
-  const from = { x: 0.12 + 0.76 * unit(3), y: 0.06 + 0.38 * unit(4) };
-  const heading = unit(5) < 0.5 ? -1 : 1;
-  const slope = 0.35 + 0.5 * unit(6);
-  const length = 0.16 + 0.14 * unit(7);
-  const run = length / Math.hypot(1, slope);
-  return {
-    from,
-    to: { x: from.x + heading * run, y: from.y + slope * run },
-    progress,
-    intensity: 0.55 + 0.45 * unit(8),
-  };
-};
-
 const viewAndSun = (aspect: number): readonly number[] => {
   const view = computeSkyView(aspect);
   const sun = directionFromAngles({
@@ -384,7 +345,6 @@ export const packFrameUniforms = ({
   readonly starTurn: number;
   readonly speed: number;
 }): Float32Array<ArrayBuffer> => {
-  const meteor = meteorAt(time);
   const trailSpan = starTrailSpan(speed);
   const uniforms = new Float32Array(FRAME_UNIFORM_FLOAT_COUNT);
   uniforms.set([
@@ -402,12 +362,12 @@ export const packFrameUniforms = ({
     pointer.y,
     MOTION.starTwinkle,
     nightTurn(time) + starTurn,
-    meteor.from.x,
-    meteor.from.y,
-    meteor.to.x,
-    meteor.to.y,
-    meteor.progress,
-    meteor.intensity,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     trailSpan,
     faintStarFade(trailSpan),
   ]);

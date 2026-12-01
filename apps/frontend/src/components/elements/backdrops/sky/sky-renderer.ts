@@ -4,6 +4,7 @@ import {
   type ColumnRect,
   type LayerSize,
 } from "./sky-layers";
+import { MAX_METEORS } from "./sky-meteors";
 import {
   ATMOSPHERE_FRAGMENT_GLSL,
   NOISE_FRAGMENT_GLSL,
@@ -30,6 +31,7 @@ export interface SkyRenderer {
   }) => void;
   readonly renderFrame: (input: {
     readonly uniforms: Float32Array;
+    readonly meteors: Float32Array;
     readonly previousLayer: number;
     readonly nextLayer: number;
   }) => void;
@@ -401,7 +403,7 @@ export const createSkyRenderer = (
       gl.disable(gl.SCISSOR_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     },
-    renderFrame: ({ uniforms, previousLayer, nextLayer }) => {
+    renderFrame: ({ uniforms, meteors, previousLayer, nextLayer }) => {
       if (state.destroyed || gl.isContextLost()) return;
       const nightShare = uniforms[3] ?? 0;
       if (nightShare > 0 && !state.galaxy) {
@@ -438,8 +440,14 @@ export const createSkyRenderer = (
       gl.uniform4fv(frameAt("uSun"), uniforms, 8, 4);
       gl.uniform4fv(frameAt("uBlend"), uniforms, 12, 4);
       gl.uniform4fv(frameAt("uPointer"), uniforms, 16, 4);
-      gl.uniform4fv(frameAt("uMeteorPath"), uniforms, 20, 4);
       gl.uniform4fv(frameAt("uMeteorState"), uniforms, 24, 4);
+      gl.uniform4fv(frameAt("uMeteorPaths"), meteors, 0, MAX_METEORS * 4);
+      gl.uniform4fv(
+        frameAt("uMeteorLooks"),
+        meteors,
+        MAX_METEORS * 4,
+        MAX_METEORS * 4,
+      );
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     destroy: () => {

@@ -19,6 +19,8 @@ import {
   SKY_OVERSCAN,
   type SkyMotion,
   sceneTime,
+  starTrailSpan,
+  starTrailWeight,
 } from "./sky-frame";
 import {
   advanceCloudFade,
@@ -39,6 +41,11 @@ import {
   type SnapshotProgress,
   snapshotPose,
 } from "./sky-layers";
+import {
+  advanceMeteorClock,
+  packMeteorUniforms,
+  visibleMeteors,
+} from "./sky-meteors";
 import { createSkyRenderer, type SkyRenderer } from "./sky-renderer";
 import { resolveSkySpeed, SKY_SPEED_NORMAL } from "./sky-speed";
 
@@ -82,6 +89,7 @@ interface SceneState {
   shownStepSeconds: number;
   speed: number;
   starTurn: number;
+  meteorClock: number;
   progress: SnapshotProgress;
   completedSnapshots: number;
   cloudFade: number;
@@ -138,6 +146,7 @@ export const startSkyScene = ({
     shownStepSeconds: cloudStepSeconds(SKY_SPEED_NORMAL),
     speed: SKY_SPEED_NORMAL,
     starTurn: 0,
+    meteorClock: 0,
     progress: START,
     completedSnapshots: 0,
     cloudFade: 0,
@@ -273,6 +282,20 @@ export const startSkyScene = ({
     state.lastFrameAt = now;
     state.speed = speed;
     state.starTurn = advanceStarTurn({ angle: state.starTurn, speed, deltaMs });
+    state.meteorClock = advanceMeteorClock({
+      clock: state.meteorClock,
+      speed,
+      deltaMs,
+    });
+    const meteors = packMeteorUniforms(
+      motion === "animate"
+        ? visibleMeteors({
+            clock: state.meteorClock,
+            speed,
+            trailWeight: starTrailWeight(starTrailSpan(speed)),
+          })
+        : [],
+    );
     state.mode =
       motion === "animate"
         ? advanceMode({ current: state.mode, target, deltaMs })
@@ -322,6 +345,7 @@ export const startSkyScene = ({
         starTurn: state.starTurn,
         speed,
       }),
+      meteors,
       previousLayer: state.roles.previous,
       nextLayer: state.roles.next,
     });

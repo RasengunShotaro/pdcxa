@@ -1,4 +1,5 @@
-import { SKY_OVERSCAN } from "./sky-frame";
+import { FULL_TRAIL_SPAN, MIN_TRAIL_SPAN, SKY_OVERSCAN } from "./sky-frame";
+import { MAX_METEORS } from "./sky-meteors";
 import { CLOUD_RADIANCE_RANGE, VIEW_GLSL } from "./sky-shader-common";
 import {
   GALAXY_LATITUDE_EXTENT,
@@ -6,8 +7,6 @@ import {
   GALAXY_RADIANCE_RANGE,
 } from "./sky-shader-galaxy";
 
-const MIN_TRAIL_SPAN = "0.0005";
-const FULL_TRAIL_SPAN = "0.01";
 const MAX_TRAIL_STEPS = 40;
 const TRAIL_SEGMENT_PX = "20.0";
 const TRAIL_TAIL_BRIGHTNESS = "0.55";
@@ -61,7 +60,7 @@ vec3 starInCell(ivec2 cell, vec2 gridFrom, vec2 gridTo, float cellSize, float pr
   float flux = STAR_GAIN * fluxRange.x * pow(rank, -1.0 / STAR_COUNT_SLOPE);
   float t = uFrame.z;
   float wave = sin(t * (1.3 + 3.0 * r2.x) + 6.2832 * r2.y) * sin(t * (0.41 + 1.0 * r2.w) + 6.2832 * r.y);
-  flux *= 1.0 + shimmer * wave;
+  flux *= 1.0 + shimmer * (1.0 - trail) * wave;
   float spread = 1.0 + trail * ${TRAIL_WIDTH_GAIN} * log(1.0 + flux);
   float core = exp(-distSquared * 2.4 / (spread * spread));
   float halo = 0.011 / pow(1.0 + distSquared * 0.22, 1.5);
@@ -82,7 +81,7 @@ vec2 skyPointAt(vec2 screen, vec2 aspect, float angle) {
 
 vec3 trailedStarLayer(vec2 screen, vec2 aspect, float layerTurn, vec2 layerOffset, float cellSize, float presence, float crowdWeight, vec2 fluxRange, uint seed, float shimmer) {
   float span = uMeteorState.z;
-  float trail = smoothstep(${MIN_TRAIL_SPAN}, ${FULL_TRAIL_SPAN}, span);
+  float trail = smoothstep(${MIN_TRAIL_SPAN.toFixed(4)}, ${FULL_TRAIL_SPAN.toFixed(4)}, span);
   vec2 nowGrid = (turn(skyPointAt(screen, aspect, uPointer.w), layerTurn) + layerOffset) / cellSize;
   vec3 result = starInCell(ivec2(floor(nowGrid)), nowGrid, nowGrid, cellSize, presence, crowdWeight, layerTurn, layerOffset, fluxRange, seed, shimmer, trail);
   if (trail <= 0.0) return result;
@@ -118,22 +117,28 @@ vec3 milkyWay(vec3 rd, out float richness) {
 }
 
 vec3 meteor(vec2 screen, vec2 aspect) {
-  if (uMeteorState.y <= 0.0) return vec3(0.0);
-  float progress = uMeteorState.x;
   vec2 p = screen * aspect;
-  vec2 from = uMeteorPath.xy * aspect;
-  vec2 to = uMeteorPath.zw * aspect;
-  vec2 head = mix(from, to, progress);
-  vec2 tail = mix(from, to, max(0.0, progress - 0.38));
-  vec2 segment = head - tail;
-  float along = clamp(dot(p - tail, segment) / max(dot(segment, segment), 1.0e-8), 0.0, 1.0);
-  float dist = length(p - (tail + segment * along));
   float width = 0.55 * uSun.w / uFrame.y;
-  float streak = exp(-dist * dist / (2.0 * width * width)) * along * along;
-  vec2 toHead = p - head;
-  float glow = 0.5 * exp(-dot(toHead, toHead) / (10.0 * width * width));
-  vec3 tint = mix(vec3(0.55, 0.95, 0.80), vec3(0.92, 0.95, 1.0), along);
-  return tint * (streak + glow) * sin(3.14159265 * progress) * uMeteorState.y * 1.6;
+  vec3 light = vec3(0.0);
+  for (int index = 0; index < ${MAX_METEORS}; index++) {
+    vec4 look = uMeteorLooks[index];
+    if (look.z <= 0.0) continue;
+    vec4 path = uMeteorPaths[index];
+    vec2 from = path.xy * aspect;
+    vec2 to = path.zw * aspect;
+    vec2 head = mix(from, to, look.x);
+    vec2 tail = mix(from, to, look.y);
+    vec2 segment = head - tail;
+    float along = clamp(dot(p - tail, segment) / max(dot(segment, segment), 1.0e-8), 0.0, 1.0);
+    float dist = length(p - (tail + segment * along));
+    float shape = mix(0.35 + 0.65 * along, along * along, look.w);
+    float streak = exp(-dist * dist / (2.0 * width * width)) * shape;
+    vec2 toHead = p - head;
+    float glow = 0.5 * exp(-dot(toHead, toHead) / (10.0 * width * width)) * look.w;
+    vec3 tint = mix(vec3(0.55, 0.95, 0.80), vec3(0.92, 0.95, 1.0), along);
+    light += tint * (streak + glow) * look.z * 1.6;
+  }
+  return light;
 }
 
 vec3 nightScene(vec2 screen, vec3 fixedRay) {
@@ -184,8 +189,9 @@ precision highp sampler3D;
 uniform vec4 uFrame;
 uniform vec4 uBlend;
 uniform vec4 uPointer;
-uniform vec4 uMeteorPath;
 uniform vec4 uMeteorState;
+uniform vec4 uMeteorPaths[${MAX_METEORS}];
+uniform vec4 uMeteorLooks[${MAX_METEORS}];
 uniform sampler3D uNoise;
 uniform sampler2D uSky;
 uniform sampler2D uPreviousClouds;

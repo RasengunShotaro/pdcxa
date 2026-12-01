@@ -10,7 +10,6 @@ import {
   frameInterval,
   isSoftwareRenderer,
   MOTION_INTENSITY,
-  meteorAt,
   motionAmounts,
   needsResize,
   nextRenderScale,
@@ -19,6 +18,7 @@ import {
   resolveMotion,
   sceneTime,
   starTrailSpan,
+  starTrailWeight,
 } from "./sky-frame";
 
 const aFrame = (
@@ -233,33 +233,23 @@ describe("computeSkyView", () => {
   });
 });
 
-describe("meteorAt", () => {
-  const samples = Array.from({ length: 6000 }, (_, index) =>
-    meteorAt(index * 0.05),
-  );
-  const visible = samples.filter((meteor) => meteor.intensity > 0);
+describe("starTrailWeight", () => {
+  it("普通の速さでは早回しの効きが 0 になる", () => {
+    const weight = starTrailWeight(starTrailSpan(1));
 
-  it("流れ星はときどき現れ、常には出ていない", () => {
-    const share = visible.length / samples.length;
-
-    expect(share).toBeGreaterThan(0.01);
-    expect(share).toBeLessThan(0.2);
+    expect(weight).toBe(0);
   });
 
-  it("現れている間は、空の上半分から下向きに進む", () => {
-    expect(
-      visible.every(
-        (meteor) =>
-          meteor.progress > 0 &&
-          meteor.progress < 1 &&
-          meteor.from.y < 0.5 &&
-          meteor.to.y > meteor.from.y,
-      ),
-    ).toBe(true);
+  it("CRAZY では早回しが目いっぱい効く", () => {
+    const weight = starTrailWeight(starTrailSpan(1440));
+
+    expect(weight).toBe(1);
   });
 
-  it("同じ時刻なら同じ流れ星になる", () => {
-    expect(meteorAt(123.4)).toEqual(meteorAt(123.4));
+  it("普通を少し外した 2 倍では、早回しはほとんど効かない", () => {
+    const weight = starTrailWeight(starTrailSpan(2));
+
+    expect(weight).toBeLessThan(0.05);
   });
 });
 
