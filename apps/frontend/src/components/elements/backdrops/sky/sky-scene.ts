@@ -1,6 +1,7 @@
 import {
   adaptFrameLoad,
   advanceMode,
+  advanceStarTurn,
   computeRenderSize,
   easePointer,
   frameInterval,
@@ -18,6 +19,8 @@ import {
   SKY_OVERSCAN,
   type SkyMotion,
   sceneTime,
+  starTrailSpan,
+  starTrailWeight,
 } from "./sky-frame";
 import {
   advanceCloudFade,
@@ -25,6 +28,7 @@ import {
   blendOf,
   blendTurns,
   CLOUD_COLUMN_COUNT,
+  cloudStepSeconds,
   columnRect,
   computeAtmosphereSize,
   computeCloudLayerSize,
@@ -37,7 +41,13 @@ import {
   type SnapshotProgress,
   snapshotPose,
 } from "./sky-layers";
+import {
+  advanceMeteorClock,
+  packMeteorUniforms,
+  visibleMeteors,
+} from "./sky-meteors";
 import { createSkyRenderer, type SkyRenderer } from "./sky-renderer";
+import { resolveSkySpeed, SKY_SPEED_NORMAL } from "./sky-speed";
 
 const MAX_FRAME_DELTA_MS = 250;
 const FIRST_SNAPSHOT_COLUMNS_PER_FRAME = 1;
@@ -74,7 +84,12 @@ interface SceneState {
   layerSize: LayerSize | null;
   cloudDetail: number;
   roles: LayerRoles;
-  snapshot: number;
+  cloudSeconds: number;
+  workStepSeconds: number;
+  shownStepSeconds: number;
+  speed: number;
+  starTurn: number;
+  meteorClock: number;
   progress: SnapshotProgress;
   completedSnapshots: number;
   cloudFade: number;
@@ -98,11 +113,14 @@ export const startSkyScene = ({
 
   const root = document.documentElement;
   const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
+  const readSpeed = (): number =>
+    resolveSkySpeed(Number(root.dataset.skySpeed ?? SKY_SPEED_NORMAL));
   const readMotion = (): SkyMotion =>
     resolveMotion({
       reduceMotion:
         reducedMotion.matches || root.classList.contains("reduce-motion"),
       reduceTransparency: root.classList.contains("reduce-transparency"),
+      speed: readSpeed(),
     });
   const readTarget = (): number => (root.classList.contains("dark") ? 1 : 0);
 
@@ -123,7 +141,12 @@ export const startSkyScene = ({
     layerSize: null,
     cloudDetail: 1,
     roles: initialLayerRoles(),
-    snapshot: 0,
+    cloudSeconds: 0,
+    workStepSeconds: cloudStepSeconds(SKY_SPEED_NORMAL),
+    shownStepSeconds: cloudStepSeconds(SKY_SPEED_NORMAL),
+    speed: SKY_SPEED_NORMAL,
+    starTurn: 0,
+    meteorClock: 0,
     progress: START,
     completedSnapshots: 0,
     cloudFade: 0,
@@ -195,7 +218,7 @@ export const startSkyScene = ({
     readonly count: number;
   }): void => {
     const pose = snapshotPose({
-      snapshot: state.snapshot,
+      cloudSeconds: state.cloudSeconds,
       panRadiansPerSecond: MOTION.panRadiansPerSecond,
     });
     const uniforms = packCloudUniforms({
@@ -221,7 +244,9 @@ export const startSkyScene = ({
       completedSnapshots: state.completedSnapshots,
     });
     state.completedSnapshots += 1;
-    state.snapshot += 1;
+    state.shownStepSeconds = state.workStepSeconds;
+    state.workStepSeconds = cloudStepSeconds(state.speed);
+    state.cloudSeconds += state.workStepSeconds;
     state.progress = START;
   };
 
@@ -252,8 +277,25 @@ export const startSkyScene = ({
     if (!renderer) return;
     const motion = readMotion();
     const target = readTarget();
+    const speed = motion === "animate" ? readSpeed() : 0;
     const deltaMs = Math.min(MAX_FRAME_DELTA_MS, now - state.lastFrameAt);
     state.lastFrameAt = now;
+    state.speed = speed;
+    state.starTurn = advanceStarTurn({ angle: state.starTurn, speed, deltaMs });
+    state.meteorClock = advanceMeteorClock({
+      clock: state.meteorClock,
+      speed,
+      deltaMs,
+    });
+    const meteors = packMeteorUniforms(
+      motion === "animate"
+        ? visibleMeteors({
+            clock: state.meteorClock,
+            speed,
+            trailWeight: starTrailWeight(starTrailSpan(speed)),
+          })
+        : [],
+    );
     state.mode =
       motion === "animate"
         ? advanceMode({ current: state.mode, target, deltaMs })
@@ -287,6 +329,7 @@ export const startSkyScene = ({
       blend,
       hasMotion,
       panRadiansPerSecond: MOTION.panRadiansPerSecond,
+      stepSeconds: state.shownStepSeconds,
     });
     renderer.renderFrame({
       uniforms: packFrameUniforms({
@@ -299,7 +342,10 @@ export const startSkyScene = ({
         turnToPrevious: turns.toPrevious,
         turnToNext: turns.toNext,
         pointer: state.pointer,
+        starTurn: state.starTurn,
+        speed,
       }),
+      meteors,
       previousLayer: state.roles.previous,
       nextLayer: state.roles.next,
     });
@@ -388,7 +434,10 @@ export const startSkyScene = ({
   };
 
   const classObserver = new MutationObserver(invalidate);
-  classObserver.observe(root, { attributes: true, attributeFilter: ["class"] });
+  classObserver.observe(root, {
+    attributes: true,
+    attributeFilter: ["class", "data-sky-speed"],
+  });
   reducedMotion.addEventListener("change", invalidate);
   window.addEventListener("resize", invalidate);
   document.addEventListener("visibilitychange", invalidate);

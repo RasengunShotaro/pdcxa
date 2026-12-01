@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   保存された表示の設定を読む,
   描く背景を決める,
+  背景の速さを変えられない理由,
   表示の設定で切り替える見た目,
   表示の設定を保存できる形にする,
 } from "./appearance-preferences";
@@ -14,6 +15,7 @@ describe("保存された表示の設定を読む", () => {
       reduceTransparency: false,
       reduceMotion: false,
       backdrop: "sky",
+      backdropSpeed: 1,
     });
   });
 
@@ -35,6 +37,7 @@ describe("保存された表示の設定を読む", () => {
       reduceTransparency: false,
       reduceMotion: false,
       backdrop: "sky",
+      backdropSpeed: 1,
     });
   });
 
@@ -68,6 +71,24 @@ describe("保存された表示の設定を読む", () => {
 
     expect(settings.backdrop).toBe("sky");
   });
+
+  it("背景の速さを選ぶ前に保存した設定は、普通の速さで開く", () => {
+    const settings = 保存された表示の設定を読む('{"backdrop":"sky"}');
+
+    expect(settings.backdropSpeed).toBe(1);
+  });
+
+  it("選んだ背景の速さを戻す", () => {
+    const settings = 保存された表示の設定を読む('{"backdropSpeed":120}');
+
+    expect(settings.backdropSpeed).toBe(120);
+  });
+
+  it("数でない背景の速さが保存されていたら、普通の速さで開く", () => {
+    const settings = 保存された表示の設定を読む('{"backdropSpeed":"crazy"}');
+
+    expect(settings.backdropSpeed).toBe(1);
+  });
 });
 
 describe("表示の設定を保存できる形にする", () => {
@@ -76,12 +97,14 @@ describe("表示の設定を保存できる形にする", () => {
       reduceTransparency: true,
       reduceMotion: true,
       backdrop: "plain",
+      backdropSpeed: 120,
     });
 
     expect(保存された表示の設定を読む(saved)).toEqual({
       reduceTransparency: true,
       reduceMotion: true,
       backdrop: "plain",
+      backdropSpeed: 120,
     });
   });
 });
@@ -103,6 +126,49 @@ describe("描く背景を決める", () => {
     });
 
     expect(backdrop).toBe("sky");
+  });
+});
+
+describe("背景の速さを変えられない理由", () => {
+  const 空を止める設定 = (
+    overrides: Partial<Parameters<typeof 背景の速さを変えられない理由>[0]> = {},
+  ) => ({
+    reduceMotion: false,
+    reduceTransparency: false,
+    systemReduceMotion: false,
+    ...overrides,
+  });
+
+  it("動きを減らしていなければ、速さを変えられる", () => {
+    const reason = 背景の速さを変えられない理由(空を止める設定());
+
+    expect(reason).toBeNull();
+  });
+
+  it("端末の設定で動きを減らしていると、端末の設定で止まっていることを理由に挙げる", () => {
+    const reason = 背景の速さを変えられない理由(
+      空を止める設定({ systemReduceMotion: true }),
+    );
+
+    expect(reason).toBe(
+      "端末の設定で動きが減らされているため、空は止まっています",
+    );
+  });
+
+  it("透明度を下げていると、空を描いていないことを理由に挙げる", () => {
+    const reason = 背景の速さを変えられない理由(
+      空を止める設定({ reduceTransparency: true }),
+    );
+
+    expect(reason).toBe("透明度を下げるがオンのあいだは、空を描いていません");
+  });
+
+  it("視差効果を減らしていると、空が止まっていることを理由に挙げる", () => {
+    const reason = 背景の速さを変えられない理由(
+      空を止める設定({ reduceMotion: true }),
+    );
+
+    expect(reason).toBe("視差効果を減らすがオンのあいだは、空は止まっています");
   });
 });
 

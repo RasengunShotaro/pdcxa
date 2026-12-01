@@ -5,6 +5,8 @@ import {
   blendOf,
   blendTurns,
   CLOUD_COLUMN_COUNT,
+  CLOUD_SPEED_LIMIT,
+  cloudStepSeconds,
   columnRect,
   computeAtmosphereSize,
   computeCloudLayerSize,
@@ -104,12 +106,35 @@ describe("雲の描き足しの進み方", () => {
     expect(end).toBe(1);
   });
 
-  it("次の 1 枚ほど後の時刻と、先へ回した向きで描く", () => {
-    const first = snapshotPose({ snapshot: 0, panRadiansPerSecond: 0.002 });
-    const second = snapshotPose({ snapshot: 1, panRadiansPerSecond: 0.002 });
+  it("雲の時間が進んだ 1 枚は、後の時刻と先へ回した向きで描く", () => {
+    const first = snapshotPose({ cloudSeconds: 0, panRadiansPerSecond: 0.002 });
+    const second = snapshotPose({
+      cloudSeconds: 4,
+      panRadiansPerSecond: 0.002,
+    });
 
     expect(second.time).toBeGreaterThan(first.time);
     expect(second.pan).toBeGreaterThan(first.pan);
+  });
+});
+
+describe("cloudStepSeconds", () => {
+  it("普通の速さでは 1 枚ごとに雲の時間を 4 秒進める", () => {
+    const step = cloudStepSeconds(1);
+
+    expect(step).toBe(4);
+  });
+
+  it("普通より遅いと、1 枚ごとの雲の時間も短くなる", () => {
+    const step = cloudStepSeconds(0.5);
+
+    expect(step).toBe(2);
+  });
+
+  it("CRAZY でも雲は上限の速さで頭打ちになる", () => {
+    const step = cloudStepSeconds(1440);
+
+    expect(step).toBe(cloudStepSeconds(CLOUD_SPEED_LIMIT));
   });
 });
 
@@ -119,6 +144,7 @@ describe("blendTurns", () => {
       blend: 0.25,
       hasMotion: true,
       panRadiansPerSecond: 0.002,
+      stepSeconds: 4,
     });
 
     expect(turns.toPrevious).toBeGreaterThan(0);
@@ -126,11 +152,23 @@ describe("blendTurns", () => {
     expect(turns.toPrevious - turns.toNext).toBeCloseTo(0.008, 6);
   });
 
+  it("2 枚の間の雲の時間が長いほど、合わせる回転も大きくなる", () => {
+    const turns = blendTurns({
+      blend: 0.25,
+      hasMotion: true,
+      panRadiansPerSecond: 0.002,
+      stepSeconds: 32,
+    });
+
+    expect(turns.toPrevious - turns.toNext).toBeCloseTo(0.064, 6);
+  });
+
   it("まだ 1 枚しか無いときは回さない", () => {
     const turns = blendTurns({
       blend: 0.5,
       hasMotion: false,
       panRadiansPerSecond: 0.002,
+      stepSeconds: 4,
     });
 
     expect(turns).toEqual({ toPrevious: 0, toNext: 0 });

@@ -1,5 +1,6 @@
 export const CLOUD_LAYER_COUNT = 3;
 export const CLOUD_COLUMN_COUNT = 48;
+export const CLOUD_SPEED_LIMIT = 8;
 
 const CLOUD_PIXELS_PER_CSS_PIXEL = 1.5;
 const MAX_CLOUD_EDGE = 2880;
@@ -77,15 +78,18 @@ export const columnRect = ({
   return { x: start, width: end - start };
 };
 
+export const cloudStepSeconds = (speed: number): number =>
+  SNAPSHOT_SECONDS * Math.min(Math.max(0, speed), CLOUD_SPEED_LIMIT);
+
 export const snapshotPose = ({
-  snapshot,
+  cloudSeconds,
   panRadiansPerSecond,
 }: {
-  readonly snapshot: number;
+  readonly cloudSeconds: number;
   readonly panRadiansPerSecond: number;
 }): SnapshotPose => ({
-  time: SNAPSHOT_START_SECONDS + snapshot * SNAPSHOT_SECONDS,
-  pan: snapshot * SNAPSHOT_SECONDS * panRadiansPerSecond,
+  time: SNAPSHOT_START_SECONDS + cloudSeconds,
+  pan: cloudSeconds * panRadiansPerSecond,
 });
 
 export const advanceProgress = (
@@ -112,13 +116,15 @@ export const blendTurns = ({
   blend,
   hasMotion,
   panRadiansPerSecond,
+  stepSeconds,
 }: {
   readonly blend: number;
   readonly hasMotion: boolean;
   readonly panRadiansPerSecond: number;
+  readonly stepSeconds: number;
 }): { readonly toPrevious: number; readonly toNext: number } => {
   if (!hasMotion) return { toPrevious: 0, toNext: 0 };
-  const step = SNAPSHOT_SECONDS * panRadiansPerSecond;
+  const step = stepSeconds * panRadiansPerSecond;
   const clamped = Math.min(1, Math.max(0, blend));
   return { toPrevious: clamped * step, toNext: (clamped - 1) * step };
 };
