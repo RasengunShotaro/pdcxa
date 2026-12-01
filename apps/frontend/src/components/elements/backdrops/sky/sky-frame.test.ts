@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   adaptFrameLoad,
   advanceMode,
+  advanceStarTurn,
   computeRenderSize,
   computeSkyView,
   FRAME_UNIFORM_FLOAT_COUNT,
+  faintStarFade,
   frameInterval,
   isSoftwareRenderer,
   MOTION_INTENSITY,
@@ -16,7 +18,25 @@ import {
   pointerParallax,
   resolveMotion,
   sceneTime,
+  starTrailSpan,
 } from "./sky-frame";
+
+const aFrame = (
+  overrides: Partial<Parameters<typeof packFrameUniforms>[0]> = {},
+): Parameters<typeof packFrameUniforms>[0] => ({
+  size: { width: 2880, height: 1800 },
+  time: 12,
+  mode: 1,
+  pixelRatio: 2,
+  blend: 0.5,
+  cloudFade: 1,
+  turnToPrevious: 0,
+  turnToNext: 0,
+  pointer: { x: 0, y: 0 },
+  starTurn: 0,
+  speed: 1,
+  ...overrides,
+});
 
 describe("computeRenderSize", () => {
   it("高精細な画面では、星がぼやけないよう画素比 2 の等倍で描く", () => {
@@ -113,14 +133,36 @@ describe("描画の間引き", () => {
 describe("動きの設定", () => {
   it("透明度を下げる設定では描かず、動きを減らす設定では静止画にする", () => {
     expect(
-      resolveMotion({ reduceMotion: true, reduceTransparency: true }),
+      resolveMotion({
+        reduceMotion: true,
+        reduceTransparency: true,
+        speed: 1,
+      }),
     ).toBe("off");
     expect(
-      resolveMotion({ reduceMotion: true, reduceTransparency: false }),
+      resolveMotion({
+        reduceMotion: true,
+        reduceTransparency: false,
+        speed: 1,
+      }),
     ).toBe("still");
     expect(
-      resolveMotion({ reduceMotion: false, reduceTransparency: false }),
+      resolveMotion({
+        reduceMotion: false,
+        reduceTransparency: false,
+        speed: 1,
+      }),
     ).toBe("animate");
+  });
+
+  it("背景の速さを静止にすると静止画にする", () => {
+    const motion = resolveMotion({
+      reduceMotion: false,
+      reduceTransparency: false,
+      speed: 0,
+    });
+
+    expect(motion).toBe("still");
   });
 
   it("静止画のときは時刻が進まない", () => {
@@ -223,19 +265,73 @@ describe("meteorAt", () => {
 
 describe("packFrameUniforms", () => {
   it("シェーダへ渡す値を決まった個数に詰め、昼夜の混ぜ具合を 0〜1 に収める", () => {
-    const uniforms = packFrameUniforms({
-      size: { width: 2880, height: 1800 },
-      time: 12,
-      mode: 1,
-      pixelRatio: 2,
-      blend: 0.5,
-      cloudFade: 1,
-      turnToPrevious: 0,
-      turnToNext: 0,
-      pointer: { x: 0, y: 0 },
-    });
+    const uniforms = packFrameUniforms(aFrame());
 
     expect(uniforms).toHaveLength(FRAME_UNIFORM_FLOAT_COUNT);
     expect(Array.from(uniforms.slice(0, 4))).toEqual([2880, 1800, 12, 1]);
+  });
+
+  it("時刻 0 では、積み上げた星空の回転角だけがシェーダに渡る", () => {
+    const uniforms = packFrameUniforms(aFrame({ time: 0, starTurn: 1 }));
+
+    expect(uniforms[19]).toBeCloseTo(1);
+  });
+
+  it("CRAZY では軌跡の角度幅をシェーダに渡す", () => {
+    const uniforms = packFrameUniforms(aFrame({ speed: 1440 }));
+
+    expect(uniforms[26]).toBeGreaterThan(0.52);
+  });
+
+  it("普通の速さでは暗い星を薄めない", () => {
+    const uniforms = packFrameUniforms(aFrame({ speed: 1 }));
+
+    expect(uniforms[27]).toBeCloseTo(1);
+  });
+});
+
+describe("星空の回転", () => {
+  it("CRAZY では 15 秒で約 4 分の 1 周する", () => {
+    const angle = advanceStarTurn({ angle: 0, speed: 1440, deltaMs: 15_000 });
+
+    expect(angle).toBeCloseTo(1.575, 2);
+  });
+
+  it("何周しても角度は 1 周の範囲に収まる", () => {
+    const angle = advanceStarTurn({ angle: 6.2, speed: 1440, deltaMs: 1_000 });
+
+    expect(angle).toBeGreaterThanOrEqual(0);
+    expect(angle).toBeLessThan(6.2832);
+  });
+
+  it("止まった空は回らない", () => {
+    const angle = advanceStarTurn({ angle: 0.3, speed: 0, deltaMs: 60_000 });
+
+    expect(angle).toBe(0.3);
+  });
+
+  it("普通の速さでは軌跡が見えない", () => {
+    const span = starTrailSpan(1);
+
+    expect(span).toBeLessThan(0.001);
+  });
+
+  it("CRAZY では軌跡が 30〜45 度の弧になる", () => {
+    const span = starTrailSpan(1440);
+
+    expect(span).toBeGreaterThanOrEqual(0.52);
+    expect(span).toBeLessThanOrEqual(0.79);
+  });
+
+  it("軌跡が無いときは暗い星をそのまま描く", () => {
+    const fade = faintStarFade(0);
+
+    expect(fade).toBe(1);
+  });
+
+  it("CRAZY の軌跡では暗い星を 4 分の 1 まで薄める", () => {
+    const fade = faintStarFade(starTrailSpan(1440));
+
+    expect(fade).toBeCloseTo(0.25, 2);
   });
 });

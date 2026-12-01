@@ -1,3 +1,5 @@
+import { SKY_SPEED_CRAZY } from "./sky-speed";
+
 export const FRAME_UNIFORM_FLOAT_COUNT = 28;
 export const CLOUD_UNIFORM_FLOAT_COUNT = 16;
 export const ATMOSPHERE_UNIFORM_FLOAT_COUNT = 12;
@@ -25,6 +27,10 @@ const NIGHT_TURN_PERIOD_SECONDS = 260;
 const METEOR_SECONDS = 0.95;
 const METEOR_CHANCE = 0.7;
 const POINTER_EASE_MS = 900;
+const FULL_TURN = 2 * Math.PI;
+const STAR_TURN_RADIANS_PER_SECOND = FULL_TURN / 86164;
+const TRAIL_EXPOSURE_SECONDS = 6;
+const FAINT_STAR_FLOOR = 0.25;
 
 export type SkyMotion = "animate" | "still" | "off";
 
@@ -160,12 +166,41 @@ export const isSoftwareRenderer = (rendererName: string): boolean =>
 export const resolveMotion = ({
   reduceMotion,
   reduceTransparency,
+  speed,
 }: {
   readonly reduceMotion: boolean;
   readonly reduceTransparency: boolean;
+  readonly speed: number;
 }): SkyMotion => {
   if (reduceTransparency) return "off";
-  return reduceMotion ? "still" : "animate";
+  return reduceMotion || speed === 0 ? "still" : "animate";
+};
+
+export const advanceStarTurn = ({
+  angle,
+  speed,
+  deltaMs,
+}: {
+  readonly angle: number;
+  readonly speed: number;
+  readonly deltaMs: number;
+}): number => {
+  const next =
+    angle +
+    STAR_TURN_RADIANS_PER_SECOND * speed * (Math.max(0, deltaMs) / 1000);
+  if (next >= 0 && next < FULL_TURN) return next;
+  return ((next % FULL_TURN) + FULL_TURN) % FULL_TURN;
+};
+
+export const starTrailSpan = (speed: number): number =>
+  STAR_TURN_RADIANS_PER_SECOND * Math.max(0, speed) * TRAIL_EXPOSURE_SECONDS;
+
+const CRAZY_TRAIL_SPAN = starTrailSpan(SKY_SPEED_CRAZY);
+
+export const faintStarFade = (span: number): number => {
+  const progress = Math.min(1, Math.max(0, span / CRAZY_TRAIL_SPAN));
+  const eased = progress * progress * (3 - 2 * progress);
+  return 1 - (1 - FAINT_STAR_FLOOR) * eased;
 };
 
 export const advanceMode = ({
@@ -334,6 +369,8 @@ export const packFrameUniforms = ({
   turnToPrevious,
   turnToNext,
   pointer,
+  starTurn,
+  speed,
 }: {
   readonly size: RenderSize;
   readonly time: number;
@@ -344,8 +381,11 @@ export const packFrameUniforms = ({
   readonly turnToPrevious: number;
   readonly turnToNext: number;
   readonly pointer: Point;
+  readonly starTurn: number;
+  readonly speed: number;
 }): Float32Array<ArrayBuffer> => {
   const meteor = meteorAt(time);
+  const trailSpan = starTrailSpan(speed);
   const uniforms = new Float32Array(FRAME_UNIFORM_FLOAT_COUNT);
   uniforms.set([
     size.width,
@@ -361,15 +401,15 @@ export const packFrameUniforms = ({
     pointer.x,
     pointer.y,
     MOTION.starTwinkle,
-    nightTurn(time),
+    nightTurn(time) + starTurn,
     meteor.from.x,
     meteor.from.y,
     meteor.to.x,
     meteor.to.y,
     meteor.progress,
     meteor.intensity,
-    0,
-    0,
+    trailSpan,
+    faintStarFade(trailSpan),
   ]);
   return uniforms;
 };

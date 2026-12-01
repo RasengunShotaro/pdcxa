@@ -103,6 +103,7 @@ export const startSkyScene = ({
       reduceMotion:
         reducedMotion.matches || root.classList.contains("reduce-motion"),
       reduceTransparency: root.classList.contains("reduce-transparency"),
+      speed: 1,
     });
   const readTarget = (): number => (root.classList.contains("dark") ? 1 : 0);
 
@@ -299,6 +300,8 @@ export const startSkyScene = ({
         turnToPrevious: turns.toPrevious,
         turnToNext: turns.toNext,
         pointer: state.pointer,
+        starTurn: 0,
+        speed: 1,
       }),
       previousLayer: state.roles.previous,
       nextLayer: state.roles.next,
