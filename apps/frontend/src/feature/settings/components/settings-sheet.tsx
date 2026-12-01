@@ -186,15 +186,16 @@ export function SettingsSheet({
             </label>
           ))}
         </Segments>
-        <BackdropSpeedField
-          lockedReason={背景の速さを変えられない理由({
-            backdrop,
-            reduceMotion: settings.reduceMotion,
-          })}
-          onCommit={(speed) => update({ backdropSpeed: speed })}
-          onPreview={previewBackdropSpeed}
-          speed={settings.backdropSpeed}
-        />
+        {backdrop === "sky" ? (
+          <BackdropSpeedField
+            lockedReason={背景の速さを変えられない理由({
+              reduceMotion: settings.reduceMotion,
+            })}
+            onCommit={(speed) => update({ backdropSpeed: speed })}
+            onPreview={previewBackdropSpeed}
+            speed={settings.backdropSpeed}
+          />
+        ) : null}
       </SheetGroup>
 
       <SheetGroup title="質感と動き">

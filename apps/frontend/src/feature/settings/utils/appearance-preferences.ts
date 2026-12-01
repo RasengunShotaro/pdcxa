@@ -44,20 +44,11 @@ export const 描く背景を決める = ({
 }): 背景の種類 => (available.includes(backdrop) ? backdrop : 既定の背景);
 
 export const 背景の速さを変えられない理由 = ({
-  backdrop,
   reduceMotion,
 }: {
-  backdrop: 背景の種類;
   reduceMotion: boolean;
-}): string | null => {
-  if (backdrop === "plain") {
-    return "無地の背景は動かないので、速さは変えられません";
-  }
-  if (reduceMotion) {
-    return "視差効果を減らすがオンのあいだは、空は止まっています";
-  }
-  return null;
-};
+}): string | null =>
+  reduceMotion ? "視差効果を減らすがオンのあいだは、空は止まっています" : null;
 
 const 解釈する = (raw: string): unknown => {
   try {

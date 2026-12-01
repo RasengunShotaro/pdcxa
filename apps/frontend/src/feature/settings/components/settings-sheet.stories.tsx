@@ -218,19 +218,18 @@ export const BackdropSpeedLockedByReduceMotion: Story = {
   },
 };
 
-export const BackdropSpeedLockedByPlain: Story = {
-  name: "背景が無地のときは、背景の速さを変えられず、その理由が出る",
+export const BackdropSpeedHiddenOnPlain: Story = {
+  name: "背景が無地のときは、背景の速さを出さない",
   play: async () => {
     const body = within(document.body);
     表示の設定を入れ直す('{"backdrop":"plain"}');
 
-    const slider = await body.findByRole("slider", { name: "背景の速さ" });
+    await body.findByRole("radio", { name: "無地" });
 
-    await waitFor(() => expect(slider).toHaveAttribute("data-disabled"));
     await waitFor(() =>
       expect(
-        body.getByText("無地の背景は動かないので、速さは変えられません"),
-      ).toBeVisible(),
+        body.queryByRole("slider", { name: "背景の速さ" }),
+      ).not.toBeInTheDocument(),
     );
     表示の設定を入れ直す(null);
   },

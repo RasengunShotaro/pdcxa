@@ -130,29 +130,14 @@ describe("描く背景を決める", () => {
 });
 
 describe("背景の速さを変えられない理由", () => {
-  it("空の背景で動きを減らしていなければ、速さを変えられる", () => {
-    const reason = 背景の速さを変えられない理由({
-      backdrop: "sky",
-      reduceMotion: false,
-    });
+  it("動きを減らしていなければ、速さを変えられる", () => {
+    const reason = 背景の速さを変えられない理由({ reduceMotion: false });
 
     expect(reason).toBeNull();
   });
 
-  it("無地の背景では、動かないことを理由に挙げる", () => {
-    const reason = 背景の速さを変えられない理由({
-      backdrop: "plain",
-      reduceMotion: false,
-    });
-
-    expect(reason).toBe("無地の背景は動かないので、速さは変えられません");
-  });
-
   it("視差効果を減らしていると、空が止まっていることを理由に挙げる", () => {
-    const reason = 背景の速さを変えられない理由({
-      backdrop: "sky",
-      reduceMotion: true,
-    });
+    const reason = 背景の速さを変えられない理由({ reduceMotion: true });
 
     expect(reason).toBe("視差効果を減らすがオンのあいだは、空は止まっています");
   });
