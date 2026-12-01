@@ -181,6 +181,23 @@ export const BackdropSpeedToCrazy: Story = {
   },
 };
 
+export const BackdropSpeedStepsWithKeyboard: Story = {
+  name: "普通の位置で右矢印を押すと、普通より少し速くなる",
+  play: async () => {
+    const body = within(document.body);
+    表示の設定を入れ直す(null);
+    const slider = await body.findByRole("slider", { name: "背景の速さ" });
+
+    slider.focus();
+    await userEvent.keyboard("{ArrowRight}");
+
+    await waitFor(() =>
+      expect(slider).toHaveAttribute("aria-valuetext", "約 2 倍"),
+    );
+    表示の設定を入れ直す(null);
+  },
+};
+
 export const BackdropSpeedSaved: Story = {
   name: "背景の速さを左端まで動かすと、静止として覚えておく",
   play: async () => {

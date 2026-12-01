@@ -45,10 +45,24 @@ export const 描く背景を決める = ({
 
 export const 背景の速さを変えられない理由 = ({
   reduceMotion,
+  reduceTransparency,
+  systemReduceMotion,
 }: {
   reduceMotion: boolean;
-}): string | null =>
-  reduceMotion ? "視差効果を減らすがオンのあいだは、空は止まっています" : null;
+  reduceTransparency: boolean;
+  systemReduceMotion: boolean;
+}): string | null => {
+  if (reduceTransparency) {
+    return "透明度を下げるがオンのあいだは、空を描いていません";
+  }
+  if (reduceMotion) {
+    return "視差効果を減らすがオンのあいだは、空は止まっています";
+  }
+  if (systemReduceMotion) {
+    return "端末の設定で動きが減らされているため、空は止まっています";
+  }
+  return null;
+};
 
 const 解釈する = (raw: string): unknown => {
   try {

@@ -11,6 +11,7 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useSignOut } from "@/lib/auth/use-sign-out";
 import { cn } from "@/lib/utils";
 import { useAppearancePreferences } from "../hooks/use-appearance-preferences";
+import { useSystemReducedMotion } from "../hooks/use-system-reduced-motion";
 import {
   描く背景を決める,
   背景の速さを変えられない理由,
@@ -114,6 +115,7 @@ export function SettingsSheet({
   const { signOut } = useSignOut();
   const { theme, setTheme } = useTheme();
   const { settings, update, previewBackdropSpeed } = useAppearancePreferences();
+  const systemReduceMotion = useSystemReducedMotion();
   const backdrop = 描く背景を決める({
     backdrop: settings.backdrop,
     available: 選べる背景,
@@ -190,6 +192,8 @@ export function SettingsSheet({
           <BackdropSpeedField
             lockedReason={背景の速さを変えられない理由({
               reduceMotion: settings.reduceMotion,
+              reduceTransparency: settings.reduceTransparency,
+              systemReduceMotion,
             })}
             onCommit={(speed) => update({ backdropSpeed: speed })}
             onPreview={previewBackdropSpeed}

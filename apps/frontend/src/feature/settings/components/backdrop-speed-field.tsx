@@ -16,6 +16,7 @@ interface BackdropSpeedFieldProps {
 }
 
 const NORMAL_POSITION = 0.5;
+const SLIDER_STEP = 0.05;
 
 export function BackdropSpeedField({
   speed,
@@ -57,7 +58,7 @@ export function BackdropSpeedField({
         min={0}
         onValueChange={handleChange}
         onValueCommit={handleCommit}
-        step={0.001}
+        step={SLIDER_STEP}
         thumbProps={{
           "aria-describedby": lockedReason === null ? undefined : reasonId,
           "aria-labelledby": labelId,

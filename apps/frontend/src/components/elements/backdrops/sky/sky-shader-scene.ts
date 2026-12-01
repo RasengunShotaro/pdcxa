@@ -7,6 +7,7 @@ import {
 } from "./sky-shader-galaxy";
 
 const MIN_TRAIL_SPAN = "0.0005";
+const FULL_TRAIL_SPAN = "0.01";
 const MAX_TRAIL_STEPS = 40;
 const TRAIL_SEGMENT_PX = "20.0";
 const TRAIL_TAIL_BRIGHTNESS = "0.55";
@@ -81,10 +82,10 @@ vec2 skyPointAt(vec2 screen, vec2 aspect, float angle) {
 
 vec3 trailedStarLayer(vec2 screen, vec2 aspect, float layerTurn, vec2 layerOffset, float cellSize, float presence, float crowdWeight, vec2 fluxRange, uint seed, float shimmer) {
   float span = uMeteorState.z;
-  float trail = step(${MIN_TRAIL_SPAN}, span);
+  float trail = smoothstep(${MIN_TRAIL_SPAN}, ${FULL_TRAIL_SPAN}, span);
   vec2 nowGrid = (turn(skyPointAt(screen, aspect, uPointer.w), layerTurn) + layerOffset) / cellSize;
   vec3 result = starInCell(ivec2(floor(nowGrid)), nowGrid, nowGrid, cellSize, presence, crowdWeight, layerTurn, layerOffset, fluxRange, seed, shimmer, trail);
-  if (trail < 0.5) return result;
+  if (trail <= 0.0) return result;
   float radius = length((screen - NIGHT_PIVOT) * aspect) * uFrame.y / uSun.w;
   float segmentLength = min(cellSize * 0.5, ${TRAIL_SEGMENT_PX});
   int steps = int(clamp(ceil(radius * span / segmentLength), 1.0, ${MAX_TRAIL_STEPS}.0));
@@ -93,8 +94,8 @@ vec3 trailedStarLayer(vec2 screen, vec2 aspect, float layerTurn, vec2 layerOffse
     if (trailIndex > steps) break;
     float progress = float(trailIndex) / float(steps);
     vec2 grid = (turn(skyPointAt(screen, aspect, uPointer.w - span * progress), layerTurn) + layerOffset) / cellSize;
-    vec3 fromStar = starInCell(ivec2(floor(previousGrid)), previousGrid, grid, cellSize, presence, crowdWeight, layerTurn, layerOffset, fluxRange, seed, shimmer, 1.0);
-    vec3 toStar = starInCell(ivec2(floor(grid)), previousGrid, grid, cellSize, presence, crowdWeight, layerTurn, layerOffset, fluxRange, seed, shimmer, 1.0);
+    vec3 fromStar = starInCell(ivec2(floor(previousGrid)), previousGrid, grid, cellSize, presence, crowdWeight, layerTurn, layerOffset, fluxRange, seed, shimmer, trail);
+    vec3 toStar = starInCell(ivec2(floor(grid)), previousGrid, grid, cellSize, presence, crowdWeight, layerTurn, layerOffset, fluxRange, seed, shimmer, trail);
     float fade = mix(1.0, ${TRAIL_TAIL_BRIGHTNESS}, progress);
     result = max(result, max(fromStar, toStar) * fade);
     previousGrid = grid;

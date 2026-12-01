@@ -130,14 +130,43 @@ describe("描く背景を決める", () => {
 });
 
 describe("背景の速さを変えられない理由", () => {
+  const 空を止める設定 = (
+    overrides: Partial<Parameters<typeof 背景の速さを変えられない理由>[0]> = {},
+  ) => ({
+    reduceMotion: false,
+    reduceTransparency: false,
+    systemReduceMotion: false,
+    ...overrides,
+  });
+
   it("動きを減らしていなければ、速さを変えられる", () => {
-    const reason = 背景の速さを変えられない理由({ reduceMotion: false });
+    const reason = 背景の速さを変えられない理由(空を止める設定());
 
     expect(reason).toBeNull();
   });
 
+  it("端末の設定で動きを減らしていると、端末の設定で止まっていることを理由に挙げる", () => {
+    const reason = 背景の速さを変えられない理由(
+      空を止める設定({ systemReduceMotion: true }),
+    );
+
+    expect(reason).toBe(
+      "端末の設定で動きが減らされているため、空は止まっています",
+    );
+  });
+
+  it("透明度を下げていると、空を描いていないことを理由に挙げる", () => {
+    const reason = 背景の速さを変えられない理由(
+      空を止める設定({ reduceTransparency: true }),
+    );
+
+    expect(reason).toBe("透明度を下げるがオンのあいだは、空を描いていません");
+  });
+
   it("視差効果を減らしていると、空が止まっていることを理由に挙げる", () => {
-    const reason = 背景の速さを変えられない理由({ reduceMotion: true });
+    const reason = 背景の速さを変えられない理由(
+      空を止める設定({ reduceMotion: true }),
+    );
 
     expect(reason).toBe("視差効果を減らすがオンのあいだは、空は止まっています");
   });
