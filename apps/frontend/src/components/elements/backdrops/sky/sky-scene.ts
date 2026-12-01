@@ -1,6 +1,7 @@
 import {
   adaptFrameLoad,
   advanceMode,
+  advanceStarTurn,
   computeRenderSize,
   easePointer,
   frameInterval,
@@ -39,7 +40,7 @@ import {
   snapshotPose,
 } from "./sky-layers";
 import { createSkyRenderer, type SkyRenderer } from "./sky-renderer";
-import { SKY_SPEED_NORMAL } from "./sky-speed";
+import { resolveSkySpeed, SKY_SPEED_NORMAL } from "./sky-speed";
 
 const MAX_FRAME_DELTA_MS = 250;
 const FIRST_SNAPSHOT_COLUMNS_PER_FRAME = 1;
@@ -79,6 +80,8 @@ interface SceneState {
   cloudSeconds: number;
   workStepSeconds: number;
   shownStepSeconds: number;
+  speed: number;
+  starTurn: number;
   progress: SnapshotProgress;
   completedSnapshots: number;
   cloudFade: number;
@@ -102,12 +105,14 @@ export const startSkyScene = ({
 
   const root = document.documentElement;
   const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
+  const readSpeed = (): number =>
+    resolveSkySpeed(Number(root.dataset.skySpeed ?? SKY_SPEED_NORMAL));
   const readMotion = (): SkyMotion =>
     resolveMotion({
       reduceMotion:
         reducedMotion.matches || root.classList.contains("reduce-motion"),
       reduceTransparency: root.classList.contains("reduce-transparency"),
-      speed: 1,
+      speed: readSpeed(),
     });
   const readTarget = (): number => (root.classList.contains("dark") ? 1 : 0);
 
@@ -131,6 +136,8 @@ export const startSkyScene = ({
     cloudSeconds: 0,
     workStepSeconds: cloudStepSeconds(SKY_SPEED_NORMAL),
     shownStepSeconds: cloudStepSeconds(SKY_SPEED_NORMAL),
+    speed: SKY_SPEED_NORMAL,
+    starTurn: 0,
     progress: START,
     completedSnapshots: 0,
     cloudFade: 0,
@@ -229,7 +236,7 @@ export const startSkyScene = ({
     });
     state.completedSnapshots += 1;
     state.shownStepSeconds = state.workStepSeconds;
-    state.workStepSeconds = cloudStepSeconds(SKY_SPEED_NORMAL);
+    state.workStepSeconds = cloudStepSeconds(state.speed);
     state.cloudSeconds += state.workStepSeconds;
     state.progress = START;
   };
@@ -261,8 +268,11 @@ export const startSkyScene = ({
     if (!renderer) return;
     const motion = readMotion();
     const target = readTarget();
+    const speed = motion === "animate" ? readSpeed() : 0;
     const deltaMs = Math.min(MAX_FRAME_DELTA_MS, now - state.lastFrameAt);
     state.lastFrameAt = now;
+    state.speed = speed;
+    state.starTurn = advanceStarTurn({ angle: state.starTurn, speed, deltaMs });
     state.mode =
       motion === "animate"
         ? advanceMode({ current: state.mode, target, deltaMs })
@@ -309,8 +319,8 @@ export const startSkyScene = ({
         turnToPrevious: turns.toPrevious,
         turnToNext: turns.toNext,
         pointer: state.pointer,
-        starTurn: 0,
-        speed: 1,
+        starTurn: state.starTurn,
+        speed,
       }),
       previousLayer: state.roles.previous,
       nextLayer: state.roles.next,
@@ -400,7 +410,10 @@ export const startSkyScene = ({
   };
 
   const classObserver = new MutationObserver(invalidate);
-  classObserver.observe(root, { attributes: true, attributeFilter: ["class"] });
+  classObserver.observe(root, {
+    attributes: true,
+    attributeFilter: ["class", "data-sky-speed"],
+  });
   reducedMotion.addEventListener("change", invalidate);
   window.addEventListener("resize", invalidate);
   document.addEventListener("visibilitychange", invalidate);

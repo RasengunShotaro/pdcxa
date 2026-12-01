@@ -6,6 +6,14 @@ import {
   GALAXY_RADIANCE_RANGE,
 } from "./sky-shader-galaxy";
 
+const MIN_TRAIL_SPAN = "0.0005";
+const MAX_TRAIL_STEPS = 40;
+const TRAIL_SEGMENT_PX = "20.0";
+const TRAIL_TAIL_BRIGHTNESS = "0.55";
+const TRAIL_ENERGY = "0.14";
+const TRAIL_WIDTH_GAIN = "0.32";
+const TRAIL_TINT = "0.85";
+
 const NIGHT_GLSL = `
 const vec2 NIGHT_PIVOT = vec2(0.5, 0.55);
 const float STAR_COUNT_SLOPE = 1.25;
@@ -24,30 +32,74 @@ vec3 starTint(float seed) {
   return vec3(0.68, 0.80, 1.00);
 }
 
-vec3 starLayer(vec2 point, float cellSize, float presence, vec2 fluxRange, uint seed, float shimmer) {
-  vec2 grid = point / cellSize;
-  ivec2 cell = ivec2(floor(grid));
+vec2 turn(vec2 point, float angle) {
+  float s = sin(angle);
+  float c = cos(angle);
+  return vec2(c * point.x - s * point.y, s * point.x + c * point.y);
+}
+
+float crowdAt(vec2 point) {
+  vec4 clustering = textureLod(uNoise, vec3(point / 1100.0, 0.37), 0.0);
+  return 0.45 + 1.1 * clustering.g * clustering.r;
+}
+
+vec3 starInCell(ivec2 cell, vec2 gridFrom, vec2 gridTo, float cellSize, float presence, float crowdWeight, float layerTurn, vec2 layerOffset, vec2 fluxRange, uint seed, float shimmer, float trail) {
   vec4 r = cellRandom(cell, seed);
+  vec2 center = vec2(cell) + 0.2 + 0.6 * r.yz;
+  if (crowdWeight > 0.0) {
+    vec2 skyPoint = turn(center * cellSize - layerOffset, -layerTurn);
+    presence *= crowdAt(skyPoint);
+  }
   if (r.x > presence) return vec3(0.0);
   vec4 r2 = cellRandom(cell, seed + 59u);
-  vec2 center = 0.2 + 0.6 * r.yz;
-  vec2 offset = (fract(grid) - center) * cellSize * uSun.w;
+  vec2 path = gridTo - gridFrom;
+  float along = clamp(dot(center - gridFrom, path) / max(dot(path, path), 1.0e-12), 0.0, 1.0);
+  vec2 offset = (gridFrom + path * along - center) * cellSize * uSun.w;
   float distSquared = dot(offset, offset);
   float rank = mix(pow(fluxRange.x / fluxRange.y, STAR_COUNT_SLOPE), 1.0, r.w);
   float flux = STAR_GAIN * fluxRange.x * pow(rank, -1.0 / STAR_COUNT_SLOPE);
   float t = uFrame.z;
   float wave = sin(t * (1.3 + 3.0 * r2.x) + 6.2832 * r2.y) * sin(t * (0.41 + 1.0 * r2.w) + 6.2832 * r.y);
   flux *= 1.0 + shimmer * wave;
-  float core = exp(-distSquared * 2.4);
+  float spread = 1.0 + trail * ${TRAIL_WIDTH_GAIN} * log(1.0 + flux);
+  float core = exp(-distSquared * 2.4 / (spread * spread));
   float halo = 0.011 / pow(1.0 + distSquared * 0.22, 1.5);
-  vec3 tint = mix(vec3(0.93, 0.95, 1.0), starTint(r2.z), 0.3 + 0.6 * smoothstep(0.01, 1.0, flux));
-  return tint * flux * (core + halo);
+  float tintAmount = mix(0.3 + 0.6 * smoothstep(0.01, 1.0, flux), ${TRAIL_TINT}, trail);
+  vec3 tint = mix(vec3(0.93, 0.95, 1.0), starTint(r2.z), tintAmount);
+  return tint * flux * mix(1.0, ${TRAIL_ENERGY}, trail) * (core + halo);
 }
 
-vec2 turn(vec2 point, float angle) {
-  float s = sin(angle);
-  float c = cos(angle);
-  return vec2(c * point.x - s * point.y, s * point.x + c * point.y);
+vec3 starLayer(vec2 point, float cellSize, float presence, vec2 fluxRange, uint seed, float shimmer) {
+  vec2 grid = point / cellSize;
+  return starInCell(ivec2(floor(grid)), grid, grid, cellSize, presence, 0.0, 0.0, vec2(0.0), fluxRange, seed, shimmer, 0.0);
+}
+
+vec2 skyPointAt(vec2 screen, vec2 aspect, float angle) {
+  vec2 turned = turn((screen - NIGHT_PIVOT) * aspect, angle) / aspect + NIGHT_PIVOT + uPointer.xy;
+  return turned * uFrame.xy / uSun.w;
+}
+
+vec3 trailedStarLayer(vec2 screen, vec2 aspect, float layerTurn, vec2 layerOffset, float cellSize, float presence, float crowdWeight, vec2 fluxRange, uint seed, float shimmer) {
+  float span = uMeteorState.z;
+  float trail = step(${MIN_TRAIL_SPAN}, span);
+  vec2 nowGrid = (turn(skyPointAt(screen, aspect, uPointer.w), layerTurn) + layerOffset) / cellSize;
+  vec3 result = starInCell(ivec2(floor(nowGrid)), nowGrid, nowGrid, cellSize, presence, crowdWeight, layerTurn, layerOffset, fluxRange, seed, shimmer, trail);
+  if (trail < 0.5) return result;
+  float radius = length((screen - NIGHT_PIVOT) * aspect) * uFrame.y / uSun.w;
+  float segmentLength = min(cellSize * 0.5, ${TRAIL_SEGMENT_PX});
+  int steps = int(clamp(ceil(radius * span / segmentLength), 1.0, ${MAX_TRAIL_STEPS}.0));
+  vec2 previousGrid = nowGrid;
+  for (int trailIndex = 1; trailIndex <= ${MAX_TRAIL_STEPS}; trailIndex++) {
+    if (trailIndex > steps) break;
+    float progress = float(trailIndex) / float(steps);
+    vec2 grid = (turn(skyPointAt(screen, aspect, uPointer.w - span * progress), layerTurn) + layerOffset) / cellSize;
+    vec3 fromStar = starInCell(ivec2(floor(previousGrid)), previousGrid, grid, cellSize, presence, crowdWeight, layerTurn, layerOffset, fluxRange, seed, shimmer, 1.0);
+    vec3 toStar = starInCell(ivec2(floor(grid)), previousGrid, grid, cellSize, presence, crowdWeight, layerTurn, layerOffset, fluxRange, seed, shimmer, 1.0);
+    float fade = mix(1.0, ${TRAIL_TAIL_BRIGHTNESS}, progress);
+    result = max(result, max(fromStar, toStar) * fade);
+    previousGrid = grid;
+  }
+  return result;
 }
 
 vec3 milkyWay(vec3 rd, out float richness) {
@@ -110,13 +162,14 @@ vec3 nightScene(vec2 screen, vec3 fixedRay) {
   vec2 point = turned * uFrame.xy / uSun.w;
   vec4 clustering = textureLod(uNoise, vec3(point / 1100.0, 0.37), 0.0);
   float crowd = 0.45 + 1.1 * clustering.g * clustering.r;
-  vec3 stars = starLayer(turn(point, 1.13) + 157.0, 240.0, 0.24, vec2(24.0, 100.0), 41u, shimmer);
-  stars += starLayer(turn(point, -0.52) + 71.0, 88.0, 0.27 * crowd, vec2(6.0, 24.0), 17u, shimmer);
-  stars += starLayer(turn(point, 0.31) + 13.0, 35.0, 0.27 * crowd, vec2(1.6, 6.0), 3u, shimmer);
-  stars += starLayer(turn(point, 0.83) + 311.0, 14.5, (0.22 + 0.16 * richness) * crowd, vec2(0.4, 1.6), 67u, shimmer);
-  stars += starLayer(turn(point, -1.07) + 523.0, 6.5, (0.19 + 0.26 * richness) * crowd, vec2(0.12, 0.4), 89u, shimmer * 0.6);
-  stars += starLayer(turn(point, 0.47) + 911.0, 4.0, 0.14 * crowd + 0.45 * richness, vec2(0.02, 0.12), 113u, 0.0);
-  stars += starLayer(turn(point, -0.21) + 1291.0, 3.0, 0.60 * richness, vec2(0.006, 0.03), 151u, 0.0);
+  vec3 stars = trailedStarLayer(screen, aspect, 1.13, vec2(157.0), 240.0, 0.24, 0.0, vec2(24.0, 100.0), 41u, shimmer);
+  stars += trailedStarLayer(screen, aspect, -0.52, vec2(71.0), 88.0, 0.27, 1.0, vec2(6.0, 24.0), 17u, shimmer);
+  stars += trailedStarLayer(screen, aspect, 0.31, vec2(13.0), 35.0, 0.27, 1.0, vec2(1.6, 6.0), 3u, shimmer);
+  vec3 faint = starLayer(turn(point, 0.83) + 311.0, 14.5, (0.22 + 0.16 * richness) * crowd, vec2(0.4, 1.6), 67u, shimmer);
+  faint += starLayer(turn(point, -1.07) + 523.0, 6.5, (0.19 + 0.26 * richness) * crowd, vec2(0.12, 0.4), 89u, shimmer * 0.6);
+  faint += starLayer(turn(point, 0.47) + 911.0, 4.0, 0.14 * crowd + 0.45 * richness, vec2(0.02, 0.12), 113u, 0.0);
+  faint += starLayer(turn(point, -0.21) + 1291.0, 3.0, 0.60 * richness, vec2(0.006, 0.03), 151u, 0.0);
+  stars += faint * uMeteorState.w;
   vec3 extinction = mix(vec3(0.42, 0.34, 0.26), vec3(1.0), smoothstep(0.17, 0.46, elevation));
   return sky + stars * extinction + meteor(vec2(screen.x, 1.0 - screen.y), aspect);
 }
