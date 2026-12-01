@@ -25,6 +25,7 @@ import {
   blendOf,
   blendTurns,
   CLOUD_COLUMN_COUNT,
+  cloudStepSeconds,
   columnRect,
   computeAtmosphereSize,
   computeCloudLayerSize,
@@ -38,6 +39,7 @@ import {
   snapshotPose,
 } from "./sky-layers";
 import { createSkyRenderer, type SkyRenderer } from "./sky-renderer";
+import { SKY_SPEED_NORMAL } from "./sky-speed";
 
 const MAX_FRAME_DELTA_MS = 250;
 const FIRST_SNAPSHOT_COLUMNS_PER_FRAME = 1;
@@ -74,7 +76,9 @@ interface SceneState {
   layerSize: LayerSize | null;
   cloudDetail: number;
   roles: LayerRoles;
-  snapshot: number;
+  cloudSeconds: number;
+  workStepSeconds: number;
+  shownStepSeconds: number;
   progress: SnapshotProgress;
   completedSnapshots: number;
   cloudFade: number;
@@ -124,7 +128,9 @@ export const startSkyScene = ({
     layerSize: null,
     cloudDetail: 1,
     roles: initialLayerRoles(),
-    snapshot: 0,
+    cloudSeconds: 0,
+    workStepSeconds: cloudStepSeconds(SKY_SPEED_NORMAL),
+    shownStepSeconds: cloudStepSeconds(SKY_SPEED_NORMAL),
     progress: START,
     completedSnapshots: 0,
     cloudFade: 0,
@@ -196,7 +202,7 @@ export const startSkyScene = ({
     readonly count: number;
   }): void => {
     const pose = snapshotPose({
-      snapshot: state.snapshot,
+      cloudSeconds: state.cloudSeconds,
       panRadiansPerSecond: MOTION.panRadiansPerSecond,
     });
     const uniforms = packCloudUniforms({
@@ -222,7 +228,9 @@ export const startSkyScene = ({
       completedSnapshots: state.completedSnapshots,
     });
     state.completedSnapshots += 1;
-    state.snapshot += 1;
+    state.shownStepSeconds = state.workStepSeconds;
+    state.workStepSeconds = cloudStepSeconds(SKY_SPEED_NORMAL);
+    state.cloudSeconds += state.workStepSeconds;
     state.progress = START;
   };
 
@@ -288,6 +296,7 @@ export const startSkyScene = ({
       blend,
       hasMotion,
       panRadiansPerSecond: MOTION.panRadiansPerSecond,
+      stepSeconds: state.shownStepSeconds,
     });
     renderer.renderFrame({
       uniforms: packFrameUniforms({
