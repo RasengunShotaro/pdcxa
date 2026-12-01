@@ -13,8 +13,10 @@ import { cn } from "@/lib/utils";
 import { useAppearancePreferences } from "../hooks/use-appearance-preferences";
 import {
   描く背景を決める,
+  背景の速さを変えられない理由,
   背景の選択肢,
 } from "../utils/appearance-preferences";
+import { BackdropSpeedField } from "./backdrop-speed-field";
 
 const THEME_OPTIONS = [
   { value: "light", label: "ライト", icon: Sun },
@@ -111,7 +113,7 @@ export function SettingsSheet({
   const { user } = useCurrentUser();
   const { signOut } = useSignOut();
   const { theme, setTheme } = useTheme();
-  const { settings, update } = useAppearancePreferences();
+  const { settings, update, previewBackdropSpeed } = useAppearancePreferences();
   const backdrop = 描く背景を決める({
     backdrop: settings.backdrop,
     available: 選べる背景,
@@ -184,6 +186,15 @@ export function SettingsSheet({
             </label>
           ))}
         </Segments>
+        <BackdropSpeedField
+          lockedReason={背景の速さを変えられない理由({
+            backdrop,
+            reduceMotion: settings.reduceMotion,
+          })}
+          onCommit={(speed) => update({ backdropSpeed: speed })}
+          onPreview={previewBackdropSpeed}
+          speed={settings.backdropSpeed}
+        />
       </SheetGroup>
 
       <SheetGroup title="質感と動き">
