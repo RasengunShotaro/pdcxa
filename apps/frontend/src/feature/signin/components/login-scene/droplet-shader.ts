@@ -81,7 +81,7 @@ float hash(vec2 p) {
 
 vec3 photo(vec2 p, float blur) {
   vec2 uv = 0.5 + u[1].zw + p * u[1].xy;
-  return textureLod(uPhoto, uv, u[0].w + blur).rgb * mix(1.0, 0.33, u[4].z);
+  return textureLod(uPhoto, uv, u[0].w + blur).rgb;
 }
 
 float caustic(vec2 uv, float time) {
@@ -108,7 +108,7 @@ vec4 groundLight(vec2 p) {
   float shadow = 0.42 * exp(-reach * 0.7) * min(strength, 1.0);
   float ripple = caustic(g * 0.42 + vec2(0.0, u[0].z * 0.02), u[0].z * 0.35);
   float glow = min(pow(exp(-reach * 2.2) * strength * (0.07 + 0.6 * ripple), 0.5), 0.9);
-  vec3 tint = u[6].rgb * mix(1.0, 0.7, u[4].z);
+  vec3 tint = u[6].rgb;
   return vec4(tint * glow, 1.0 - (1.0 - glow) * (1.0 - shadow));
 }
 `;
@@ -138,7 +138,7 @@ vec3 studio(vec3 r) {
   vec2 fill = r.xy - vec2(-light.x * 0.7, -0.6);
   float strip = smoothstep(0.5, 0.15, abs(fill.x)) * smoothstep(0.06, 0.015, abs(fill.y));
   vec3 lights = vec3(1.0, 0.95, 0.88) * softbox * 16.0 + vec3(1.0, 0.86, 0.7) * glint * 90.0 + vec3(0.5, 0.68, 1.0) * strip * 3.5;
-  return lights * facing * mix(1.0, 0.38, u[4].z);
+  return lights * facing;
 }
 
 vec3 shadeGlass(vec3 x, vec3 rd, float seed) {

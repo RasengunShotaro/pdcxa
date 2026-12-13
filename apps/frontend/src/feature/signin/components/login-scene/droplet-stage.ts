@@ -76,8 +76,6 @@ const 描画を回す = ({
   variant,
 }: LoopInput): Loop => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const isDarkNow = (): boolean =>
-    document.documentElement.classList.contains("dark");
   const sizeNow = (): StageSize => {
     const rect = container.getBoundingClientRect();
     return {
@@ -86,7 +84,7 @@ const 描画を回す = ({
     };
   };
   let size = sizeNow();
-  let scene: SceneState = 静止した場面を作る({ isDark: isDarkNow() });
+  let scene: SceneState = 静止した場面を作る();
   let pointerTarget: Vec2 | null = null;
   let frameId = 0;
   let lastTime = 0;
@@ -118,7 +116,7 @@ const 描画を回す = ({
   };
 
   const drawStill = (): void => {
-    scene = 静止した場面を作る({ isDark: isDarkNow() });
+    scene = 静止した場面を作る();
     draw();
   };
 
@@ -130,7 +128,6 @@ const 描画を回す = ({
   const dispose = (): void => {
     pause();
     resizeObserver.disconnect();
-    themeObserver.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
     document.documentElement.removeEventListener(
       "pointerleave",
@@ -155,7 +152,6 @@ const 描画を回す = ({
       deltaSeconds,
       pointerTarget,
       layout: 雫の配置を決める(size),
-      isDark: isDarkNow(),
       melting,
     });
     draw();
@@ -218,11 +214,6 @@ const 描画を回す = ({
 
   const resizeObserver = new ResizeObserver(onResize);
   resizeObserver.observe(container);
-  const themeObserver = new MutationObserver(redrawWhenStill);
-  themeObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class"],
-  });
   window.addEventListener("pointermove", onPointerMove);
   document.documentElement.addEventListener("pointerleave", onPointerLeave);
   document.addEventListener("visibilitychange", refresh);

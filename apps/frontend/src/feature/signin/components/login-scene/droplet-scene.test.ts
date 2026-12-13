@@ -16,24 +16,17 @@ const aLayout = (overrides: Partial<DropLayout> = {}): DropLayout => ({
 });
 
 const aScene = (overrides: Partial<SceneState> = {}): SceneState => ({
-  ...静止した場面を作る({ isDark: false }),
+  ...静止した場面を作る(),
   ...overrides,
 });
 
-const DARK_INDEX = 18;
 const MELT_INDEX = 19;
 const RADIUS_INDEX = 10;
 const VARIANT_INDEX = 11;
 
 describe("静止した場面を作る", () => {
-  it("ダークのときは暗い見た目で始まる", () => {
-    const scene = 静止した場面を作る({ isDark: true });
-
-    expect(scene.dark).toBe(1);
-  });
-
   it("雫は凹みも揺れも無い状態で止まっている", () => {
-    const scene = 静止した場面を作る({ isDark: false });
+    const scene = 静止した場面を作る();
 
     expect(scene).toMatchObject({
       press: { value: 0, velocity: 0 },
@@ -50,7 +43,6 @@ describe("次の場面を求める", () => {
       deltaSeconds: 0.05,
       pointerTarget: { x: -0.4, y: 0 },
       layout: aLayout({ center: { x: -0.4, y: 0 } }),
-      isDark: false,
       melting: false,
     });
 
@@ -63,7 +55,6 @@ describe("次の場面を求める", () => {
       deltaSeconds: 0.05,
       pointerTarget: null,
       layout: aLayout(),
-      isDark: false,
       melting: false,
     });
 
@@ -76,7 +67,6 @@ describe("次の場面を求める", () => {
       deltaSeconds: 0.05,
       pointerTarget: null,
       layout: aLayout(),
-      isDark: false,
       melting: true,
     });
 
@@ -90,7 +80,6 @@ describe("次の場面を求める", () => {
       deltaSeconds: 2,
       pointerTarget: null,
       layout: aLayout(),
-      isDark: false,
       melting: true,
     });
 
@@ -103,7 +92,6 @@ describe("次の場面を求める", () => {
       deltaSeconds: 0.05,
       pointerTarget: { x: -0.4, y: 0 },
       layout: aLayout({ center: { x: -0.4, y: 0 } }),
-      isDark: false,
       melting: true,
     });
 
@@ -116,25 +104,10 @@ describe("次の場面を求める", () => {
       deltaSeconds: 0.05,
       pointerTarget: null,
       layout: aLayout(),
-      isDark: false,
       melting: false,
     });
 
     expect(next.press.value).toBeLessThan(1);
-  });
-
-  it("ダークへ切り替えると少しずつ暗くなる", () => {
-    const next = 次の場面を求める({
-      state: aScene({ dark: 0 }),
-      deltaSeconds: 0.1,
-      pointerTarget: null,
-      layout: aLayout(),
-      isDark: true,
-      melting: false,
-    });
-
-    expect(next.dark).toBeGreaterThan(0);
-    expect(next.dark).toBeLessThan(1);
   });
 });
 
@@ -162,12 +135,6 @@ describe("場面をユニフォームに詰める", () => {
     const uniforms = pack(aScene({ time: 12 }));
 
     expect(uniforms.every(Number.isFinite)).toBe(true);
-  });
-
-  it("ダークの度合いをそのまま伝える", () => {
-    const uniforms = pack(aScene({ dark: 1 }));
-
-    expect(uniforms[DARK_INDEX]).toBe(1);
   });
 
   it("背景の写真は動かさない", () => {
