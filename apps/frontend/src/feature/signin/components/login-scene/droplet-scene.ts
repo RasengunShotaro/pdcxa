@@ -15,7 +15,6 @@ export const UNIFORM_FLOAT_COUNT = 28;
 export const STILL_FRAME_TIME = 2.4;
 
 const POINTER_FOLLOW_RATE = 5;
-const THEME_FOLLOW_RATE = 4;
 const PRESS_STIFFNESS = 150;
 const PRESS_DAMPING = 7;
 const PUSH_STIFFNESS = 90;
@@ -37,23 +36,15 @@ export interface SceneState {
   readonly press: Spring;
   readonly pushX: Spring;
   readonly pushY: Spring;
-  readonly dark: number;
   readonly melt: number;
 }
 
-interface StillSceneInput {
-  readonly isDark: boolean;
-}
-
-export const 静止した場面を作る = ({
-  isDark,
-}: StillSceneInput): SceneState => ({
+export const 静止した場面を作る = (): SceneState => ({
   time: STILL_FRAME_TIME,
   pointer: { x: 0, y: 0 },
   press: RESTING_SPRING,
   pushX: RESTING_SPRING,
   pushY: RESTING_SPRING,
-  dark: isDark ? 1 : 0,
   melt: 0,
 });
 
@@ -76,7 +67,6 @@ interface NextSceneInput {
   readonly deltaSeconds: number;
   readonly pointerTarget: Vec2 | null;
   readonly layout: DropLayout;
-  readonly isDark: boolean;
   readonly melting: boolean;
 }
 
@@ -85,7 +75,6 @@ export const 次の場面を求める = ({
   deltaSeconds,
   pointerTarget,
   layout,
-  isDark,
   melting,
 }: NextSceneInput): SceneState => {
   const target = pointerTarget ?? { x: 0, y: 0 };
@@ -131,12 +120,6 @@ export const 次の場面を求める = ({
       target: press.push.y,
       stiffness: PUSH_STIFFNESS,
       damping: PUSH_DAMPING,
-      deltaSeconds,
-    }),
-    dark: follow({
-      from: state.dark,
-      to: isDark ? 1 : 0,
-      rate: THEME_FOLLOW_RATE,
       deltaSeconds,
     }),
   };
@@ -206,7 +189,7 @@ export const 場面をユニフォームに詰める = ({
     wobble,
     LIGHT_REST.x + clampUnit(state.pointer.x * 1.6) * LIGHT_REACH,
     LIGHT_REST.y + clampUnit(state.pointer.y * 2) * LIGHT_REACH,
-    state.dark,
+    0,
     state.melt,
     layout.center.x + layout.radius * 0.12,
     layout.center.y - layout.radius * photo.groundOffset,

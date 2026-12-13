@@ -166,10 +166,6 @@
   opacity: 1;
 }
 
-:global(.dark) .photo {
-  filter: brightness(0.6);
-}
-
 .stillDrop {
   position: absolute;
   top: 47%;
