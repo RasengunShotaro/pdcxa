@@ -1,6 +1,7 @@
 .sheet {
   --sheet-radius: 30px;
   --sheet-pad: 14px;
+  --sheet-width: 440px;
   --sheet-top: oklch(0.985 0.006 240 / 0.96);
   --sheet-bottom: oklch(0.965 0.012 240 / 0.94);
   --sheet-edge-strong: oklch(1 0 0 / 0.95);
@@ -12,7 +13,7 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  width: min(440px, calc(100vw - 24px));
+  width: min(var(--sheet-width), calc(100vw - 24px));
   max-width: none;
   max-height: calc(100dvh - 48px);
   padding: var(--sheet-pad) var(--sheet-pad) 0;
@@ -27,6 +28,10 @@
   font-feature-settings: "palt";
   -webkit-backdrop-filter: blur(18px) saturate(1.8);
   backdrop-filter: blur(18px) saturate(1.8);
+}
+
+.sheet[data-size="wide"] {
+  --sheet-width: 32rem;
 }
 
 :global(html.dark) .sheet {

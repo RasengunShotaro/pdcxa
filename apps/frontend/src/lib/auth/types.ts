@@ -5,6 +5,7 @@ export interface AuthUser {
   readonly fullName: string | null;
   readonly imageUrl: string;
   readonly userName: string | null;
+  readonly email: string | null;
 }
 
 export type SignInResult = { error: unknown };

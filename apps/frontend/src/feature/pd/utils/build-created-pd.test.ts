@@ -26,6 +26,7 @@ const aUser = (overrides: Partial<AuthUser> = {}): AuthUser => ({
   fullName: "Dev User",
   imageUrl: "https://example.com/me.png",
   userName: "taro",
+  email: "me@example.com",
   ...overrides,
 });
 

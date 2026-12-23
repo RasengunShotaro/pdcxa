@@ -3,10 +3,12 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useChangeEmail } from "@/lib/auth/use-change-email";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { useUpdateProfileHandle } from "../hooks/use-update-profile-handle";
 import { useUpdateProfileName } from "../hooks/use-update-profile-name";
 import { useUpdateProfilePicture } from "../hooks/use-update-profile-picture";
+import { ProfileEmailField } from "./profile-email-field";
 import { ProfileHandleField } from "./profile-handle-field";
 import { ProfileNameField } from "./profile-name-field";
 import { ProfilePictureField } from "./profile-picture-field";
@@ -44,6 +46,7 @@ export function ProfileEditor() {
   const { updateProfileName } = useUpdateProfileName();
   const { updateProfilePicture } = useUpdateProfilePicture();
   const { updateProfileHandle } = useUpdateProfileHandle();
+  const { startChange, confirmChange } = useChangeEmail();
 
   return (
     <div className="space-y-4">
@@ -95,6 +98,23 @@ export function ProfileEditor() {
             <ProfileHandleField
               defaultValues={{ handle: user.userName ?? "" }}
               onSubmit={updateProfileHandle}
+            />
+          </section>
+          <Separator />
+          <section
+            aria-labelledby="profile-email-heading"
+            className="space-y-4"
+          >
+            <h2
+              className="text-base font-medium text-muted-foreground"
+              id="profile-email-heading"
+            >
+              メールアドレス
+            </h2>
+            <ProfileEmailField
+              confirmChange={confirmChange}
+              currentEmail={user.email}
+              startChange={startChange}
             />
           </section>
         </>
