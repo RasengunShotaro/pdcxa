@@ -9,4 +9,5 @@ export const MOCK_USER: AuthUser = {
   fullName: "Dev User",
   imageUrl: "",
   userName: "taro",
+  email: "dev@example.com",
 };

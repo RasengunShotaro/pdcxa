@@ -11,9 +11,10 @@ interface ProfileSheetProps {
 export function ProfileSheet({ open, onOpenChange }: ProfileSheetProps) {
   return (
     <GlassSheet
-      description="プロフィール画像・表示名・ID を変える"
+      description="プロフィール画像・表示名・ID・メールアドレスを変える"
       onOpenChange={onOpenChange}
       open={open}
+      size="wide"
       title="プロフィール設定"
     >
       <div className="rounded-2xl bg-sheet-group p-5">

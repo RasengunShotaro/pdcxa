@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { isClerkModalOpen, isInsideClerkModal } from "@/lib/auth/clerk-modal";
 import styles from "./glass-sheet.module.css";
 
 interface GlassSheetProps {
@@ -15,6 +16,7 @@ interface GlassSheetProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
+  size?: "default" | "wide";
   children: ReactNode;
 }
 
@@ -23,11 +25,26 @@ export function GlassSheet({
   onOpenChange,
   title,
   description,
+  size = "default",
   children,
 }: GlassSheetProps) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className={styles.sheet} data-glass-sheet="">
+      <DialogContent
+        className={styles.sheet}
+        data-glass-sheet=""
+        data-size={size}
+        onEscapeKeyDown={(event) => {
+          if (isClerkModalOpen()) {
+            event.preventDefault();
+          }
+        }}
+        onPointerDownOutside={(event) => {
+          if (isInsideClerkModal(event.detail.originalEvent.target)) {
+            event.preventDefault();
+          }
+        }}
+      >
         <DialogHeader className="shrink-0 px-3 pt-3.5 pb-[18px] text-left">
           <DialogTitle className="text-[1.5rem] leading-[1.3] font-bold text-ink">
             {title}

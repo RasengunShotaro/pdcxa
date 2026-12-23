@@ -22,6 +22,7 @@ const useClerkCurrentUser = (): { user: AuthUser | null } => {
       fullName: user.fullName,
       imageUrl: user.imageUrl,
       userName: user.username,
+      email: user.primaryEmailAddress?.emailAddress ?? null,
     },
   };
 };
