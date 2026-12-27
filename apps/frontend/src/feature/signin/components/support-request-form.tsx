@@ -16,7 +16,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SIGNIN_FAILURE, type SigninFailure } from "../signin-messages";
 import {
@@ -24,9 +23,9 @@ import {
   type SupportRequestSchema,
   supportRequestSchema,
 } from "../types/support-request";
+import { EmailField } from "./email-field";
 import {
   LOGIN_ALERT_CLASS,
-  LOGIN_FIELD_CLASS,
   LOGIN_LABEL_CLASS,
   LOGIN_SUBMIT_CLASS,
   LOGIN_TEXTAREA_CLASS,
@@ -73,28 +72,7 @@ export function SupportRequestForm({
         noValidate
         onSubmit={form.handleSubmit(send)}
       >
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className={LOGIN_LABEL_CLASS}>
-                登録済みのメールアドレス
-              </FormLabel>
-              <FormControl>
-                <Input
-                  autoComplete="email"
-                  className={LOGIN_FIELD_CLASS}
-                  inputMode="email"
-                  placeholder="abcde@example.com"
-                  type="email"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <EmailField label="登録済みのメールアドレス" />
         <FormField
           control={form.control}
           name="message"

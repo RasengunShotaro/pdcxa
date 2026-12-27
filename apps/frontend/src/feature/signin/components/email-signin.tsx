@@ -7,25 +7,16 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FailureAlert } from "@/components/elements/action-feedback";
 import { BusyButton } from "@/components/elements/busy-button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { Form } from "@/components/ui/form";
 import type { SendCodeResult } from "@/lib/auth/sign-in-flow";
 import { SIGNIN_FAILURE, type SigninFailure } from "../signin-messages";
 import {
   type SigninEmailSchema,
   signinEmailSchema,
 } from "../types/signin-form";
+import { EmailField } from "./email-field";
 import {
   LOGIN_ALERT_CLASS,
-  LOGIN_FIELD_CLASS,
-  LOGIN_LABEL_CLASS,
   LOGIN_SECONDARY_CLASS,
   LOGIN_SUBMIT_CLASS,
 } from "./login-scene/login-field";
@@ -77,28 +68,7 @@ export function EmailSignIn({
         noValidate
         onSubmit={form.handleSubmit(sendCode)}
       >
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className={LOGIN_LABEL_CLASS}>
-                メールアドレス
-              </FormLabel>
-              <FormControl>
-                <Input
-                  autoComplete="email"
-                  className={LOGIN_FIELD_CLASS}
-                  inputMode="email"
-                  placeholder="abcde@example.com"
-                  type="email"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <EmailField label="メールアドレス" />
         <FailureAlert className={LOGIN_ALERT_CLASS} failure={failure} />
         <BusyButton
           busyLabel="送信しています"

@@ -41,6 +41,7 @@ const DEVICE_ICON: Record<DeviceKind, LucideIcon> = {
 };
 
 const dateFormat = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
   year: "numeric",
   month: "numeric",
   day: "numeric",
