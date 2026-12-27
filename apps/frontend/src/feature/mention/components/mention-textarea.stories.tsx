@@ -283,6 +283,10 @@ export const FailureStays: Story = {
   play: async () => {
     await userEvent.type(入力欄(), "@ta");
     await within(document.body).findByRole("button", { name: "再試行" });
+
+    await userEvent.keyboard("ro と話した");
+
+    expect(入力欄()).toHaveValue("@taro と話した");
   },
 };
 

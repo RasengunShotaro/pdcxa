@@ -31,6 +31,7 @@ describe("入力中のメンションを見つける", () => {
     "@@ta|",
     "https://x.com/@ta|",
     "https://x.com/?u=@ta|",
+    "HTTPS://x.com/?u=@ta|",
   ])("%s は入力中と見なさない", (marked) => {
     expect(
       入力中のメンションを見つける(カーソル位置で分ける(marked)),

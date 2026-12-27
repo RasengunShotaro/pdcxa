@@ -12,6 +12,7 @@ describe("本文からメンションのIDを取り出す", () => {
     ["@taro @hana-ko", ["taro", "hana-ko"]],
     ["foo@example.com", []],
     ["https://example.com/@taro を見て", []],
+    ["HTTPS://example.com/?u=@taro を見て", []],
     ["example.com/@taro", []],
     ["@@taro", []],
     ["＠taro", []],

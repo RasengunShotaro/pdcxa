@@ -3,7 +3,7 @@ export type Mention = {
   readonly userId: string;
 };
 
-const メンションの形 = /https?:\/\/\S+|(?<![A-Za-z0-9_@/])@([A-Za-z0-9_-]+)/g;
+const メンションの形 = /https?:\/\/\S+|(?<![A-Za-z0-9_@/])@([A-Za-z0-9_-]+)/gi;
 
 export const 本文からメンションのIDを取り出す = (content: string): string[] => {
   const handles = [...content.matchAll(メンションの形)].flatMap(([, handle]) =>

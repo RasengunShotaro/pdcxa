@@ -4,7 +4,7 @@ export type 本文の断片 =
   | { kind: "text"; text: string; start: number }
   | { kind: "mention"; userName: string; start: number };
 
-const メンションの形 = /https?:\/\/\S+|(?<![A-Za-z0-9_@/])@([A-Za-z0-9_-]+)/g;
+const メンションの形 = /https?:\/\/\S+|(?<![A-Za-z0-9_@/])@([A-Za-z0-9_-]+)/gi;
 
 export const 本文をメンションで分ける = ({
   content,

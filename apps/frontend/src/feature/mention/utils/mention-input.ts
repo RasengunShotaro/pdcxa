@@ -4,7 +4,7 @@ export interface 入力中のメンション {
 }
 
 const 入力中のメンションの形 = /(?<![A-Za-z0-9_@＠/])[@＠]([^\s@＠]{0,30})$/u;
-const URLの途中 = /https?:\/\/\S*$/;
+const URLの途中 = /https?:\/\/\S*$/i;
 
 export const 入力中のメンションを見つける = ({
   text,
