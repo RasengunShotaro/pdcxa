@@ -67,3 +67,4 @@ export * from './searchUsers200Item';
 export * from './searchUsers429';
 export * from './searchUsers503';
 export * from './searchUsersParams';
+export * from './sendSupportRequestBody';

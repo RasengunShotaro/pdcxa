@@ -9,6 +9,49 @@
     "parameters": {}
   },
   "paths": {
+    "/support/request": {
+      "post": {
+        "operationId": "sendSupportRequest",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "taro@example.com"
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "example": "機種変更をして、メールが見られなくなりました。"
+                  }
+                },
+                "required": [
+                  "email",
+                  "message"
+                ],
+                "example": {
+                  "email": "taro@example.com",
+                  "message": "機種変更をして、メールが見られなくなりました。"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "受け付けた。登録の有無、上限の超過、送信の失敗では応答を変えない"
+          },
+          "400": {
+            "description": "入力の形が正しくない"
+          }
+        }
+      }
+    },
     "/invitation/create": {
       "post": {
         "operationId": "createInvitation",

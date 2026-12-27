@@ -10,6 +10,7 @@ import { invitationApp } from "./routes/invitation/app";
 import { notificationApp } from "./routes/notification/app";
 import { pdApp } from "./routes/pd/app";
 import { rePdApp } from "./routes/repd/app";
+import { supportApp } from "./routes/support/app";
 import { userApp } from "./routes/user/app";
 
 declare module "hono" {
@@ -31,6 +32,7 @@ const app = new OpenAPIHono();
 app.use("*", キャッシュ無効化Middleware);
 app.use("*", clerkMiddleware());
 app.use("*", CORSMiddleware);
+app.route("/support", supportApp);
 app.use("*", ログイン状態Middleware);
 app.onError((エラー) => 境界エラーレスポンス(エラー));
 

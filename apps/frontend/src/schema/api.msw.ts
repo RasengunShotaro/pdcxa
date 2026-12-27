@@ -33,7 +33,8 @@ import type {
   MutatePdLikeBody,
   MutateRePdLike201,
   MutateRePdLikeBody,
-  SearchUsers200Item
+  SearchUsers200Item,
+  SendSupportRequestBody
 } from './models';
 
 
@@ -81,6 +82,16 @@ export const getFetchNotificationsResponseMock = (): FetchNotifications200 => ({
 
 export const getMarkNotificationsSeenResponseMock = (): MarkNotificationsSeen200 => ({"ok":true})
 
+
+export const getSendSupportRequestMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SendSupportRequestBody>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, SendSupportRequestBody>('*/support/request', async (info: Parameters<HttpResponseResolver<PathParams, SendSupportRequestBody>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
 
 export const getCreateInvitationMockHandler = (overrideResponse?: CreateInvitation200 | ((info: Parameters<HttpResponseResolver<PathParams, CreateInvitationBody>>[0]) => Promise<CreateInvitation200> | CreateInvitation200), options?: RequestHandlerOptions) => {
   return http.post<PathParams, CreateInvitationBody>('*/invitation/create', async (info: Parameters<HttpResponseResolver<PathParams, CreateInvitationBody>>[0]) => {
@@ -311,6 +322,7 @@ export const getMarkNotificationsSeenMockHandler = (overrideResponse?: MarkNotif
   }, options)
 }
 export const getPdcxaApiMock = () => [
+  getSendSupportRequestMockHandler(),
   getCreateInvitationMockHandler(),
   getFetchUserDetailMockHandler(),
   getFetchUserDetailsMockHandler(),
