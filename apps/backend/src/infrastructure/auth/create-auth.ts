@@ -23,6 +23,7 @@ import { 送りすぎを止める } from "./plugins/mail-guard";
 import { ログアウトの失敗を伝える } from "./plugins/sign-out";
 import { 登録の有無を応答に出さない } from "./plugins/uniform-sign-in";
 import { ログインの経路, 使わない経路, 認証の入口 } from "./sensitive-paths";
+import { セッションの失敗を見張る } from "./session-failure";
 
 export type 認証の依存 = {
   readonly db: DbClient;
@@ -77,6 +78,7 @@ export const 認証を作る = ({
   応答の後に行う,
 }: 認証の依存) => {
   const { origin, hostname } = new URL(appUrl);
+  const { 見張る, 失敗を未ログインにしない } = セッションの失敗を見張る();
 
   const 失敗を応答に出さずに送る = async (mail: メール): Promise<void> => {
     try {
@@ -140,17 +142,19 @@ export const 認証を作る = ({
     disabledPaths: [...使わない経路],
     telemetry: { enabled: false },
     rateLimit: { enabled: false },
-    database: drizzleAdapter(db, {
-      provider: "pg",
-      transaction: false,
-      schema: {
-        user: users,
-        session: sessions,
-        account: accounts,
-        verification: verifications,
-        passkey: passkeys,
-      },
-    }),
+    database: 見張る(
+      drizzleAdapter(db, {
+        provider: "pg",
+        transaction: false,
+        schema: {
+          user: users,
+          session: sessions,
+          account: accounts,
+          verification: verifications,
+          passkey: passkeys,
+        },
+      }),
+    ),
     user: {
       additionalFields: {
         userName: { type: "string", required: false, input: false },
@@ -205,7 +209,7 @@ export const 認証を作る = ({
 
   const 応答を作る = async (request: Request): Promise<Response> => {
     try {
-      return await auth.handler(request);
+      return await 失敗を未ログインにしない(() => auth.handler(request));
     } catch (error) {
       console.error(
         秘密を伏せた記録({ message: "認証の処理に失敗した", details: [error] }),

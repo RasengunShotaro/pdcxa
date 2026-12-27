@@ -148,9 +148,51 @@ export const 認証のテストデータ = (テストDB: () => DbClient) => {
     }
   };
 
+  const セッションを読めない間に行う = async <T>(
+    処理: () => Promise<T>,
+  ): Promise<T> => {
+    await テストDB().execute(
+      sql`alter table sessions rename to sessions_hidden`,
+    );
+    try {
+      return await 処理();
+    } finally {
+      await テストDB().execute(
+        sql`alter table sessions_hidden rename to sessions`,
+      );
+    }
+  };
+
+  const セッションを一度しか読めない間に行う = async <T>(
+    処理: () => Promise<T>,
+  ): Promise<T> => {
+    await テストDB().execute(sql`create sequence session_reads`);
+    await テストDB().execute(
+      sql`create function refuse_second_read() returns boolean language plpgsql volatile as $$ begin if nextval('session_reads') > 1 then raise exception 'refused'; end if; return true; end $$`,
+    );
+    await テストDB().execute(
+      sql`alter table sessions rename to sessions_hidden`,
+    );
+    await テストDB().execute(
+      sql`create view sessions as select * from sessions_hidden where refuse_second_read()`,
+    );
+    try {
+      return await 処理();
+    } finally {
+      await テストDB().execute(sql`drop view sessions`);
+      await テストDB().execute(
+        sql`alter table sessions_hidden rename to sessions`,
+      );
+      await テストDB().execute(sql`drop function refuse_second_read`);
+      await テストDB().execute(sql`drop sequence session_reads`);
+    }
+  };
+
   return {
     コードの置き場所が無い間に行う,
+    セッションを一度しか読めない間に行う,
     セッションを消せない間に行う,
+    セッションを読めない間に行う,
     利用者を登録する,
     パスキーを登録する,
     利用者のアドレス,

@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   afterAll,
   afterEach,
@@ -6,12 +7,17 @@ import {
   describe,
   expect,
   it,
+  onTestFinished,
   vi,
 } from "vitest";
 import { passkeys } from "#/db/schema";
 import type { DbClient } from "#/lib/db";
 import { テスト用の認証, 発行されたcookie } from "#/utils/test/auth";
-import { 呼ぶ, 認証のテストデータ } from "#/utils/test/auth-scenario";
+import {
+  出力を集める,
+  呼ぶ,
+  認証のテストデータ,
+} from "#/utils/test/auth-scenario";
 import {
   テストDBをリセットする,
   テストDBを削除する,
@@ -30,8 +36,13 @@ const テストDB = (): DbClient => {
   return ctx.db;
 };
 
-const { 利用者を登録する, パスキーを登録する, セッションの作成をずらす } =
-  認証のテストデータ(テストDB);
+const {
+  利用者を登録する,
+  パスキーを登録する,
+  セッションの作成をずらす,
+  セッションを一度しか読めない間に行う,
+  セッションを読めない間に行う,
+} = 認証のテストデータ(テストDB);
 
 describe("再確認を求める", () => {
   beforeAll(async () => {
@@ -138,6 +149,78 @@ describe("再確認を求める", () => {
         expect(status).toBe(401);
       },
     );
+
+    const ログインが要る経路 = [
+      ...再確認が要る経路,
+      { method: "GET", path: "/passkey/list-user-passkeys" },
+    ];
+
+    it.each(ログインが要る経路)(
+      "セッションを読めないとき、$path は、ログアウトしたとは伝えずに 500 を返し、cookie を残す",
+      async ({ method, path }) => {
+        const 出力 = 出力を集める();
+        const { auth, headers } = await 準備する();
+        vi.setSystemTime(今.getTime() + 6 * 分);
+
+        const { status, response } = await セッションを読めない間に行う(() =>
+          呼ぶ({
+            auth,
+            method,
+            path,
+            headers,
+            body: method === "GET" ? undefined : 本文,
+          }),
+        );
+
+        expect(status).toBe(500);
+        expect(response.headers.getSetCookie()).toEqual([]);
+        expect(出力.join("\n")).toContain("42P01");
+      },
+    );
+
+    it.each(再確認が要る経路)(
+      "再確認の後でセッションを読めなくなったとき、$path は、ログアウトしたとは伝えない",
+      async ({ method, path }) => {
+        出力を集める();
+        const { auth, headers } = await 準備する();
+
+        const { status } = await セッションを一度しか読めない間に行う(() =>
+          呼ぶ({
+            auth,
+            method,
+            path,
+            headers,
+            body: method === "GET" ? undefined : 本文,
+          }),
+        );
+
+        expect(status).not.toBe(401);
+      },
+    );
+
+    it("期限を延ばす書き込みに失敗したとき、パスキーの一覧は、ログアウトしたとは伝えずに 500 を返す", async () => {
+      出力を集める();
+      const { auth, headers } = await 準備する();
+      vi.setSystemTime(今.getTime() + 25 * 60 * 分);
+      await テストDB().execute(
+        sql`create function refuse_update() returns trigger language plpgsql as $$ begin raise exception 'refused'; end $$`,
+      );
+      await テストDB().execute(
+        sql`create trigger refuse_update before update on sessions for each row execute function refuse_update()`,
+      );
+      onTestFinished(async () => {
+        await テストDB().execute(sql`drop function refuse_update cascade`);
+      });
+
+      const { status } = await 呼ぶ({
+        auth,
+        method: "GET",
+        path: "/passkey/list-user-passkeys",
+        headers,
+      });
+
+      expect(status).toBe(500);
+    });
 
     it.each([
       "/passkey/delete-passkey/",

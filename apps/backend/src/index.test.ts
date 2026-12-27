@@ -14,7 +14,7 @@ import { pdLikes, pds, sessions, users } from "#/db/schema";
 import type { メール } from "#/domain/mail/sender";
 import type { DbClient } from "#/lib/db";
 import { 届いたコード, 発行されたcookie } from "#/utils/test/auth";
-import { 出力を集める } from "#/utils/test/auth-scenario";
+import { 出力を集める, 認証のテストデータ } from "#/utils/test/auth-scenario";
 import { テスト用の画像の保存先 } from "#/utils/test/r2";
 import {
   テストDBをリセットする,
@@ -168,20 +168,7 @@ describe("API の入口", () => {
     return 発行されたcookie(response);
   };
 
-  const DBでセッションを読めない間に行う = async <T>(
-    処理: () => Promise<T>,
-  ): Promise<T> => {
-    await テストDB().execute(
-      sql`alter table sessions rename to sessions_hidden`,
-    );
-    try {
-      return await 処理();
-    } finally {
-      await テストDB().execute(
-        sql`alter table sessions_hidden rename to sessions`,
-      );
-    }
-  };
+  const { セッションを読めない間に行う } = 認証のテストデータ(テストDB);
 
   beforeAll(async () => {
     ctx.db = await テストDBを起動する();
@@ -297,7 +284,7 @@ describe("API の入口", () => {
       const cookie = await ログインする();
       vi.setSystemTime(今.getTime() + 6 * 分);
 
-      const response = await DBでセッションを読めない間に行う(() =>
+      const response = await セッションを読めない間に行う(() =>
         要求する({ path: "/api/pd", headers: { cookie } }),
       );
 
