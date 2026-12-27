@@ -1,5 +1,6 @@
 import { Layer } from "effect";
 import { InvitationLayer } from "./invitation/layer";
+import { MailLayer } from "./mail/layer";
 import { NotificationLayer } from "./notification/layer";
 import { PdLayer } from "./pd/layer";
 import { DbClientLive } from "./postgres/client";
@@ -12,4 +13,5 @@ export const AppLive = Layer.mergeAll(
   UserLayer,
   InvitationLayer,
   NotificationLayer,
+  MailLayer,
 ).pipe(Layer.provide(DbClientLive));

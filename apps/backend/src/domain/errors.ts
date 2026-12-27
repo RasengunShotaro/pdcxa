@@ -34,6 +34,16 @@ export class TooManySearchesError extends Data.TaggedError(
   userId: string;
 }> {}
 
+export class MailSendError extends Data.TaggedError("MailSendError")<{
+  message: string;
+}> {}
+
+export class TooManyMailRequestsError extends Data.TaggedError(
+  "TooManyMailRequestsError",
+)<{
+  kind: string;
+}> {}
+
 export class UserNotFoundError extends Data.TaggedError("UserNotFoundError")<{
   userName: string;
 }> {}
