@@ -8,6 +8,8 @@ export type メールの種類 =
   | "email-changed"
   | "support-request";
 
+export type 送信の要求の種類 = Exclude<メールの種類, "support-request">;
+
 export type メール =
   | {
       readonly kind: "invitation";

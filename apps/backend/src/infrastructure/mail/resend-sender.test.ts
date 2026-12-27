@@ -126,6 +126,27 @@ describe("Resendで送る", () => {
     );
   });
 
+  it("文面を作れない不具合は、通信の失敗とせずに不具合のまま伝える", async () => {
+    const { requests, fetch } = 送信先の代わり(受け付ける);
+    const 文面を作れないメール: メール = {
+      kind: "invitation",
+      to: "guest@example.com",
+      url: "https://pdcxa.com/signup",
+      get 招待した人の名前(): string {
+        throw new Error("文面の不具合");
+      },
+    };
+
+    const sending = Effect.runPromise(
+      Effect.result(
+        Resendで送る({ apiKey: "re_test", fetch }).送る(文面を作れないメール),
+      ),
+    );
+
+    await expect(sending).rejects.toThrow("文面の不具合");
+    expect(requests).toEqual([]);
+  });
+
   it("応答が無いまま 10 秒たったら打ち切る", async () => {
     const { requests, fetch } = 送信先の代わり(() => new Promise(() => {}));
 

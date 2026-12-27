@@ -1,4 +1,4 @@
-import type { メールの種類 } from "./sender";
+import type { 送信の要求の種類 } from "./sender";
 
 const 同じ組の上限 = 5;
 const 同じ宛先の上限 = 20;
@@ -6,7 +6,7 @@ const 招待を止める1日の送信数 = 80;
 
 export const 送信の要求を数える時間 = 60 * 60 * 1000;
 
-export const 送信の要求として数える種類: readonly メールの種類[] = [
+export const 送信の要求として数える種類: readonly 送信の要求の種類[] = [
   "invitation",
   "sign-in",
   "change-email",

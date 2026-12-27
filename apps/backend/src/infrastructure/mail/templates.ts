@@ -1,3 +1,4 @@
+import { 招待の有効日数 } from "#/domain/invitation/invitation";
 import type { メール } from "#/domain/mail/sender";
 
 export type メールの文面 = {
@@ -28,20 +29,19 @@ const 心当たりがない場合: 本文の部分 = {
   文: "心当たりがない場合は、このメールを無視してください。",
 };
 
-const 件名に使えない文字 = /[\p{Cc}\p{Zl}\p{Zp}]/gu;
-const 見えない文字 = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+const 表示しない文字 = /(?!\u200D)[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+const 目に見えない文字 =
+  /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/gu;
+const リンクに見える形 = /:\/\/|www\.|[a-z0-9-]\.[a-z]{2,}/i;
 
 const 招待した人の呼び方 = (名前: string): string => {
-  const 見える名前 = 名前
+  const 判定する名前 = 名前
     .normalize("NFKC")
-    .replace(見えない文字, "")
-    .trim()
-    .toLowerCase();
-  const 名前として使えるか =
-    見える名前 !== "" &&
-    !見える名前.includes("://") &&
-    !見える名前.includes("www.");
-  return 名前として使えるか ? `${名前}さん` : "メンバー";
+    .replace(目に見えない文字, "")
+    .trim();
+  return 判定する名前 === "" || リンクに見える形.test(判定する名前)
+    ? "メンバー"
+    : `${名前.replace(表示しない文字, "").trim()}さん`;
 };
 
 const 材料をそろえる = (mail: メール): 文面の材料 => {
@@ -63,6 +63,10 @@ const 材料をそろえる = (mail: メール): 文面の材料 => {
             形: "リンク",
             案内: "次のリンクを開いて、登録してください。",
             url: mail.url,
+          },
+          {
+            形: "文",
+            文: `リンクの有効期限は、招待から${招待の有効日数}日です。`,
           },
           心当たりがない場合,
           返信できない旨,
@@ -189,7 +193,7 @@ const テキストにする = (part: 本文の部分): string => {
 export const メールの文面を作る = (mail: メール): メールの文面 => {
   const { 件名, 本文 } = 材料をそろえる(mail);
   return {
-    subject: `【PDCXA】${件名}`.replace(件名に使えない文字, ""),
+    subject: `【PDCXA】${件名}`,
     html: `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"></head><body style="margin:0;padding:24px;font-family:sans-serif;font-size:16px;line-height:1.7;overflow-wrap:anywhere">${本文.map(HTMLにする).join("")}</body></html>`,
     text: `${本文.map(テキストにする).join("\n\n")}\n`,
   };

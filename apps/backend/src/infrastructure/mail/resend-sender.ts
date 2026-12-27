@@ -38,44 +38,48 @@ export const Resendで送る = ({
   readonly apiKey: string | undefined;
   readonly fetch: (url: string, init: RequestInit) => Promise<Response>;
 }): MailSender["Service"] => ({
-  送る: (mail) => {
-    if (!apiKey?.trim()) {
-      return Effect.fail(
-        new MailSendError({ message: "RESEND_API_KEY が設定されていない" }),
-      );
-    }
-    return Effect.tryPromise({
-      try: (signal) =>
-        fetch(送信先, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            // 無いと Resend が 403 で拒否し、Workers の fetch は自動で付けない
-            "User-Agent": "mail-sender/1.0",
-          },
-          body: JSON.stringify({
-            from: 差出人,
-            to: mail.to,
-            ...メールの文面を作る(mail),
+  送る: (mail) =>
+    Effect.suspend(() => {
+      if (!apiKey?.trim()) {
+        return Effect.fail(
+          new MailSendError({ message: "RESEND_API_KEY が設定されていない" }),
+        );
+      }
+      const body = JSON.stringify({
+        from: 差出人,
+        to: mail.to,
+        ...メールの文面を作る(mail),
+      });
+      return Effect.tryPromise({
+        try: (signal) =>
+          fetch(送信先, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+              // 無いと Resend が 403 で拒否し、Workers の fetch は自動で付けない
+              "User-Agent": "mail-sender/1.0",
+            },
+            body,
+            signal,
           }),
-          signal,
+        catch: () =>
+          new MailSendError({ message: "メールの送信先と通信できない" }),
+      }).pipe(
+        Effect.flatMap((response) =>
+          response.ok ? Effect.void : 断られた理由を読み取る(response),
+        ),
+        Effect.timeoutOrElse({
+          duration: "10 seconds",
+          orElse: () =>
+            Effect.fail(
+              new MailSendError({
+                message: "メールの送信が時間内に終わらない",
+              }),
+            ),
         }),
-      catch: () =>
-        new MailSendError({ message: "メールの送信先と通信できない" }),
-    }).pipe(
-      Effect.flatMap((response) =>
-        response.ok ? Effect.void : 断られた理由を読み取る(response),
-      ),
-      Effect.timeoutOrElse({
-        duration: "10 seconds",
-        orElse: () =>
-          Effect.fail(
-            new MailSendError({ message: "メールの送信が時間内に終わらない" }),
-          ),
-      }),
-    );
-  },
+      );
+    }),
 });
 
 export const MailSenderLive = Layer.sync(MailSender, () =>

@@ -7,7 +7,7 @@ import {
   送信の要求を受けてよいか,
   送信の要求を数える時間,
 } from "#/domain/mail/quota";
-import type { メールの種類 } from "#/domain/mail/sender";
+import type { 送信の要求の種類 } from "#/domain/mail/sender";
 
 export const メールの要求を受け付ける = ({
   address,
@@ -16,7 +16,7 @@ export const メールの要求を受け付ける = ({
 }: {
   readonly address: string;
   readonly source: string;
-  readonly kind: メールの種類;
+  readonly kind: 送信の要求の種類;
 }) =>
   Effect.gen(function* () {
     const ledger = yield* MailLedger;

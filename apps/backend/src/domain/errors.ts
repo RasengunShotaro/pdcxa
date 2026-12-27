@@ -1,4 +1,5 @@
 import { Data } from "effect";
+import type { メールの種類 } from "./mail/sender";
 
 export class DatabaseError extends Data.TaggedError("DatabaseError")<{
   message: string;
@@ -41,7 +42,7 @@ export class MailSendError extends Data.TaggedError("MailSendError")<{
 export class TooManyMailRequestsError extends Data.TaggedError(
   "TooManyMailRequestsError",
 )<{
-  kind: string;
+  kind: メールの種類;
 }> {}
 
 export class UserNotFoundError extends Data.TaggedError("UserNotFoundError")<{

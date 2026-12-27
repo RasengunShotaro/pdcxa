@@ -210,6 +210,48 @@ describe("メールの文面を作る", () => {
       expect(`${subject}${html}${text}`).not.toContain("evil");
     });
 
+    it.each([
+      "\u202emoc.live//:sptth",
+      "evil.example/login",
+      "Evil.Example",
+      "ｅｖｉｌ．ｅｘａｍｐｌｅ",
+      "evil\u200d.example",
+      "my-site.co",
+      "J.Smith",
+      "\u3164",
+      " \u3164\u2800 ",
+      "\u200d",
+      "\ufe0f",
+    ])("偽装に使える名前や見えない名前 %j は「メンバー」と書く", (名前) => {
+      const { subject, text } = メールの文面を作る(招待メール(名前));
+
+      expect(subject).toBe("【PDCXA】メンバーから招待が届いています");
+      expect(text).toMatch(/^メンバーが、/);
+    });
+
+    it.each([
+      ["\u202e郎太", "郎太"],
+      ["太郎\n\n至急", "太郎至急"],
+      ["　太郎\u200b ", "太郎"],
+      ["👨\u200d👩\u200d👧", "👨\u200d👩\u200d👧"],
+      ["ＴＡＲＯ①", "ＴＡＲＯ①"],
+      ["J. Smith", "J. Smith"],
+      ["山田.", "山田."],
+    ])("名前 %j は、件名と本文に %j と書く", (名前, 表示) => {
+      const { subject, html, text } = メールの文面を作る(招待メール(名前));
+
+      expect(subject).toBe(`【PDCXA】${表示}さんから招待が届いています`);
+      expect(html).toContain(`>${表示}さんが、`);
+      expect(text.startsWith(`${表示}さんが、`)).toBe(true);
+    });
+
+    it("リンクの有効期限を書く", () => {
+      const { html, text } = メールの文面を作る(招待メール("太郎"));
+
+      expect(html).toContain("リンクの有効期限は、招待から30日です。");
+      expect(text).toContain("リンクの有効期限は、招待から30日です。");
+    });
+
     it("名前の改行と制御文字を、件名に入れない", () => {
       const { subject } = メールの文面を作る(
         招待メール("太郎\r\nBcc: x\u0000\u2028y"),

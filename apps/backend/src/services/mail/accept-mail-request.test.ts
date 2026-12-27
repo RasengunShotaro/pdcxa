@@ -1,6 +1,6 @@
 import { Effect, Layer, Result } from "effect";
 import { TestClock } from "effect/testing";
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { TooManyMailRequestsError } from "#/domain/errors";
 import { MailLedger } from "#/domain/mail/ledger";
 import { メールの要求を受け付ける } from "./accept-mail-request";
@@ -80,5 +80,22 @@ describe("メールの要求を受け付ける", () => {
       Result.fail(new TooManyMailRequestsError({ kind: "sign-in" })),
     );
     expect(記録).toEqual([]);
+  });
+
+  it("窓口への問い合わせは、この入口では受け付けない", () => {
+    type 受け付ける種類 = Parameters<
+      typeof メールの要求を受け付ける
+    >[0]["kind"];
+
+    expectTypeOf<受け付ける種類>().toEqualTypeOf<
+      "invitation" | "sign-in" | "change-email" | "email-changed"
+    >();
+    expectTypeOf<TooManyMailRequestsError["kind"]>().toEqualTypeOf<
+      | "invitation"
+      | "sign-in"
+      | "change-email"
+      | "email-changed"
+      | "support-request"
+    >();
   });
 });
