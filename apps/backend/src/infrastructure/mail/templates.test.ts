@@ -173,21 +173,24 @@ describe("メールの文面を作る", () => {
       ]);
     });
 
-    it("招待した人の名前を、件名と本文に書く", () => {
+    it("招待した人の名前は、件名にだけ書く", () => {
       const { subject, html, text } = メールの文面を作る(
         招待メール("太郎 田中"),
       );
 
-      expect(subject).toContain("太郎 田中さん");
-      expect(html).toContain("太郎 田中さん");
-      expect(text).toContain("太郎 田中さん");
+      expect(subject).toBe("【PDCXA】太郎 田中さんから招待が届いています");
+      expect(`${html}${text}`).not.toContain("太郎");
     });
 
-    it("名前に書かれた HTML を、文字として見せる", () => {
-      const { html } = メールの文面を作る(招待メール("<b>太郎</b>"));
+    it("何のサービスかを、PD と RePD で説明する", () => {
+      const { html, text } = メールの文面を作る(招待メール("太郎"));
 
-      expect(html).toContain("&lt;b&gt;太郎&lt;/b&gt;さん");
-      expect(html).not.toContain("<b>太郎");
+      expect(html).toContain(
+        "PDCXAは、日々のPDを投稿して、RePDを送り合うサービスです。",
+      );
+      expect(text).toContain(
+        "PDCXAは、日々のPDを投稿して、RePDを送り合うサービスです。",
+      );
     });
 
     it.each([
@@ -205,8 +208,6 @@ describe("メールの文面を作る", () => {
       const { subject, html, text } = メールの文面を作る(招待メール(名前));
 
       expect(subject).toBe("【PDCXA】メンバーから招待が届いています");
-      expect(html).toContain("メンバーが、");
-      expect(text).toContain("メンバーが、");
       expect(`${subject}${html}${text}`).not.toContain("evil");
     });
 
@@ -223,10 +224,9 @@ describe("メールの文面を作る", () => {
       "\u200d",
       "\ufe0f",
     ])("偽装に使える名前や見えない名前 %j は「メンバー」と書く", (名前) => {
-      const { subject, text } = メールの文面を作る(招待メール(名前));
+      const { subject } = メールの文面を作る(招待メール(名前));
 
       expect(subject).toBe("【PDCXA】メンバーから招待が届いています");
-      expect(text).toMatch(/^メンバーが、/);
     });
 
     it.each([
@@ -237,19 +237,17 @@ describe("メールの文面を作る", () => {
       ["ＴＡＲＯ①", "ＴＡＲＯ①"],
       ["J. Smith", "J. Smith"],
       ["山田.", "山田."],
-    ])("名前 %j は、件名と本文に %j と書く", (名前, 表示) => {
-      const { subject, html, text } = メールの文面を作る(招待メール(名前));
+    ])("名前 %j は、件名に %j と書く", (名前, 表示) => {
+      const { subject } = メールの文面を作る(招待メール(名前));
 
       expect(subject).toBe(`【PDCXA】${表示}さんから招待が届いています`);
-      expect(html).toContain(`>${表示}さんが、`);
-      expect(text.startsWith(`${表示}さんが、`)).toBe(true);
     });
 
     it("リンクの有効期限を書く", () => {
       const { html, text } = メールの文面を作る(招待メール("太郎"));
 
-      expect(html).toContain("リンクの有効期限は、招待から30日です。");
-      expect(text).toContain("リンクの有効期限は、招待から30日です。");
+      expect(html).toContain("このリンクは、招待から30日間有効です。");
+      expect(text).toContain("このリンクは、招待から30日間有効です。");
     });
 
     it("名前の改行と制御文字を、件名に入れない", () => {
