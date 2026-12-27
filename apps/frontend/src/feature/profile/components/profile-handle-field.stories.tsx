@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ProfileHandleField } from "./profile-handle-field";
 
 const meta: Meta<typeof ProfileHandleField> = {
@@ -55,7 +55,11 @@ export const WhitespaceShowsFieldError: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "保存する" }));
 
     await waitFor(() =>
-      expect(canvas.getByText("IDに空白は使えません")).toBeInTheDocument(),
+      expect(
+        canvas.getByText(
+          "IDは半角英数字と「-」「_」を使い、4〜64文字で入力してください",
+        ),
+      ).toBeInTheDocument(),
     );
   },
 };
@@ -81,44 +85,40 @@ export const HandleTakenShowsAlert: Story = {
   },
 };
 
-export const InvalidCharacterShowsAlert: Story = {
-  name: "使えない文字を含むと文字種の案内を画面内 Alert に出す",
-  args: {
-    onSubmit: () => Promise.resolve({ ok: false, reason: "invalidCharacter" }),
-  },
-  play: async ({ canvasElement }) => {
+export const InvalidCharacterShowsFieldError: Story = {
+  name: "使えない文字を含むと、送る前に使える文字を伝える",
+  args: { onSubmit: fn(async () => ({ ok: true }) as const) },
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("ID"), "2");
+    await userEvent.type(canvas.getByLabelText("ID"), ".jp");
     await userEvent.click(canvas.getByRole("button", { name: "保存する" }));
 
-    await waitFor(() =>
-      expect(
-        canvas.getByText(
-          "IDに使えない文字が含まれています。英数字などで入力してください。",
-        ),
-      ).toBeInTheDocument(),
-    );
+    await expect(
+      await canvas.findByText(
+        "IDは半角英数字と「-」「_」を使い、4〜64文字で入力してください",
+      ),
+    ).toBeVisible();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
   },
 };
 
-export const ReverificationCancelledShowsNeutralNotice: Story = {
-  name: "本人確認をキャンセルすると変更していないことを穏当に伝える",
-  args: {
-    onSubmit: () => Promise.resolve({ ok: false, reason: "cancelled" }),
-  },
+export const RestoredHandleClearsError: Story = {
+  name: "規則に合わない今のIDへ戻すと、エラーが消える",
+  args: { defaultValues: { handle: "a.b" } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const message =
+      "IDは半角英数字と「-」「_」を使い、4〜64文字で入力してください";
 
-    await userEvent.type(canvas.getByLabelText("ID"), "2");
+    await userEvent.type(canvas.getByLabelText("ID"), "!");
     await userEvent.click(canvas.getByRole("button", { name: "保存する" }));
+    await expect(await canvas.findByText(message)).toBeInTheDocument();
+    await userEvent.type(canvas.getByLabelText("ID"), "{Backspace}");
 
     await waitFor(() =>
-      expect(inlineStatusText(canvasElement)).toBe(
-        "本人確認が完了しなかったため、IDは変更していません",
-      ),
+      expect(canvas.queryByText(message)).not.toBeInTheDocument(),
     );
-    expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
 };
 

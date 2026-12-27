@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { createPortal } from "react-dom";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { GlassSheet } from "./glass-sheet";
 
@@ -21,23 +20,27 @@ export default meta;
 
 type Story = StoryObj<typeof GlassSheet>;
 
-const withIdentityCheck: Story["render"] = (args) => (
+const onCloseUpper = fn();
+
+const withUpperSheet: Story["render"] = (args) => (
   <>
     <GlassSheet {...args} />
-    {createPortal(
-      <div className="cl-modalBackdrop fixed inset-0 z-100 grid place-items-center">
-        <button className="bg-card p-4" onClick={onContinue} type="button">
-          本人確認を続ける
-        </button>
-      </div>,
-      document.body,
-    )}
+    <GlassSheet
+      description="本人か確かめる"
+      onOpenChange={onCloseUpper}
+      open
+      title="本人確認"
+    >
+      <button className="bg-card p-4" onClick={onContinue} type="button">
+        本人確認を続ける
+      </button>
+    </GlassSheet>
   </>
 );
 
-export const ClickIdentityCheck: Story = {
-  name: "上に出た本人確認画面をマウスで操作でき、シートは開いたまま",
-  render: withIdentityCheck,
+export const ClickUpperSheet: Story = {
+  name: "上に重なったシートを操作しても、下のシートは開いたまま",
+  render: withUpperSheet,
   play: async ({ args }) => {
     onContinue.mockClear();
 
@@ -48,14 +51,16 @@ export const ClickIdentityCheck: Story = {
   },
 };
 
-export const EscapeIdentityCheck: Story = {
-  name: "本人確認画面が出ている間のEscapeではシートを閉じない",
-  render: withIdentityCheck,
+export const EscapeUpperSheet: Story = {
+  name: "Escapeでは、上に重なったシートだけを閉じる",
+  render: withUpperSheet,
   play: async ({ args }) => {
+    onCloseUpper.mockClear();
     await screen.findByText("本人確認を続ける");
 
     await userEvent.keyboard("{Escape}");
 
+    await expect(onCloseUpper).toHaveBeenCalledWith(false);
     await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
 };

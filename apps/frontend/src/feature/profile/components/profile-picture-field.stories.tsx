@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ProfilePictureField } from "./profile-picture-field";
 
 const meta: Meta<typeof ProfilePictureField> = {
@@ -7,9 +7,9 @@ const meta: Meta<typeof ProfilePictureField> = {
   component: ProfilePictureField,
   parameters: { layout: "centered" },
   args: {
-    imageUrl: "",
+    imageUrl: null,
     displayName: "Dev User",
-    onUpload: () => Promise.resolve(),
+    onUpload: fn(async () => undefined),
   },
 };
 
@@ -26,20 +26,34 @@ const getFileInput = (canvasElement: HTMLElement): HTMLInputElement => {
   return input;
 };
 
+const aPicture = (): Promise<File> => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 480;
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((image) =>
+      image
+        ? resolve(new File([image], "avatar.png", { type: "image/png" }))
+        : reject(new Error("画像を作れません")),
+    ),
+  );
+};
+
 const inlineStatusText = (canvasElement: HTMLElement): string | undefined =>
   canvasElement.querySelector('p[role="status"]')?.textContent ?? undefined;
 
 export const SelectSuccess: Story = {
   name: "画像を選ぶと変更完了を画面内に表示する",
-  play: async ({ canvasElement }) => {
-    const file = new File([new Uint8Array(1024)], "avatar.png", {
-      type: "image/png",
-    });
+  play: async ({ args, canvasElement }) => {
+    const file = await aPicture();
 
     await userEvent.upload(getFileInput(canvasElement), file);
 
     await waitFor(() =>
       expect(inlineStatusText(canvasElement)).toBe("画像を変更しました"),
+    );
+    await expect(args.onUpload).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "image/jpeg" }),
     );
   },
 };
@@ -69,9 +83,7 @@ export const UploadFailureKeepsError: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const file = new File([new Uint8Array(1024)], "avatar.png", {
-      type: "image/png",
-    });
+    const file = await aPicture();
 
     await userEvent.upload(getFileInput(canvasElement), file);
 
@@ -82,5 +94,44 @@ export const UploadFailureKeepsError: Story = {
         ),
       ).toBeInTheDocument(),
     );
+  },
+};
+
+export const InitialWithoutImage: Story = {
+  name: "画像が無い人は、名前の頭文字を見せる",
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText("D")).toBeVisible();
+  },
+};
+
+export const UnreadableImage: Story = {
+  name: "開けない画像だと、別の画像を選ぶよう伝えて送らない",
+  play: async ({ args, canvasElement }) => {
+    const broken = new File([new Uint8Array(1024)], "broken.png", {
+      type: "image/png",
+    });
+
+    await userEvent.upload(getFileInput(canvasElement), broken);
+
+    await expect(
+      await within(canvasElement).findByText(
+        "この画像は読み込めませんでした。別の画像を選んでください。",
+      ),
+    ).toBeInTheDocument();
+    await expect(args.onUpload).not.toHaveBeenCalled();
+  },
+};
+
+export const Uploading: Story = {
+  name: "送っている間は、ボタンの中で待ちを伝える",
+  args: { onUpload: () => new Promise<never>(() => undefined) },
+  play: async ({ canvasElement }) => {
+    await userEvent.upload(getFileInput(canvasElement), await aPicture());
+
+    await expect(
+      await within(canvasElement).findByRole("button", {
+        name: "アップロード中",
+      }),
+    ).toBeDisabled();
   },
 };

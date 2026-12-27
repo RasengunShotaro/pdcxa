@@ -3,7 +3,7 @@ export interface AuthUser {
   readonly firstName: string | null;
   readonly lastName: string | null;
   readonly fullName: string | null;
-  readonly imageUrl: string;
+  readonly imageUrl: string | null;
   readonly userName: string | null;
   readonly email: string | null;
 }

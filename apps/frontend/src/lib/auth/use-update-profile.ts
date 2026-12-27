@@ -1,114 +1,65 @@
 "use client";
 
-import { useUser as useClerkUser, useReverification } from "@clerk/nextjs";
-import {
-  isClerkAPIResponseError,
-  isReverificationCancelledError,
-} from "@clerk/nextjs/errors";
 import { AUTH_MOCKING } from "./mocking";
-import {
-  clerkCodesToHandleFailureReason,
-  type UpdateProfileHandleFailureReason,
-} from "./profile-handle-failure";
 
 export interface UpdateProfileNameInput {
-  firstName: string;
-  lastName: string;
+  readonly firstName: string;
+  readonly lastName: string;
 }
 
 export interface UpdateProfileName {
-  updateProfileName: (input: UpdateProfileNameInput) => Promise<void>;
+  readonly updateProfileName: (input: UpdateProfileNameInput) => Promise<void>;
 }
 
 export interface UpdateProfilePicture {
-  updateProfilePicture: (file: Blob | File) => Promise<void>;
+  readonly updateProfilePicture: (image: Blob) => Promise<void>;
 }
+
+export type UpdateProfileHandleFailureReason = "taken" | "unknown";
 
 export type UpdateProfileHandleResult =
-  | { ok: true }
-  | { ok: false; reason: UpdateProfileHandleFailureReason };
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: UpdateProfileHandleFailureReason };
 
 export interface UpdateProfileHandle {
-  updateProfileHandle: (handle: string) => Promise<UpdateProfileHandleResult>;
+  readonly updateProfileHandle: (
+    handle: string,
+  ) => Promise<UpdateProfileHandleResult>;
 }
 
-const toHandleFailureReason = (
-  error: unknown,
-): UpdateProfileHandleFailureReason =>
-  isClerkAPIResponseError(error)
-    ? clerkCodesToHandleFailureReason(error.errors.map((e) => e.code))
-    : "unknown";
+const failAsDisconnected = async (): Promise<never> => {
+  throw new Error("プロフィールの API につながっていません");
+};
 
-const useMockUpdateProfileName = (): UpdateProfileName => ({
+const mockUpdateProfileName: UpdateProfileName = {
   updateProfileName: async () => undefined,
-});
-
-const useClerkUpdateProfileName = (): UpdateProfileName => {
-  const { user } = useClerkUser();
-  return {
-    updateProfileName: async ({ firstName, lastName }) => {
-      if (!user) {
-        throw new Error("ユーザーが見つかりません");
-      }
-      await user.update({ firstName, lastName });
-    },
-  };
 };
 
-export const useUpdateProfileName: () => UpdateProfileName = AUTH_MOCKING
-  ? useMockUpdateProfileName
-  : useClerkUpdateProfileName;
+const disconnectedUpdateProfileName: UpdateProfileName = {
+  updateProfileName: failAsDisconnected,
+};
 
-const useMockUpdateProfilePicture = (): UpdateProfilePicture => ({
+export const useUpdateProfileName = (): UpdateProfileName =>
+  AUTH_MOCKING ? mockUpdateProfileName : disconnectedUpdateProfileName;
+
+const mockUpdateProfilePicture: UpdateProfilePicture = {
   updateProfilePicture: async () => undefined,
-});
-
-const useClerkUpdateProfilePicture = (): UpdateProfilePicture => {
-  const { user } = useClerkUser();
-  return {
-    updateProfilePicture: async (file) => {
-      if (!user) {
-        throw new Error("ユーザーが見つかりません");
-      }
-      await user.setProfileImage({ file });
-    },
-  };
 };
 
-export const useUpdateProfilePicture: () => UpdateProfilePicture = AUTH_MOCKING
-  ? useMockUpdateProfilePicture
-  : useClerkUpdateProfilePicture;
+const disconnectedUpdateProfilePicture: UpdateProfilePicture = {
+  updateProfilePicture: failAsDisconnected,
+};
 
-const useMockUpdateProfileHandle = (): UpdateProfileHandle => ({
+export const useUpdateProfilePicture = (): UpdateProfilePicture =>
+  AUTH_MOCKING ? mockUpdateProfilePicture : disconnectedUpdateProfilePicture;
+
+const mockUpdateProfileHandle: UpdateProfileHandle = {
   updateProfileHandle: async () => ({ ok: true }),
-});
-
-const useClerkUpdateProfileHandle = (): UpdateProfileHandle => {
-  const { user } = useClerkUser();
-  const updateUsername = useReverification((username: string) => {
-    if (!user) {
-      throw new Error("ユーザーが見つかりません");
-    }
-    return user.update({ username });
-  });
-  return {
-    updateProfileHandle: async (handle) => {
-      if (!user) {
-        return { ok: false, reason: "unknown" };
-      }
-      try {
-        await updateUsername(handle);
-        return { ok: true };
-      } catch (error) {
-        if (isReverificationCancelledError(error)) {
-          return { ok: false, reason: "cancelled" };
-        }
-        return { ok: false, reason: toHandleFailureReason(error) };
-      }
-    },
-  };
 };
 
-export const useUpdateProfileHandle: () => UpdateProfileHandle = AUTH_MOCKING
-  ? useMockUpdateProfileHandle
-  : useClerkUpdateProfileHandle;
+const disconnectedUpdateProfileHandle: UpdateProfileHandle = {
+  updateProfileHandle: async () => ({ ok: false, reason: "unknown" }),
+};
+
+export const useUpdateProfileHandle = (): UpdateProfileHandle =>
+  AUTH_MOCKING ? mockUpdateProfileHandle : disconnectedUpdateProfileHandle;

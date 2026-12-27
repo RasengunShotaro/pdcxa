@@ -5,7 +5,7 @@ interface LikeUserSource {
   firstName: string | null;
   lastName: string | null;
   fullName: string | null;
-  imageUrl: string;
+  imageUrl: string | null;
 }
 
 export const buildLikeUser = (user: LikeUserSource | null): LikeUser => ({
