@@ -3,13 +3,16 @@ import { MotionConfig } from "motion/react";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/button";
-import { StepSwitch } from "./step-switch";
+import { StepTransition } from "./step-transition";
 
 function TwoSteps() {
   const [step, setStep] = useState<"first" | "second">("first");
   return (
     <div className="w-80">
-      <StepSwitch step={step}>
+      <StepTransition
+        direction={step === "first" ? "back" : "forward"}
+        step={step}
+      >
         {step === "first" ? (
           <div className="grid h-40 content-center gap-3">
             <p>最初の段</p>
@@ -18,15 +21,20 @@ function TwoSteps() {
             </Button>
           </div>
         ) : (
-          <p>次の段</p>
+          <div className="grid gap-3">
+            <p>次の段</p>
+            <Button onClick={() => setStep("first")} type="button">
+              戻る
+            </Button>
+          </div>
         )}
-      </StepSwitch>
+      </StepTransition>
     </div>
   );
 }
 
 const meta: Meta<typeof TwoSteps> = {
-  title: "パスキー/StepSwitch",
+  title: "共通/StepTransition",
   component: TwoSteps,
   parameters: { layout: "centered" },
 };
@@ -45,6 +53,36 @@ export const Forward: Story = {
     await waitFor(() => expect(canvas.getByText("次の段")).toBeVisible());
     await waitFor(() =>
       expect(canvas.queryByText("最初の段")).not.toBeInTheDocument(),
+    );
+  },
+};
+
+export const Leaving: Story = {
+  name: "消えていく段は、押せず読み上げもされない",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const first = canvas.getByText("最初の段");
+
+    await userEvent.click(canvas.getByRole("button", { name: "進む" }));
+
+    await expect(first.closest("[inert]")).not.toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: "進む" }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const Back: Story = {
+  name: "戻ると、前の段だけが残る",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "進む" }));
+
+    await userEvent.click(await canvas.findByRole("button", { name: "戻る" }));
+
+    await waitFor(() => expect(canvas.getByText("最初の段")).toBeVisible());
+    await waitFor(() =>
+      expect(canvas.queryByText("次の段")).not.toBeInTheDocument(),
     );
   },
 };

@@ -1,9 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import { type ReactNode, useId } from "react";
+import { IconCircle } from "@/components/elements/icon-circle";
 import { LiquidGlass } from "@/components/elements/liquid-glass/liquid-glass";
+import {
+  type StepDirection,
+  StepTransition,
+} from "@/components/elements/step-transition";
 import { cn } from "@/lib/utils";
-import { StepIcon } from "../step-icon";
-import { type StepDirection, StepTransition } from "../step-transition";
 import styles from "./login-scene.module.css";
 
 interface LoginSheetProps {
@@ -43,11 +46,15 @@ export function LoginSheet({
       />
       <div aria-hidden="true" className={styles.scrim} data-login-scrim="" />
       <div className="flow-root" data-login-content="">
-        <StepTransition direction={direction} step={step}>
+        <StepTransition
+          className="grid grid-cols-1 gap-4"
+          direction={direction}
+          step={step}
+        >
           <header className="grid gap-1 px-1 pt-1">
             {icon ? (
               <div className="pb-2">
-                <StepIcon icon={icon} pops={popsIcon} />
+                <IconCircle icon={icon} pops={popsIcon} />
               </div>
             ) : null}
             <h1 className="text-xl font-medium" id={titleId}>

@@ -55,7 +55,9 @@ export const ChangeSuccess: Story = {
         "メールアドレスを変更しました",
       ),
     );
-    await expect(canvas.getByLabelText("新しいメールアドレス")).toHaveValue("");
+    await waitFor(() =>
+      expect(canvas.getByLabelText("新しいメールアドレス")).toHaveValue(""),
+    );
     await expect(args.confirmChange).toHaveBeenCalledWith({
       email: "new@example.com",
       code: "123456",

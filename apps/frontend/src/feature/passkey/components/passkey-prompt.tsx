@@ -5,11 +5,12 @@ import { m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { GlassSheet } from "@/components/elements/glass-sheet";
+import { IconCircle } from "@/components/elements/icon-circle";
+import { EASE_OUT, NORMAL_SECONDS } from "@/components/elements/motion-timing";
+import { StepTransition } from "@/components/elements/step-transition";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { AddPasskeyResult } from "../add-passkey";
-import { IconCircle } from "./icon-circle";
-import { StepSwitch } from "./step-switch";
 
 interface PasskeyPromptProps {
   open: boolean;
@@ -27,8 +28,6 @@ type AskState =
   | { status: "error"; reason: ErrorReason };
 
 type PromptState = AskState | { status: "added" };
-
-const EASE_OUT = [0, 0, 0.2, 1] as const;
 
 const ERROR_MESSAGE: Record<ErrorReason, string> = {
   alreadyRegistered:
@@ -69,7 +68,7 @@ function AskStep({ state, onAdd, onPostpone }: AskStepProps) {
           animate={{ opacity: 1 }}
           className="w-full text-left"
           initial={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: EASE_OUT }}
+          transition={{ duration: NORMAL_SECONDS, ease: EASE_OUT }}
         >
           <Alert
             variant={
@@ -149,13 +148,7 @@ function AddedStep({ onClose }: AddedStepProps) {
 
   return (
     <div className="grid justify-items-center gap-4 text-center">
-      <m.div
-        animate={{ opacity: 1, scale: 1 }}
-        initial={{ opacity: 0, scale: 0.8 }}
-        transition={{ duration: 0.3, ease: EASE_OUT }}
-      >
-        <IconCircle icon={CircleCheck} />
-      </m.div>
+      <IconCircle icon={CircleCheck} pops />
       <div className="grid gap-1" role="status">
         <h3
           className="text-lg font-bold text-ink outline-none"
@@ -216,13 +209,13 @@ export function PasskeyPrompt({
       title="パスキー"
     >
       <div className="rounded-2xl bg-sheet-group p-5">
-        <StepSwitch step={state.status === "added" ? "added" : "ask"}>
+        <StepTransition step={state.status === "added" ? "added" : "ask"}>
           {state.status === "added" ? (
             <AddedStep onClose={onClose} />
           ) : (
             <AskStep onAdd={handleAdd} onPostpone={onPostpone} state={state} />
           )}
-        </StepSwitch>
+        </StepTransition>
       </div>
     </GlassSheet>
   );

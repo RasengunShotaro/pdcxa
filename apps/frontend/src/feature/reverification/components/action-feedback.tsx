@@ -2,8 +2,12 @@
 
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import { m } from "motion/react";
+import {
+  EASE_OUT,
+  NORMAL_SECONDS,
+  SLOW_SECONDS,
+} from "@/components/elements/motion-timing";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { EASE_OUT, NORMAL_SECONDS, SLOW_SECONDS } from "./motion-timing";
 
 export type ActionFeedbackState =
   | { kind: "none" }

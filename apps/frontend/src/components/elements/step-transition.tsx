@@ -8,50 +8,47 @@ import {
   type Variants,
 } from "motion/react";
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import { EASE_IN, EASE_OUT, NORMAL_SECONDS } from "./motion-timing";
 
 export type StepDirection = "forward" | "back";
 
 interface StepTransitionProps {
   step: string;
-  direction: StepDirection;
+  direction?: StepDirection;
+  className?: string;
   children: ReactNode;
 }
 
-const DURATION = 0.2;
-const SHIFT = 16;
-const easeOut = [0, 0, 0.2, 1] as const;
-const easeIn = [0.4, 0, 1, 1] as const;
-
-const shiftFor = (direction: StepDirection): number =>
-  direction === "forward" ? SHIFT : -SHIFT;
+const SHIFT_PX = 16;
 
 const stepVariants: Variants = {
   enter: (shift: number) => ({ opacity: 0, x: shift }),
   center: {
     opacity: 1,
     x: 0,
-    transition: { duration: DURATION, ease: easeOut },
+    transition: { duration: NORMAL_SECONDS, ease: EASE_OUT },
   },
   exit: (shift: number) => ({
     opacity: 0,
     x: -shift,
-    transition: { duration: DURATION, ease: easeIn },
+    transition: { duration: NORMAL_SECONDS, ease: EASE_IN },
   }),
 };
 
 interface StepPanelProps {
   shift: number;
+  className?: string;
   children: ReactNode;
   ref?: Ref<HTMLDivElement>;
 }
 
-function StepPanel({ shift, children, ref }: StepPanelProps) {
+function StepPanel({ shift, className, children, ref }: StepPanelProps) {
   const isPresent = useIsPresent();
   return (
     <m.div
       animate="center"
       aria-hidden={!isPresent}
-      className="grid grid-cols-1 gap-4"
+      className={className}
       custom={shift}
       exit="exit"
       inert={!isPresent}
@@ -66,11 +63,13 @@ function StepPanel({ shift, children, ref }: StepPanelProps) {
 
 export function StepTransition({
   step,
-  direction,
+  direction = "forward",
+  className,
   children,
 }: StepTransitionProps) {
-  const shouldReduceMotion = useReducedMotionConfig();
-  const shift = shouldReduceMotion ? 0 : shiftFor(direction);
+  const reducesMotion = useReducedMotionConfig();
+  const distance = reducesMotion ? 0 : SHIFT_PX;
+  const shift = direction === "forward" ? distance : -distance;
   const contentRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | "auto">("auto");
 
@@ -87,11 +86,14 @@ export function StepTransition({
       animate={{ height }}
       className="-m-2 overflow-clip"
       initial={false}
-      transition={{ duration: DURATION, ease: easeOut }}
+      transition={{
+        duration: reducesMotion ? 0 : NORMAL_SECONDS,
+        ease: EASE_OUT,
+      }}
     >
       <div className="relative p-2" ref={contentRef}>
         <AnimatePresence custom={shift} initial={false} mode="popLayout">
-          <StepPanel key={step} shift={shift}>
+          <StepPanel className={className} key={step} shift={shift}>
             {children}
           </StepPanel>
         </AnimatePresence>

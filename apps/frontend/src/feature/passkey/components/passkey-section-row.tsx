@@ -10,9 +10,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { IconCircle } from "@/components/elements/icon-circle";
+import { StepTransition } from "@/components/elements/step-transition";
 import { Button } from "@/components/ui/button";
 import { BusyButton } from "@/feature/reverification/components/busy-button";
-import { StepTransition } from "@/feature/reverification/components/step-transition";
 import type { Passkey } from "../hooks/use-passkeys";
 import {
   type DeviceKind,
@@ -151,7 +152,7 @@ export function PasskeySectionRow({
   return (
     <StepTransition
       direction={mode === "view" ? "back" : "forward"}
-      stepKey={mode}
+      step={mode}
     >
       <div className="py-3">
         {mode === "renaming" ? (
@@ -176,12 +177,7 @@ export function PasskeySectionRow({
         ) : null}
         {mode === "view" ? (
           <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand-ink"
-            >
-              <DeviceIcon className="size-5" />
-            </span>
+            <IconCircle icon={DeviceIcon} size="small" />
             <div className="min-w-0 flex-1">
               <p className="text-base leading-normal font-medium break-words">
                 {displayName}

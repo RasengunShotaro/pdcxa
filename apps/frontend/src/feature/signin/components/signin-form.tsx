@@ -4,6 +4,7 @@ import { Check, Fingerprint, type LucideIcon, MailCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { toast } from "sonner";
+import type { StepDirection } from "@/components/elements/step-transition";
 import { メールでログインした直後の印 } from "@/feature/passkey/just-signed-in";
 import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import type { SignInFlow } from "@/lib/auth/sign-in-flow";
@@ -16,7 +17,6 @@ import type { SendSupportRequest } from "../types/support-request";
 import { CodeSignIn } from "./code-signin";
 import { LoginSheet } from "./login-scene/login-sheet";
 import { SignInMethodsStep } from "./signin-methods-step";
-import type { StepDirection } from "./step-transition";
 import { SupportAccepted } from "./support-accepted";
 import { SupportRequestForm } from "./support-request-form";
 

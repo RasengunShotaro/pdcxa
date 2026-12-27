@@ -4,19 +4,19 @@ import { Fingerprint, Plus, RotateCw } from "lucide-react";
 import { AnimatePresence, m, useReducedMotionConfig } from "motion/react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { IconCircle } from "@/components/elements/icon-circle";
+import {
+  EASE_IN,
+  EASE_OUT,
+  NORMAL_SECONDS,
+} from "@/components/elements/motion-timing";
+import { StepTransition } from "@/components/elements/step-transition";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ActionFeedback,
   type ActionFeedbackState,
 } from "@/feature/reverification/components/action-feedback";
-import { IconBadge } from "@/feature/reverification/components/icon-badge";
-import {
-  EASE_IN,
-  EASE_OUT,
-  NORMAL_SECONDS,
-} from "@/feature/reverification/components/motion-timing";
-import { StepTransition } from "@/feature/reverification/components/step-transition";
 import type { AddPasskeyResult } from "../add-passkey";
 import type {
   ChangePasskeyResult,
@@ -257,12 +257,12 @@ export function PasskeySection({
 
       <StepTransition
         direction={mode.kind === "adding" ? "forward" : "back"}
-        stepKey={mode.kind === "adding" ? "adding" : "closed"}
+        step={mode.kind === "adding" ? "adding" : "closed"}
       >
         {mode.kind === "adding" ? (
           <div className="space-y-5 rounded-xl border border-line p-4">
             <div className="flex items-center gap-4">
-              <IconBadge icon={Fingerprint} />
+              <IconCircle icon={Fingerprint} />
               <div className="min-w-0 space-y-1">
                 <h3 className="text-base leading-normal font-bold">
                   この端末にパスキーを追加
@@ -291,7 +291,7 @@ export function PasskeySection({
           </div>
         ) : passkeys.length === 0 ? (
           <div className="flex flex-col items-center gap-4 py-2 text-center">
-            <IconBadge icon={Fingerprint} />
+            <IconCircle icon={Fingerprint} />
             <div className="space-y-1">
               <h3 className="text-base leading-normal font-bold">
                 パスキーはまだありません

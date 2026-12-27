@@ -9,8 +9,6 @@ const MIN_LENGTH = 4;
 const MAX_LENGTH = 64;
 const USABLE_CHARACTERS = /^[A-Za-z0-9_-]+$/;
 
-export const USER_NAME_PATTERN = /^[A-Za-z0-9_-]{4,64}$/;
-
 const charactersStatus = (userName: string): RuleStatus => {
   if (userName === "") {
     return "waiting";

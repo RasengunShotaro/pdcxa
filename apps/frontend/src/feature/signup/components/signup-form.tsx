@@ -6,6 +6,7 @@ import { m } from "motion/react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { IconCircle } from "@/components/elements/icon-circle";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +18,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { IconCircle } from "@/feature/passkey/components/icon-circle";
+import { USER_NAME_RULE_MESSAGE } from "@/feature/profile/types/profile-handle";
 import {
   LOGIN_ALERT_CLASS,
   LOGIN_FIELD_CLASS,
@@ -26,11 +27,7 @@ import {
 } from "@/feature/signin/components/login-scene/login-field";
 import { cn } from "@/lib/utils";
 import type { AcceptInvitationResult, SignupProfile } from "../invitation";
-import {
-  type SignupFormSchema,
-  signupFormSchema,
-  USER_NAME_RULE_MESSAGE,
-} from "../types/signup-form";
+import { type SignupFormSchema, signupFormSchema } from "../types/signup-form";
 import { UserNameRules } from "./user-name-rules";
 
 interface SignupFormProps {

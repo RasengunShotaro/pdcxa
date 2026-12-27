@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { StepSwitch } from "@/feature/passkey/components/step-switch";
+import { StepTransition } from "@/components/elements/step-transition";
 import { メールでログインした直後の印 } from "@/feature/passkey/just-signed-in";
 import { LoginSheet } from "@/feature/signin/components/login-scene/login-sheet";
 import { アプリへ入る演出を始める } from "@/feature/signin/transition/enter-app-transition";
@@ -128,7 +128,7 @@ export function SignupPanel({ token, flow }: SignupPanelProps) {
       }
       title="登録"
     >
-      <StepSwitch step={stepOf(state)}>{renderStep()}</StepSwitch>
+      <StepTransition step={stepOf(state)}>{renderStep()}</StepTransition>
     </LoginSheet>
   );
 }

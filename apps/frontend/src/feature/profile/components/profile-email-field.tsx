@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { StepTransition } from "@/components/elements/step-transition";
 import {
   ActionFeedback,
   type ActionFeedbackState,
@@ -10,7 +11,6 @@ import {
   type CodeSubmitOutcome,
   OneTimeCodeForm,
 } from "@/feature/reverification/components/one-time-code-form";
-import { StepTransition } from "@/feature/reverification/components/step-transition";
 import type { EmailChangeFailureReason } from "@/lib/auth/email-change";
 import type { ChangeEmail } from "@/lib/auth/use-change-email";
 import { EmailAddressForm } from "./email-address-form";
@@ -137,7 +137,7 @@ export function ProfileEmailField({
   return (
     <StepTransition
       direction={step.name === "code" ? "forward" : "back"}
-      stepKey={String(step.visit)}
+      step={String(step.visit)}
     >
       {step.name === "code" ? (
         <OneTimeCodeForm

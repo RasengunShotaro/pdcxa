@@ -3,13 +3,13 @@
 import { Fingerprint, MailCheck, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { GlassSheet } from "@/components/elements/glass-sheet";
+import { IconCircle } from "@/components/elements/icon-circle";
+import { StepTransition } from "@/components/elements/step-transition";
 import type { SignInFlow } from "@/lib/auth/sign-in-flow";
 import type { 再確認した人 } from "../reverification";
 import { ActionFeedback, type ActionFeedbackState } from "./action-feedback";
 import { BusyButton } from "./busy-button";
-import { IconBadge } from "./icon-badge";
 import { type CodeSubmitOutcome, OneTimeCodeForm } from "./one-time-code-form";
-import { StepTransition } from "./step-transition";
 
 export type ReverificationMethod = "passkey" | "code";
 
@@ -154,7 +154,7 @@ function ReverificationSteps({
   return (
     <StepTransition
       direction={step.name === "code" ? "forward" : "back"}
-      stepKey={step.name}
+      step={step.name}
     >
       {step.name === "code" && email ? (
         <OneTimeCodeForm
@@ -173,7 +173,7 @@ function ReverificationSteps({
         />
       ) : (
         <div className="flex flex-col items-center gap-5 text-center">
-          <IconBadge icon={ShieldCheck} />
+          <IconCircle icon={ShieldCheck} />
           <div className="space-y-1">
             <h3 className="text-base leading-normal font-bold text-balance text-ink">
               {REASON_MESSAGE}

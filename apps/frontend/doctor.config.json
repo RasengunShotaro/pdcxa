@@ -19,6 +19,16 @@
     },
     "overrides": [
       {
+        "files": ["src/components/elements/step-transition.tsx"],
+        "rules": ["react-doctor/no-layout-property-animation"],
+        "reason": "段が替わるときに枠の高さを内容へ合わせて動かすため、height のアニメーションが要る。transform では周りの配置が動かず、下のボタンが飛ぶ。動くのは段を替えたときの 200ms だけで、「動きを減らす」設定では 0 秒にしている。段の切り替えはこの 1 ファイルに集めてあるので、ここだけ除外する。"
+      },
+      {
+        "files": ["src/feature/passkey/components/passkey-section.tsx"],
+        "rules": ["react-doctor/no-layout-property-animation"],
+        "reason": "パスキーの一覧で、行が増減したときに下の行を滑らかに詰めるため、height のアニメーションが要る。動くのは追加・削除のときの 1 行だけで、「動きを減らす」設定では 0 秒にしている。"
+      },
+      {
         "files": ["src/schema/api.ts", "src/schema/api.msw.ts"],
         "rules": ["deslop/unused-export"],
         "reason": "orval 生成物。export は生成器が網羅的に出すもので手で消さない。files で whole-file ignore するとモジュールグラフから外れ、これらだけが import する src/lib/orval-fetcher.ts が unused-file 偽陽性になるため、unused-export のみを override で抑止する。"

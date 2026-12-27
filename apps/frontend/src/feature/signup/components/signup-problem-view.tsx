@@ -13,8 +13,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { IconCircle } from "@/components/elements/icon-circle";
 import { Button } from "@/components/ui/button";
-import { IconCircle } from "@/feature/passkey/components/icon-circle";
 import { LOGIN_SUBMIT_CLASS } from "@/feature/signin/components/login-scene/login-field";
 import type { SignupProblem } from "../signup-state";
 

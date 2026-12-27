@@ -5,6 +5,8 @@ import { Check, MailCheck } from "lucide-react";
 import { m } from "motion/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { IconCircle } from "@/components/elements/icon-circle";
+import { SLOW_SECONDS } from "@/components/elements/motion-timing";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -25,8 +27,6 @@ import {
   oneTimeCodeSchema,
 } from "../types/one-time-code";
 import { BusyButton } from "./busy-button";
-import { IconBadge } from "./icon-badge";
-import { SLOW_SECONDS } from "./motion-timing";
 import { ResendCodeButton } from "./resend-code-button";
 
 export type CodeSubmitOutcome = "accepted" | "codeRejected" | "failed";
@@ -105,7 +105,7 @@ export function OneTimeCodeForm({
         onSubmit={handleSubmit}
       >
         <div className="flex items-center gap-4">
-          <IconBadge icon={MailCheck} />
+          <IconCircle icon={MailCheck} />
           <dl className="grid min-w-0 gap-1">
             <dt className="text-sm text-muted-foreground">送信先</dt>
             <dd className="text-base leading-normal font-medium break-all">
