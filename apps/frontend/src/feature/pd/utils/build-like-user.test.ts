@@ -43,6 +43,18 @@ describe("buildLikeUser", () => {
     expect(result.userFullName).toBe("");
   });
 
+  test("アイコンが無い人の画像は空にする", () => {
+    const result = buildLikeUser({
+      id: "me",
+      firstName: "太郎",
+      lastName: "山田",
+      fullName: "太郎 山田",
+      imageUrl: null,
+    });
+
+    expect(result.imageUrl).toBe("");
+  });
+
   test("ユーザーが居ないときは識別子を空にする", () => {
     const result = buildLikeUser(null);
 

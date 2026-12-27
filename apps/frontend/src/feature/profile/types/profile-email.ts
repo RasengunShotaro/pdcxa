@@ -10,12 +10,3 @@ export const emailFormSchema = v.object({
 });
 
 export type EmailFormSchema = v.InferOutput<typeof emailFormSchema>;
-
-export const emailCodeFormSchema = v.object({
-  code: v.pipe(
-    v.string(),
-    v.regex(/^\d{6}$/, "確認コードは6桁の数字で入力してください"),
-  ),
-});
-
-export type EmailCodeFormSchema = v.InferOutput<typeof emailCodeFormSchema>;

@@ -248,10 +248,6 @@
   }
 }
 
-.cl-modalBackdrop {
-  pointer-events: auto;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

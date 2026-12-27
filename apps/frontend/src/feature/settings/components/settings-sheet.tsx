@@ -136,7 +136,7 @@ export function SettingsSheet({
           type="button"
         >
           <Avatar className="size-11">
-            <AvatarImage alt="" src={user?.imageUrl} />
+            <AvatarImage alt="" src={user?.imageUrl ?? undefined} />
             <AvatarFallback className="bg-brand-soft text-sm font-bold text-ink">
               {avatarInitials(displayName)}
             </AvatarFallback>

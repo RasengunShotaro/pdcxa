@@ -44,7 +44,7 @@ function MobileSettingsButton() {
       type="button"
     >
       <Avatar className="size-10">
-        <AvatarImage alt="" src={user?.imageUrl} />
+        <AvatarImage alt="" src={user?.imageUrl ?? undefined} />
         <AvatarFallback className="bg-surface-solid text-sm font-bold text-ink">
           {avatarInitials(displayName)}
         </AvatarFallback>

@@ -25,7 +25,7 @@ export function NavUser() {
   const displayName = user?.fullName ?? "ユーザー";
   const avatar = (
     <Avatar className="size-8 shrink-0">
-      <AvatarImage alt="" src={user?.imageUrl} />
+      <AvatarImage alt="" src={user?.imageUrl ?? undefined} />
       <AvatarFallback className="bg-brand-soft text-xs font-bold text-ink">
         {avatarInitials(displayName)}
       </AvatarFallback>

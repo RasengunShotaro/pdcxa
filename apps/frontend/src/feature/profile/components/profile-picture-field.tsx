@@ -1,27 +1,28 @@
 "use client";
 
-import { ImageUp, Loader2 } from "lucide-react";
+import { ImageUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import * as v from "valibot";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { avatarInitials } from "@/feature/pd/components/timeline/avatar-initials";
+import {
+  ActionFeedback,
+  type ActionFeedbackState,
+} from "@/feature/reverification/components/action-feedback";
+import { BusyButton } from "@/feature/reverification/components/busy-button";
+import { アイコン用に整える } from "../resize-avatar";
 import { imageFormSchema } from "../types/profile-picture";
 
 interface ProfilePictureFieldProps {
-  imageUrl: string;
+  imageUrl: string | null;
   displayName: string;
-  onUpload: (file: Blob | File) => Promise<void>;
+  onUpload: (image: Blob) => Promise<void>;
 }
 
-type PictureFeedback =
-  | { kind: "idle" }
-  | { kind: "uploading" }
-  | { kind: "success" }
-  | { kind: "error"; message: string };
-
+const CHANGED_MESSAGE = "画像を変更しました";
+const UNREADABLE_MESSAGE =
+  "この画像は読み込めませんでした。別の画像を選んでください。";
 const UPLOAD_FAILED_MESSAGE =
   "画像のアップロードに失敗しました。時間をおいて再試行してください。";
 
@@ -31,7 +32,10 @@ export function ProfilePictureField({
   onUpload,
 }: ProfilePictureFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [feedback, setFeedback] = useState<PictureFeedback>({ kind: "idle" });
+  const [feedback, setFeedback] = useState<ActionFeedbackState>({
+    kind: "none",
+  });
+  const [isUploading, setIsUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -41,8 +45,6 @@ export function ProfilePictureField({
     return () => URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
-  const isUploading = feedback.kind === "uploading";
-
   const onSelectFile = async (file: File) => {
     const parsed = v.safeParse(imageFormSchema, { image: file });
     if (!parsed.success) {
@@ -50,22 +52,34 @@ export function ProfilePictureField({
       return;
     }
 
-    setFeedback({ kind: "uploading" });
+    setFeedback({ kind: "none" });
+    setIsUploading(true);
     try {
-      await onUpload(file);
-      setPreviewUrl(URL.createObjectURL(file));
-      setFeedback({ kind: "success" });
-      toast.success("画像を変更しました");
+      const avatar = await アイコン用に整える(file).catch(() => null);
+      if (!avatar) {
+        setFeedback({ kind: "error", message: UNREADABLE_MESSAGE });
+        toast.error("画像を読み込めませんでした");
+        return;
+      }
+      await onUpload(avatar);
+      setPreviewUrl(URL.createObjectURL(avatar));
+      setFeedback({ kind: "success", message: CHANGED_MESSAGE });
+      toast.success(CHANGED_MESSAGE);
     } catch {
       setFeedback({ kind: "error", message: UPLOAD_FAILED_MESSAGE });
       toast.error("画像のアップロードに失敗しました");
+    } finally {
+      setIsUploading(false);
     }
   };
 
   return (
     <div className="flex flex-col items-center gap-4">
       <Avatar className="size-24">
-        <AvatarImage alt={displayName} src={previewUrl ?? imageUrl} />
+        <AvatarImage
+          alt={displayName}
+          src={previewUrl ?? imageUrl ?? undefined}
+        />
         <AvatarFallback className="text-2xl">
           {avatarInitials(displayName)}
         </AvatarFallback>
@@ -86,30 +100,17 @@ export function ProfilePictureField({
         ref={inputRef}
         type="file"
       />
-      <Button
-        disabled={isUploading}
+      <BusyButton
+        busyLabel="アップロード中"
+        icon={ImageUp}
+        isBusy={isUploading}
+        label="画像を変更する"
         onClick={() => inputRef.current?.click()}
         type="button"
         variant="outline"
-      >
-        {isUploading ? <Loader2 className="animate-spin" /> : <ImageUp />}
-        画像を変更する
-      </Button>
+      />
 
-      <p
-        aria-live="polite"
-        className="text-sm text-muted-foreground"
-        role="status"
-      >
-        {feedback.kind === "uploading" && "アップロード中…"}
-        {feedback.kind === "success" && "画像を変更しました"}
-      </p>
-
-      {feedback.kind === "error" && (
-        <Alert role="alert" variant="destructive">
-          <AlertDescription>{feedback.message}</AlertDescription>
-        </Alert>
-      )}
+      <ActionFeedback feedback={feedback} />
     </div>
   );
 }

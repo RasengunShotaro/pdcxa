@@ -1,10 +1,9 @@
 "use client";
 
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -14,6 +13,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { BusyButton } from "@/feature/reverification/components/busy-button";
 import { type EmailFormSchema, emailFormSchema } from "../types/profile-email";
 
 interface EmailAddressFormProps {
@@ -63,14 +63,13 @@ export function EmailAddressForm({
         />
         {feedback}
         <div className="flex justify-end">
-          <Button disabled={isSubmitting} type="submit">
-            確認コードを送る
-            {isSubmitting ? (
-              <Loader2 className="animate-spin" />
-            ) : (
-              <ArrowRight />
-            )}
-          </Button>
+          <BusyButton
+            busyLabel="コードを送っています"
+            icon={ArrowRight}
+            isBusy={isSubmitting}
+            label="確認コードを送る"
+            type="submit"
+          />
         </div>
       </form>
     </Form>

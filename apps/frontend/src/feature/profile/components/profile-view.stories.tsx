@@ -102,3 +102,31 @@ export const HandleSubmitSuccess: Story = {
     );
   },
 };
+
+export const PasskeyAddedThenDeleted: Story = {
+  name: "追加したパスキーが一覧に出て、削除すると消える",
+  play: async ({ canvasElement }) => {
+    const section = within(
+      within(canvasElement).getByRole("region", { name: "パスキー" }),
+    );
+    await userEvent.click(
+      await section.findByRole("button", { name: "この端末にパスキーを追加" }),
+    );
+    const name = await section.findByLabelText("パスキーの名前");
+    await userEvent.clear(name);
+    await userEvent.type(name, "仕事用");
+    await userEvent.click(section.getByRole("button", { name: "追加する" }));
+
+    await userEvent.click(
+      await section.findByRole("button", { name: "「仕事用」を削除" }),
+    );
+    await userEvent.click(
+      await section.findByRole("button", { name: "削除する" }),
+    );
+
+    await waitFor(() =>
+      expect(section.queryByText("仕事用")).not.toBeInTheDocument(),
+    );
+    await expect(section.getByText("Mac の Chrome")).toBeInTheDocument();
+  },
+};
