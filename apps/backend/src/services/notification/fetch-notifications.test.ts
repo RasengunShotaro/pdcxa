@@ -23,7 +23,7 @@ const ユーザー = (
 ): UserDetail => ({
   id,
   displayName: "太郎 田中",
-  imageUrl: "https://example.com/a.png",
+  imageUrl: "/api/avatar/a.jpg",
   userName: "taro",
   badges: [],
   ...overrides,
@@ -49,7 +49,7 @@ describe("通知にユーザーを反映する", () => {
     expect(result[0].actor).toEqual({
       id: "missing",
       displayName: null,
-      imageUrl: "",
+      imageUrl: null,
       userName: null,
       badges: [],
     });

@@ -1,8 +1,6 @@
-import { createClerkClient } from "@clerk/backend";
 import { Effect, Layer, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { AuthContext } from "#/domain/auth/principal";
-import { ClerkClientPort } from "#/domain/clerk/client";
 import { TooManySearchesError } from "#/domain/errors";
 import { MentionSearchLimiter } from "#/domain/mention/search-limiter";
 import { type UserDetail, UserDirectory } from "#/domain/user/service";
@@ -13,7 +11,7 @@ const 未使用 = () => Effect.die(new Error("このテストでは呼ばれな�
 const aUser = (overrides: Partial<UserDetail>): UserDetail => ({
   id: "user_default",
   displayName: null,
-  imageUrl: "https://img.clerk.com/example.png",
+  imageUrl: null,
   userName: "default",
   badges: [],
   ...overrides,
@@ -22,7 +20,6 @@ const aUser = (overrides: Partial<UserDetail>): UserDetail => ({
 const createDirectory = (params: {
   users: UserDetail[];
   閲覧者: string;
-  当たる検索語?: string;
   上限に達している?: boolean;
 }) => {
   const 検索された文字列: string[] = [];
@@ -33,9 +30,7 @@ const createDirectory = (params: {
       ユーザーID一覧で取得する: 未使用,
       文字列で探す: (query) => {
         検索された文字列.push(query);
-        const 当たるか =
-          params.当たる検索語 === undefined || query === params.当たる検索語;
-        return Effect.succeed(当たるか ? params.users : []);
+        return Effect.succeed(params.users);
       },
     }),
     Layer.succeed(MentionSearchLimiter, {
@@ -45,10 +40,6 @@ const createDirectory = (params: {
           : Effect.void,
     }),
     Layer.succeed(AuthContext, { userId: params.閲覧者 }),
-    Layer.succeed(
-      ClerkClientPort,
-      createClerkClient({ secretKey: "sk_test_dummy" }),
-    ),
   );
   return { layer, 検索された文字列 };
 };
@@ -83,14 +74,10 @@ describe("メンション候補を探す", () => {
     expect(検索された文字列).toEqual(["TARO"]);
   });
 
-  it("空白なしでつなげた姓名でも、同じ文字で始まる別の人を除いて見つける", async () => {
-    const { layer } = createDirectory({
-      users: [
-        aUser({ id: "tanaka", displayName: "太郎 田中" }),
-        aUser({ id: "tamura", displayName: "花子 田村" }),
-      ],
+  it("空白なしでつなげた姓名でも、1 回の検索で見つける", async () => {
+    const { layer, 検索された文字列 } = createDirectory({
+      users: [aUser({ id: "tanaka", displayName: "太郎 田中" })],
       閲覧者: "viewer",
-      当たる検索語: "田",
     });
 
     const result = await Effect.runPromise(
@@ -98,6 +85,7 @@ describe("メンション候補を探す", () => {
     );
 
     expect(result.map(({ id }) => id)).toEqual(["tanaka"]);
+    expect(検索された文字列).toEqual(["田中太郎"]);
   });
 
   it("検索の上限に達した人にはユーザー情報を取りに行かずに断る", async () => {
@@ -117,16 +105,16 @@ describe("メンション候補を探す", () => {
     expect(検索された文字列).toEqual([]);
   });
 
-  it("英数字だけの検索語では、見つからなくても取り直さない", async () => {
+  it("見つからなくても、別の検索語で探し直さない", async () => {
     const { layer, 検索された文字列 } = createDirectory({
       users: [],
       閲覧者: "viewer",
     });
 
     await Effect.runPromise(
-      メンション候補を探す("gmail").pipe(Effect.provide(layer)),
+      メンション候補を探す("田中太郎").pipe(Effect.provide(layer)),
     );
 
-    expect(検索された文字列).toEqual(["gmail"]);
+    expect(検索された文字列).toEqual(["田中太郎"]);
   });
 });

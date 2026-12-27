@@ -611,4 +611,16 @@ describe("内部関数の振る舞い", () => {
       },
     ]);
   });
+
+  test("アイコンを設定していない人は、画像なしとして扱う", () => {
+    const rawPds = [
+      RawPdMother({ userId: "user-1", likes: [{ userId: "user-1" }] }),
+    ];
+    const userDetails = [UserDetailMother({ id: "user-1", imageUrl: null })];
+
+    const result = PDを詳細化する(rawPds, userDetails);
+
+    expect(result[0].userDetail.imageUrl).toBe("");
+    expect(result[0].likeUsers[0].imageUrl).toBe("");
+  });
 });

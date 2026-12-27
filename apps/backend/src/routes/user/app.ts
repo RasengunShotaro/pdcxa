@@ -1,7 +1,6 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { Effect } from "effect";
 import { AuthContext } from "#/domain/auth/principal";
-import { ClerkClientPort } from "#/domain/clerk/client";
 import { MentionSearchLimiter } from "#/domain/mention/search-limiter";
 import { UserDirectory } from "#/domain/user/service";
 import { メンション候補の検索回数を制限する } from "#/infrastructure/cloudflare/mention-search-limiter";
@@ -71,7 +70,6 @@ export const userApp = new OpenAPIHono<Bindings>()
       }).pipe(
         Effect.map((detail) => c.json(detail, 200)),
         Effect.tapError((error) => Effect.logError(error.message)),
-        Effect.provideService(ClerkClientPort, c.get("clerk")),
       ),
     );
   })
@@ -85,7 +83,6 @@ export const userApp = new OpenAPIHono<Bindings>()
       }).pipe(
         Effect.map((details) => c.json(details, 200)),
         Effect.tapError((error) => Effect.logError(error.message)),
-        Effect.provideService(ClerkClientPort, c.get("clerk")),
       ),
     );
   })
@@ -109,7 +106,7 @@ export const userApp = new OpenAPIHono<Bindings>()
           Effect.succeed(c.json({ message: 検索が多すぎるメッセージ }, 429)),
         ),
         Effect.tapError((error) => Effect.logError(error.message)),
-        Effect.catchTag("ClerkError", () =>
+        Effect.catchTag("DatabaseError", () =>
           Effect.succeed(
             c.json({ message: 候補を検索できないメッセージ }, 503),
           ),
@@ -119,7 +116,6 @@ export const userApp = new OpenAPIHono<Bindings>()
           メンション候補の検索回数を制限する(c.env.MENTION_SEARCH_LIMIT),
         ),
         Effect.provideService(AuthContext, { userId: c.get("userId") }),
-        Effect.provideService(ClerkClientPort, c.get("clerk")),
       ),
     );
   });

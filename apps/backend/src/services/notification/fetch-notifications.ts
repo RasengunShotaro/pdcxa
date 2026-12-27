@@ -12,7 +12,7 @@ import { type UserDetail, UserDirectory } from "#/domain/user/service";
 const 不明な行為者 = (userId: string): UserDetail => ({
   id: userId,
   displayName: null,
-  imageUrl: "",
+  imageUrl: null,
   userName: null,
   badges: [],
 });

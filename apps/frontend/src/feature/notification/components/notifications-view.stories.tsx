@@ -10,7 +10,7 @@ const actor = (overrides: {
 }) => ({
   id: overrides.id,
   displayName: overrides.displayName ?? null,
-  imageUrl: "",
+  imageUrl: null,
   userName: overrides.userName ?? null,
 });
 
@@ -103,6 +103,7 @@ export const Populated: Story = {
     await expect(
       canvas.getByText("さんがあなたをメンションしました"),
     ).toBeInTheDocument();
+    await expect(canvas.getByText("花")).toBeInTheDocument();
   },
 };
 

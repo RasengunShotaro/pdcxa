@@ -89,7 +89,8 @@
                     },
                     "imageUrl": {
                       "type": "string",
-                      "example": "https://img.clerk.com/example.png"
+                      "nullable": true,
+                      "example": "/api/avatar/0f3c.jpg"
                     },
                     "userName": {
                       "type": "string",
@@ -116,7 +117,7 @@
                   "example": {
                     "id": "user_2abc",
                     "displayName": "太郎 田中",
-                    "imageUrl": "https://img.clerk.com/example.png",
+                    "imageUrl": "/api/avatar/0f3c.jpg",
                     "userName": "taro",
                     "badges": [
                       "originator"
@@ -171,7 +172,8 @@
                       },
                       "imageUrl": {
                         "type": "string",
-                        "example": "https://img.clerk.com/example.png"
+                        "nullable": true,
+                        "example": "/api/avatar/0f3c.jpg"
                       },
                       "userName": {
                         "type": "string",
@@ -198,7 +200,7 @@
                     "example": {
                       "id": "user_2abc",
                       "displayName": "太郎 田中",
-                      "imageUrl": "https://img.clerk.com/example.png",
+                      "imageUrl": "/api/avatar/0f3c.jpg",
                       "userName": "taro",
                       "badges": [
                         "originator"
@@ -209,7 +211,7 @@
                     {
                       "id": "user_2abc",
                       "displayName": "太郎 田中",
-                      "imageUrl": "https://img.clerk.com/example.png",
+                      "imageUrl": "/api/avatar/0f3c.jpg",
                       "userName": "taro",
                       "badges": [
                         "originator"
@@ -260,7 +262,8 @@
                       },
                       "imageUrl": {
                         "type": "string",
-                        "example": "https://img.clerk.com/example.png"
+                        "nullable": true,
+                        "example": "/api/avatar/0f3c.jpg"
                       },
                       "userName": {
                         "type": "string",
@@ -276,7 +279,7 @@
                     "example": {
                       "id": "user_2abc",
                       "displayName": "太郎 田中",
-                      "imageUrl": "https://img.clerk.com/example.png",
+                      "imageUrl": "/api/avatar/0f3c.jpg",
                       "userName": "taro"
                     }
                   },
@@ -285,7 +288,7 @@
                     {
                       "id": "user_2abc",
                       "displayName": "太郎 田中",
-                      "imageUrl": "https://img.clerk.com/example.png",
+                      "imageUrl": "/api/avatar/0f3c.jpg",
                       "userName": "taro"
                     }
                   ]
@@ -2327,7 +2330,8 @@
                               },
                               "imageUrl": {
                                 "type": "string",
-                                "example": "https://img.clerk.com/example.png"
+                                "nullable": true,
+                                "example": "/api/avatar/0f3c.jpg"
                               },
                               "userName": {
                                 "type": "string",
@@ -2344,7 +2348,7 @@
                             "example": {
                               "id": "user_2abc",
                               "displayName": "太郎 田中",
-                              "imageUrl": "https://img.clerk.com/example.png",
+                              "imageUrl": "/api/avatar/0f3c.jpg",
                               "userName": "taro"
                             }
                           },
@@ -2379,7 +2383,7 @@
                           "actor": {
                             "id": "user_2abc",
                             "displayName": "太郎 田中",
-                            "imageUrl": "https://img.clerk.com/example.png",
+                            "imageUrl": "/api/avatar/0f3c.jpg",
                             "userName": "taro"
                           },
                           "pdId": "0190d2c0-0000-7000-8000-000000000001",
@@ -2394,7 +2398,7 @@
                           "actor": {
                             "id": "user_2abc",
                             "displayName": "太郎 田中",
-                            "imageUrl": "https://img.clerk.com/example.png",
+                            "imageUrl": "/api/avatar/0f3c.jpg",
                             "userName": "taro"
                           },
                           "pdId": "0190d2c0-0000-7000-8000-000000000001",
@@ -2419,7 +2423,7 @@
                         "actor": {
                           "id": "user_2abc",
                           "displayName": "太郎 田中",
-                          "imageUrl": "https://img.clerk.com/example.png",
+                          "imageUrl": "/api/avatar/0f3c.jpg",
                           "userName": "taro"
                         },
                         "pdId": "0190d2c0-0000-7000-8000-000000000001",

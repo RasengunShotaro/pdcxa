@@ -5,7 +5,7 @@ import { メンション候補を選ぶ } from "./candidates";
 const aUser = (overrides: Partial<UserDetail> = {}): UserDetail => ({
   id: "user_default",
   displayName: null,
-  imageUrl: "https://img.clerk.com/example.png",
+  imageUrl: null,
   userName: "default",
   badges: [],
   ...overrides,

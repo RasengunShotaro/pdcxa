@@ -22,6 +22,12 @@ export class QuotedPdNotFoundError extends Data.TaggedError(
   quotedPdId: string;
 }> {}
 
+export class MentionTargetsUnavailableError extends Data.TaggedError(
+  "MentionTargetsUnavailableError",
+)<{
+  message: string;
+}> {}
+
 export class TooManySearchesError extends Data.TaggedError(
   "TooManySearchesError",
 )<{

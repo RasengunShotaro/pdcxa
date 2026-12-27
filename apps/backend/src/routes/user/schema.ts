@@ -19,7 +19,7 @@ export const userDetailsQuerySchema = z.object({
 const userDetailExample = {
   id: "user_2abc",
   displayName: "太郎 田中" as string | null,
-  imageUrl: "https://img.clerk.com/example.png",
+  imageUrl: "/api/avatar/0f3c.jpg",
   userName: "taro" as string | null,
   badges: ["originator"],
 };
@@ -31,7 +31,10 @@ export const userDetailSchema = z
       .string()
       .nullable()
       .openapi({ example: userDetailExample.displayName }),
-    imageUrl: z.string().openapi({ example: userDetailExample.imageUrl }),
+    imageUrl: z
+      .string()
+      .nullable()
+      .openapi({ example: userDetailExample.imageUrl }),
     userName: z
       .string()
       .nullable()
@@ -51,7 +54,7 @@ export const searchUsersQuerySchema = z.object({
 const mentionCandidateExample = {
   id: "user_2abc",
   displayName: "太郎 田中" as string | null,
-  imageUrl: "https://img.clerk.com/example.png",
+  imageUrl: "/api/avatar/0f3c.jpg",
   userName: "taro",
 };
 
@@ -62,7 +65,10 @@ const mentionCandidateSchema = z
       .string()
       .nullable()
       .openapi({ example: mentionCandidateExample.displayName }),
-    imageUrl: z.string().openapi({ example: mentionCandidateExample.imageUrl }),
+    imageUrl: z
+      .string()
+      .nullable()
+      .openapi({ example: mentionCandidateExample.imageUrl }),
     userName: z.string().openapi({ example: mentionCandidateExample.userName }),
   })
   .openapi({ example: mentionCandidateExample });

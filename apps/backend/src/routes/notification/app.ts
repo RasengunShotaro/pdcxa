@@ -1,7 +1,6 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { Effect } from "effect";
 import { AuthContext } from "#/domain/auth/principal";
-import { ClerkClientPort } from "#/domain/clerk/client";
 import { runtime } from "#/infrastructure/runtime";
 import type { Bindings } from "#/lib/bindings";
 import { 通知一覧を取得する } from "#/services/notification/fetch-notifications";
@@ -72,7 +71,6 @@ export const notificationApp = new OpenAPIHono<Bindings>()
         ),
         Effect.tapError((error) => Effect.logError(error.message)),
         Effect.provideService(AuthContext, { userId: c.get("userId") }),
-        Effect.provideService(ClerkClientPort, c.get("clerk")),
       ),
     );
   })

@@ -28,7 +28,7 @@ const 手元の人たち = [
 const 検索結果の人 = (userName: string, displayName: string) => ({
   id: `user_${userName}`,
   displayName,
-  imageUrl: "",
+  imageUrl: null,
   userName,
 });
 

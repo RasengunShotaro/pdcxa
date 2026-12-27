@@ -1,8 +1,6 @@
-import { createClerkClient } from "@clerk/backend";
 import { Effect, Layer } from "effect";
 import { describe, expect, it } from "vitest";
 import { AuthContext } from "#/domain/auth/principal";
-import { ClerkClientPort } from "#/domain/clerk/client";
 import { UserNotFoundError } from "#/domain/errors";
 import { PdRepository } from "#/domain/pd/repository";
 import type { PdPage, RawPd } from "#/domain/pd/types";
@@ -10,8 +8,6 @@ import { type UserDetail, UserDirectory } from "#/domain/user/service";
 import { PD一覧を取得する } from "./fetch-pds";
 
 const 未使用 = () => Effect.die(new Error("このテストでは呼ばれない"));
-
-const ダミーClerk = createClerkClient({ secretKey: "sk_test_dummy" });
 
 const rawPd = (over: Partial<RawPd>): RawPd => ({
   id: "p1",
@@ -69,7 +65,6 @@ const テスト環境 = (params: {
       文字列で探す: 未使用,
     }),
     Layer.succeed(AuthContext, { userId: params.閲覧者 ?? "u1" }),
-    Layer.succeed(ClerkClientPort, ダミーClerk),
   );
 
 describe("PD一覧を取得する", () => {
@@ -122,7 +117,7 @@ describe("PD一覧を取得する", () => {
       ユーザー詳細: {
         id: "u2",
         displayName: null,
-        imageUrl: "https://img/x.png",
+        imageUrl: null,
         userName: "taro",
         badges: [],
       },

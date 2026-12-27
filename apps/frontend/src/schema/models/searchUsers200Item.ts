@@ -3,6 +3,7 @@ export type SearchUsers200Item = {
   id: string;
   /** @nullable */
   displayName: string | null;
-  imageUrl: string;
+  /** @nullable */
+  imageUrl: string | null;
   userName: string;
 };

@@ -50,7 +50,7 @@ export function NotificationItem({
       onClick={onSelect}
     >
       <Avatar className="size-9 shrink-0">
-        <AvatarImage alt="" src={item.actor.imageUrl} />
+        <AvatarImage alt="" src={item.actor.imageUrl ?? undefined} />
         <AvatarFallback className="bg-brand-soft text-xs font-bold text-ink">
           {avatarInitials(displayName)}
         </AvatarFallback>

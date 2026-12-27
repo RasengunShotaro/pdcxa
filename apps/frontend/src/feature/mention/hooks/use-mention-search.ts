@@ -15,7 +15,7 @@ const 検索結果を候補にする = (found: SearchUsers200Item): MentionCandi
   id: found.id,
   userFullName: found.displayName ?? "",
   userName: found.userName,
-  imageUrl: found.imageUrl,
+  imageUrl: found.imageUrl ?? "",
 });
 
 interface UseMentionSearchParams {

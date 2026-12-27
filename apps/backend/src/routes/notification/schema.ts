@@ -22,7 +22,7 @@ export const markSeenSchema = z
 const actorExample = {
   id: "user_2abc",
   displayName: "太郎 田中" as string | null,
-  imageUrl: "https://img.clerk.com/example.png",
+  imageUrl: "/api/avatar/0f3c.jpg",
   userName: "taro" as string | null,
 };
 const actorSchema = z
@@ -32,7 +32,7 @@ const actorSchema = z
       .string()
       .nullable()
       .openapi({ example: actorExample.displayName }),
-    imageUrl: z.string().openapi({ example: actorExample.imageUrl }),
+    imageUrl: z.string().nullable().openapi({ example: actorExample.imageUrl }),
     userName: z.string().nullable().openapi({ example: actorExample.userName }),
   })
   .openapi({ example: actorExample });

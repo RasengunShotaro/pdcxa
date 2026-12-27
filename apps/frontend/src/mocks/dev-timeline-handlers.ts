@@ -53,14 +53,14 @@ export const 開発用のタイムラインのハンドラ = [
             (text) => text.includes(q),
           );
         })
-        .map((author) => ({ ...author, imageUrl: "" })),
+        .map((author) => ({ ...author, imageUrl: null })),
     );
   }),
   http.get("*/user/details", () =>
     HttpResponse.json(
       開発用の投稿者たち.map((author) => ({
         ...author,
-        imageUrl: "",
+        imageUrl: null,
         badges: author.id === "user_2abc" ? ["originator"] : [],
       })),
     ),

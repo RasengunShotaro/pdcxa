@@ -1,8 +1,6 @@
 import { Effect, Layer } from "effect";
 import { describe, expect, it } from "vitest";
-import { ClerkClientPort } from "#/domain/clerk/client";
 import { type UserDetail, UserDirectory } from "#/domain/user/service";
-import { テスト用のClerk } from "#/utils/test/clerk";
 import { 本文のメンション先を決める } from "./resolve-mentions";
 
 const 未使用 = () => Effect.die(new Error("このテストでは呼ばれない"));
@@ -10,7 +8,7 @@ const 未使用 = () => Effect.die(new Error("このテストでは呼ばれな�
 const aUser = (overrides: Partial<UserDetail> = {}): UserDetail => ({
   id: "user_default",
   displayName: "太郎 田中",
-  imageUrl: "",
+  imageUrl: null,
   userName: "default",
   badges: [],
   ...overrides,
@@ -31,7 +29,6 @@ const 宛先を決める = ({
             users === "呼ばれない" ? 未使用() : Effect.succeed(users),
         }),
       ),
-      Effect.provideService(ClerkClientPort, テスト用のClerk()),
     ),
   );
 
