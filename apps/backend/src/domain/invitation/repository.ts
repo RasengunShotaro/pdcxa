@@ -20,6 +20,7 @@ export class InvitationRepository extends Context.Service<
     ) => Effect.Effect<Invitation | null, DatabaseError>;
     readonly 招待を使用済みにする: (params: {
       readonly id: string;
+      readonly email: string;
       readonly now: Date;
     }) => Effect.Effect<void, DatabaseError>;
   }

@@ -1,7 +1,7 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, isAPIError } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { uuidv7 } from "uuidv7";
 import {
@@ -20,6 +20,7 @@ import { 使う経路だけを通す } from "./plugins/closed-paths";
 import { メールアドレスの変更を守る } from "./plugins/email-change";
 import { 再確認を求める } from "./plugins/fresh-session";
 import { 送りすぎを止める } from "./plugins/mail-guard";
+import { ログアウトの失敗を伝える } from "./plugins/sign-out";
 import { 登録の有無を応答に出さない } from "./plugins/uniform-sign-in";
 import { ログインの経路, 使わない経路, 認証の入口 } from "./sensitive-paths";
 
@@ -34,9 +35,16 @@ export type 認証の依存 = {
     readonly kind: 送信の要求の種類;
   }) => Promise<"ok" | "too-many">;
   readonly 招待を探す: (token: string) => Promise<Invitation | null>;
-  readonly 招待を使用済みにする: (id: string) => Promise<void>;
+  readonly 招待を使用済みにする: (
+    invitation: Pick<Invitation, "id" | "email">,
+  ) => Promise<void>;
   readonly 待つ: (ミリ秒: number) => Promise<void>;
   readonly 応答の後に行う?: (処理: Promise<unknown>) => void;
+};
+
+export type ログインの状態 = {
+  readonly userId: string | null;
+  readonly cookies: readonly string[];
 };
 
 const ログインの失敗を返すまでの最低時間 = 1000;
@@ -174,6 +182,7 @@ export const 認証を作る = ({
     plugins: [
       使う経路だけを通す(),
       再確認を求める(),
+      ログアウトの失敗を伝える(),
       メールのコード,
       メールアドレスの変更を守る({
         元の処理: メールのコード.endpoints,
@@ -218,7 +227,28 @@ export const 認証を作る = ({
     return response;
   };
 
-  return { ...auth, handler, fetch: handler };
+  const ログイン中の人を確かめる = async (
+    headers: Headers,
+  ): Promise<ログインの状態> => {
+    try {
+      const { response, headers: 配るheaders } = await auth.api.getSession({
+        headers,
+        returnHeaders: true,
+      });
+      return {
+        userId: response?.user.id ?? null,
+        cookies: 配るheaders.getSetCookie(),
+      };
+    } catch (error) {
+      // 期限を延ばす間にログアウトされると、null でなく 401 を投げる
+      if (isAPIError(error) && error.status === "UNAUTHORIZED") {
+        return { userId: null, cookies: [] };
+      }
+      throw error;
+    }
+  };
+
+  return { ...auth, handler, fetch: handler, ログイン中の人を確かめる };
 };
 
 export type Auth = ReturnType<typeof 認証を作る>;

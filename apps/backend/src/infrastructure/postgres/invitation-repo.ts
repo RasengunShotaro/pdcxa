@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { Effect, Layer } from "effect";
 import { invitations, users } from "#/db/schema";
 import { InvitationRepository } from "#/domain/invitation/repository";
@@ -79,14 +79,23 @@ export const InvitationRepositoryLive = Layer.effect(
           catch: toDatabaseError,
         }).pipe(Effect.map(([found]) => found ?? null)),
 
-      招待を使用済みにする: ({ id, now }) =>
+      招待を使用済みにする: ({ id, email, now }) =>
         Effect.tryPromise({
           try: () =>
             db
               .update(invitations)
               .set({ acceptedAt: now })
               .where(
-                and(eq(invitations.id, id), isNull(invitations.acceptedAt)),
+                and(
+                  isNull(invitations.acceptedAt),
+                  or(
+                    eq(invitations.id, id),
+                    and(
+                      eq(invitations.email, email),
+                      isNull(invitations.revokedAt),
+                    ),
+                  ),
+                ),
               ),
           catch: toDatabaseError,
         }).pipe(Effect.asVoid),

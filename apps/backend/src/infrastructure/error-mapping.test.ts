@@ -53,6 +53,20 @@ describe("toDatabaseError", () => {
     );
   });
 
+  it("エラーコードの無い失敗は、元の原因を、値を伏せて添える", () => {
+    const result = toDatabaseError(
+      new DrizzleQueryError(
+        "select 1",
+        ["秘密の名前"],
+        new Error("fetch failed for taro@example.com"),
+      ),
+    );
+
+    expect(result.message).toBe(
+      "Failed query: select 1 (cause: fetch failed for [伏せた値])",
+    );
+  });
+
   it("失敗の原因が自分自身を指していても、止まる", () => {
     const error = new Error("循環");
     error.cause = error;

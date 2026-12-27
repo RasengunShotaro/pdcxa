@@ -13,7 +13,7 @@ PDCXA は PD（チャット）とそのフィードバック（RePd：リプラ�
 - **フロントエンド**: Next.js 15 App Router + React 19 + TypeScript
 - **バックエンド**: Hono + Cloudflare Workers + TypeScript
 - **データベース**: Neon PostgreSQL + Drizzle ORM
-- **認証**: Clerk
+- **認証**: Better Auth（パスキーとメールの確認コード。メールは Resend で送る）
 - **UI**: Shadcn UI + Tailwind CSS
 - **テスト**: Vitest
 - **状態管理**: React Query

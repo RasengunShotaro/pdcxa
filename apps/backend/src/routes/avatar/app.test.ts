@@ -16,15 +16,19 @@ const 画像の保存先 = () =>
     "user_2abc-1.jpeg": { body: "post", contentType: "image/jpeg" },
   });
 
-const app = new Hono().route("/avatar", avatarApp);
+const app = new Hono().route("/api/avatar", avatarApp);
 
-describe("GET /avatar/{key}", () => {
+describe("GET /api/avatar/{key}", () => {
   it("アイコンの画像を返す", async () => {
     const { R2 } = 画像の保存先();
 
-    const response = await app.request(`/avatar/${アイコンの鍵}`, undefined, {
-      R2,
-    });
+    const response = await app.request(
+      `/api/avatar/${アイコンの鍵}`,
+      undefined,
+      {
+        R2,
+      },
+    );
 
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("icon");
@@ -33,9 +37,13 @@ describe("GET /avatar/{key}", () => {
   it("長く保存してよいことと、種類を推測させないことを伝える", async () => {
     const { R2 } = 画像の保存先();
 
-    const response = await app.request(`/avatar/${アイコンの鍵}`, undefined, {
-      R2,
-    });
+    const response = await app.request(
+      `/api/avatar/${アイコンの鍵}`,
+      undefined,
+      {
+        R2,
+      },
+    );
 
     expect(Object.fromEntries(response.headers)).toMatchObject({
       "content-type": "image/webp",
@@ -48,7 +56,7 @@ describe("GET /avatar/{key}", () => {
     const { R2 } = 画像の保存先();
 
     const response = await 入口.fetch(
-      new Request(`https://api.example.com/avatar/${アイコンの鍵}`),
+      new Request(`https://app.example.com/api/avatar/${アイコンの鍵}`),
       { R2 },
     );
 
@@ -69,7 +77,9 @@ describe("GET /avatar/{key}", () => {
   ])("%s は 404 で断り、保存先を読まない", async (path) => {
     const { R2, 読んだ場所 } = 画像の保存先();
 
-    const response = await app.request(`/avatar/${path}`, undefined, { R2 });
+    const response = await app.request(`/api/avatar/${path}`, undefined, {
+      R2,
+    });
 
     expect(response.status).toBe(404);
     expect(読んだ場所).toEqual([]);
@@ -78,9 +88,13 @@ describe("GET /avatar/{key}", () => {
   it("消えたアイコンは 404 を返し、長く保存させない", async () => {
     const { R2 } = 中身のある画像の保存先();
 
-    const response = await app.request(`/avatar/${アイコンの鍵}`, undefined, {
-      R2,
-    });
+    const response = await app.request(
+      `/api/avatar/${アイコンの鍵}`,
+      undefined,
+      {
+        R2,
+      },
+    );
 
     expect(response.status).toBe(404);
     expect(response.headers.get("cache-control")).toBeNull();

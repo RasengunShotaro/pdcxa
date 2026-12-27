@@ -15,12 +15,12 @@ export const 認証の招待をつなぐ = (
         Effect.flatMap((repo) => repo.トークンで招待を探す(token)),
       ),
     ),
-  招待を使用済みにする: (id) =>
+  招待を使用済みにする: ({ id, email }) =>
     実行する(
       Effect.gen(function* () {
         const repo = yield* InvitationRepository;
         const now = yield* DateTime.nowAsDate;
-        yield* repo.招待を使用済みにする({ id, now });
+        yield* repo.招待を使用済みにする({ id, email, now });
       }),
     ),
 });

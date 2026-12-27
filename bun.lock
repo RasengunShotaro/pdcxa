@@ -13,8 +13,6 @@
       "dependencies": {
         "@better-auth/drizzle-adapter": "^1.7.32",
         "@better-auth/passkey": "^1.7.32",
-        "@clerk/backend": "^3.31.3",
-        "@clerk/hono": "^0.1.105",
         "@hono/zod-openapi": "^1.6.3",
         "@neondatabase/serverless": "^1.2.1",
         "better-auth": "^1.7.32",
@@ -331,8 +329,6 @@
     "@chromatic-com/storybook": ["@chromatic-com/storybook@5.6.0", "", { "dependencies": { "@neoconfetti/react": "^1.0.0", "chromatic": "^18.12.1", "jsonfile": "^6.1.0", "strip-ansi": "^7.1.0" }, "peerDependencies": { "storybook": "^0.0.0-0 || ^10.1.0 || ^10.1.0-0 || ^10.2.0-0 || ^10.3.0-0 || ^10.4.0-0 || ^10.5.0-0 || ^10.6.0-0 || ^11.0.0-0" } }, "sha512-Z7YMtr9DVwegQeWcBeQaiK5dLcAvgpX53Qr/eGGYTyAEqTb1meUr5VQNq1wmst0Lj+gT6lQEco0PuFfUuf3jzA=="],
 
     "@clerk/backend": ["@clerk/backend@3.31.4", "", { "dependencies": { "@clerk/shared": "^4.48.3", "standardwebhooks": "^1.0.0" } }, "sha512-lirZtugApjg9P5fQEWiR4iHZvOFc8Z4zQlTadu169C8GF/M5DMvTOEnlllFDZA823nipbHkJJf3I6/Wnromtbw=="],
-
-    "@clerk/hono": ["@clerk/hono@0.1.105", "", { "dependencies": { "@clerk/backend": "^3.31.3", "@clerk/shared": "^4.48.2" }, "peerDependencies": { "hono": ">=4" } }, "sha512-dZhCIcJng/jNTDUXuzF9HHg7rpt/wjHmJuQ1YakuBWWt01Vo4U9A/St3rxjlQYyCPAJhMIPBYi9qDqW4CqVVNA=="],
 
     "@clerk/localizations": ["@clerk/localizations@4.26.2", "", { "dependencies": { "@clerk/shared": "^4.48.2" } }, "sha512-tYfbCgHqOyZ1DFK81jYxa+8nrv2VkGQrEfgHGDRECOuK5IvG45wR+egeJrQZGyRSit6Ohi8yT9dRB7tzEQmviA=="],
 

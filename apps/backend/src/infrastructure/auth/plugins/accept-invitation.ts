@@ -132,7 +132,7 @@ export const 招待で登録する = ({
               });
             });
 
-          await 招待を使用済みにする(id).catch((error: unknown) => {
+          await 招待を使用済みにする({ id, email }).catch((error: unknown) => {
             console.error(
               秘密を伏せた記録({
                 message: "登録に使われた招待を使用済みにできない",

@@ -20,24 +20,12 @@
     },
     "deploy:dev": {
       "dependsOn": ["@pdcxa/backend#build"],
-      "env": [
-        "CLERK_SECRET_KEY",
-        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
-        "DATABASE_URL",
-        "BASE_URL"
-      ],
+      "env": ["DATABASE_URL"],
       "cache": false
     },
     "deploy": {
       "dependsOn": ["@pdcxa/backend#build"],
-      "env": [
-        "CLERK_SECRET_KEY",
-        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
-        "DATABASE_URL",
-        "BASE_URL",
-        "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
-        "NEXT_PUBLIC_CLERK_SIGN_IN_FORCE_REDIRECT_URL"
-      ],
+      "env": ["DATABASE_URL"],
       "cache": false
     },
     "dev": {

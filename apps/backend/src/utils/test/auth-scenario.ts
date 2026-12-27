@@ -132,8 +132,25 @@ export const 認証のテストデータ = (テストDB: () => DbClient) => {
     }
   };
 
+  const セッションを消せない間に行う = async <T>(
+    処理: () => Promise<T>,
+  ): Promise<T> => {
+    await テストDB().execute(
+      sql`create function refuse_delete() returns trigger language plpgsql as $$ begin raise exception 'refused'; end $$`,
+    );
+    await テストDB().execute(
+      sql`create trigger refuse_delete before delete on sessions for each row execute function refuse_delete()`,
+    );
+    try {
+      return await 処理();
+    } finally {
+      await テストDB().execute(sql`drop function refuse_delete cascade`);
+    }
+  };
+
   return {
     コードの置き場所が無い間に行う,
+    セッションを消せない間に行う,
     利用者を登録する,
     パスキーを登録する,
     利用者のアドレス,

@@ -13,6 +13,7 @@ import {
   メールアドレスの一意制約,
   重複した制約の名前,
 } from "#/infrastructure/postgres/unique-violation";
+import { 秘密を伏せた記録 } from "../auth-log";
 import { 入力のアドレスを読む } from "./request-address";
 import { 接続元を決める } from "./request-source";
 
@@ -110,22 +111,34 @@ export const メールアドレスの変更を守る = ({
           const { session, user } = ctx.context.session;
           const { adapter, internalAdapter } = ctx.context;
 
-          // 元の処理が updateUser を呼ぶのは、コードの確認が通った後だけ
-          const updateUser = async (
-            userId: string,
-            data: Partial<User> & Record<string, unknown>,
-          ) => {
-            await adapter.deleteMany({
+          const ほかのセッションを消す = () =>
+            adapter.deleteMany({
               model: "session",
               where: [
                 { field: "userId", value: user.id },
                 { field: "token", operator: "ne", value: session.token },
               ],
             });
+
+          // 元の処理が updateUser を呼ぶのは、コードの確認が通った後だけ
+          const updateUser = async (
+            userId: string,
+            data: Partial<User> & Record<string, unknown>,
+          ) => {
+            await ほかのセッションを消す();
             const updated = await internalAdapter.updateUser(userId, data);
             if (!updated) {
               throw new Error("アドレスを変える利用者が見つからない");
             }
+            // 1 回目に消してからアドレスを書くまでの間に、旧アドレスのコードで入れる
+            await ほかのセッションを消す().catch((error: unknown) => {
+              console.error(
+                秘密を伏せた記録({
+                  message: "アドレスを変えた後に、ほかのセッションを消せない",
+                  details: [error],
+                }),
+              );
+            });
             await ctx.context.runInBackgroundOrAwait(
               旧アドレスに知らせる({
                 address: user.email,
