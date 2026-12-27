@@ -144,7 +144,7 @@ export const 認証を作る = ({
       },
     },
     session: {
-      expiresIn: 2592000,
+      expiresIn: 7776000,
       updateAge: 86400,
       freshAge: 600,
       cookieCache: { enabled: true, maxAge: 300 },

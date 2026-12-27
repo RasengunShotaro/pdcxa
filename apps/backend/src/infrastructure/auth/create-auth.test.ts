@@ -634,7 +634,7 @@ describe("認証を作る", () => {
       headers: Headers;
     }) => 呼ぶ({ auth, method: "GET", path: "/get-session", headers });
 
-    it("ログインすると、30 日のセッションと利用者の情報を取れる", async () => {
+    it("ログインすると、90 日のセッションと利用者の情報を取れる", async () => {
       await 利用者を登録する("taro");
       const { auth, ログインする } = テスト用の認証(テストDB());
       const headers = await ログインする("taro@example.com");
@@ -642,7 +642,7 @@ describe("認証を作る", () => {
       const { body } = await セッションを取る({ auth, headers });
 
       expect(body).toMatchObject({
-        session: { userId: "taro", expiresAt: "2027-02-09T10:00:00.000Z" },
+        session: { userId: "taro", expiresAt: "2027-04-10T10:00:00.000Z" },
         user: {
           id: "taro",
           email: "taro@example.com",
