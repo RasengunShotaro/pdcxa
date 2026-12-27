@@ -18,6 +18,11 @@
           "name": "MENTION_SEARCH_LIMIT",
           "namespace_id": "20261228",
           "simple": { "limit": 60, "period": 60 }
+        },
+        {
+          "name": "AUTH_MAIL_LIMIT",
+          "namespace_id": "20261230",
+          "simple": { "limit": 10, "period": 60 }
         }
       ]
     }
@@ -33,6 +38,11 @@
       "name": "MENTION_SEARCH_LIMIT",
       "namespace_id": "20261227",
       "simple": { "limit": 60, "period": 60 }
+    },
+    {
+      "name": "AUTH_MAIL_LIMIT",
+      "namespace_id": "20261229",
+      "simple": { "limit": 10, "period": 60 }
     }
   ]
 }

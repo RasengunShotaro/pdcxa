@@ -1,7 +1,7 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, isAPIError } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { uuidv7 } from "uuidv7";
 import {
@@ -40,6 +40,11 @@ export type 認証の依存 = {
   ) => Promise<void>;
   readonly 待つ: (ミリ秒: number) => Promise<void>;
   readonly 応答の後に行う?: (処理: Promise<unknown>) => void;
+};
+
+export type ログインの状態 = {
+  readonly userId: string | null;
+  readonly cookies: readonly string[];
 };
 
 const ログインの失敗を返すまでの最低時間 = 1000;
@@ -222,7 +227,28 @@ export const 認証を作る = ({
     return response;
   };
 
-  return { ...auth, handler, fetch: handler };
+  const ログイン中の人を確かめる = async (
+    headers: Headers,
+  ): Promise<ログインの状態> => {
+    try {
+      const { response, headers: 配るheaders } = await auth.api.getSession({
+        headers,
+        returnHeaders: true,
+      });
+      return {
+        userId: response?.user.id ?? null,
+        cookies: 配るheaders.getSetCookie(),
+      };
+    } catch (error) {
+      // 期限を延ばす間にログアウトされると、null でなく 401 を投げる
+      if (isAPIError(error) && error.status === "UNAUTHORIZED") {
+        return { userId: null, cookies: [] };
+      }
+      throw error;
+    }
+  };
+
+  return { ...auth, handler, fetch: handler, ログイン中の人を確かめる };
 };
 
 export type Auth = ReturnType<typeof 認証を作る>;

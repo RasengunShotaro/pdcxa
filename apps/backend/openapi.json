@@ -9,7 +9,7 @@
     "parameters": {}
   },
   "paths": {
-    "/support/request": {
+    "/api/support/request": {
       "post": {
         "operationId": "sendSupportRequest",
         "requestBody": {
@@ -44,15 +44,18 @@
         },
         "responses": {
           "204": {
-            "description": "受け付けた。登録の有無、上限の超過、送信の失敗では応答を変えない"
+            "description": "受け付けた。登録の有無、アドレスごとの上限の超過、送信の失敗では応答を変えない"
           },
           "400": {
             "description": "入力の形が正しくない"
+          },
+          "429": {
+            "description": "同じ接続元からの要求が、短い時間に続いた"
           }
         }
       }
     },
-    "/invitation/create": {
+    "/api/invitation/create": {
       "post": {
         "operationId": "createInvitation",
         "requestBody": {
@@ -96,11 +99,58 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "メールアドレスの形が正しくない"
+          },
+          "429": {
+            "description": "招待メールの送信の上限を超えた",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "招待メールの送信が続いたため、受け付けられません"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "招待メールの送信が続いたため、受け付けられません"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "招待メールを送信できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "招待メールを送信できませんでした"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "招待メールを送信できませんでした"
+                  }
+                }
+              }
+            }
           }
         }
       }
     },
-    "/user/me": {
+    "/api/user/me": {
       "get": {
         "operationId": "fetchMe",
         "responses": {
@@ -319,7 +369,7 @@
         }
       }
     },
-    "/user/me/image": {
+    "/api/user/me/image": {
       "put": {
         "operationId": "updateMyImage",
         "requestBody": {
@@ -412,7 +462,7 @@
         }
       }
     },
-    "/user/detail": {
+    "/api/user/detail": {
       "get": {
         "operationId": "fetchUserDetail",
         "parameters": [
@@ -486,7 +536,7 @@
         }
       }
     },
-    "/user/details": {
+    "/api/user/details": {
       "get": {
         "operationId": "fetchUserDetails",
         "parameters": [
@@ -581,7 +631,7 @@
         }
       }
     },
-    "/user/search": {
+    "/api/user/search": {
       "get": {
         "operationId": "searchUsers",
         "parameters": [
@@ -699,7 +749,7 @@
         }
       }
     },
-    "/pd": {
+    "/api/pd": {
       "get": {
         "operationId": "fetchPds",
         "parameters": [
@@ -1009,7 +1059,7 @@
         }
       }
     },
-    "/pd/stats/weekly": {
+    "/api/pd/stats/weekly": {
       "get": {
         "operationId": "fetchWeeklyStats",
         "responses": {
@@ -1211,7 +1261,7 @@
         }
       }
     },
-    "/pd/stats/footprint": {
+    "/api/pd/stats/footprint": {
       "get": {
         "operationId": "fetchFootprint",
         "responses": {
@@ -1319,7 +1369,7 @@
         }
       }
     },
-    "/pd/create": {
+    "/api/pd/create": {
       "post": {
         "operationId": "createPd",
         "requestBody": {
@@ -1604,7 +1654,7 @@
         }
       }
     },
-    "/pd/create-gif": {
+    "/api/pd/create-gif": {
       "post": {
         "operationId": "createGifPd",
         "requestBody": {
@@ -1890,7 +1940,7 @@
         }
       }
     },
-    "/pd/like": {
+    "/api/pd/like": {
       "put": {
         "operationId": "mutatePdLike",
         "requestBody": {
@@ -1937,7 +1987,7 @@
         }
       }
     },
-    "/pd/bookmark": {
+    "/api/pd/bookmark": {
       "put": {
         "operationId": "mutatePdBookmark",
         "requestBody": {
@@ -1994,7 +2044,7 @@
         }
       }
     },
-    "/pd/bookmarks": {
+    "/api/pd/bookmarks": {
       "get": {
         "operationId": "fetchBookmarkedPds",
         "parameters": [
@@ -2287,7 +2337,7 @@
         }
       }
     },
-    "/pd/image/{fileName}": {
+    "/api/pd/image/{fileName}": {
       "get": {
         "operationId": "fetchPdImage",
         "parameters": [
@@ -2316,7 +2366,7 @@
         }
       }
     },
-    "/repd": {
+    "/api/repd": {
       "get": {
         "operationId": "fetchRePds",
         "parameters": [
@@ -2483,7 +2533,7 @@
         }
       }
     },
-    "/repd/create": {
+    "/api/repd/create": {
       "post": {
         "operationId": "createRePd",
         "requestBody": {
@@ -2559,7 +2609,7 @@
         }
       }
     },
-    "/repd/like": {
+    "/api/repd/like": {
       "put": {
         "operationId": "mutateRePdLike",
         "requestBody": {
@@ -2606,7 +2656,7 @@
         }
       }
     },
-    "/notifications/unread-count": {
+    "/api/notifications/unread-count": {
       "get": {
         "operationId": "fetchNotificationUnreadCount",
         "responses": {
@@ -2635,7 +2685,7 @@
         }
       }
     },
-    "/notifications": {
+    "/api/notifications": {
       "get": {
         "operationId": "fetchNotifications",
         "parameters": [
@@ -2796,7 +2846,7 @@
         }
       }
     },
-    "/notifications/seen": {
+    "/api/notifications/seen": {
       "post": {
         "operationId": "markNotificationsSeen",
         "responses": {

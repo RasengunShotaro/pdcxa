@@ -8,6 +8,8 @@ export * from './createGifPd404';
 export * from './createGifPd503';
 export * from './createGifPdBody';
 export * from './createInvitation200';
+export * from './createInvitation429';
+export * from './createInvitation502';
 export * from './createInvitationBody';
 export * from './createPd201';
 export * from './createPd201LikesItem';

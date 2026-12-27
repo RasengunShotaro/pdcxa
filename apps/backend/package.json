@@ -25,8 +25,6 @@
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.32",
     "@better-auth/passkey": "^1.7.32",
-    "@clerk/backend": "^3.31.3",
-    "@clerk/hono": "^0.1.105",
     "@hono/zod-openapi": "^1.6.3",
     "@neondatabase/serverless": "^1.2.1",
     "better-auth": "^1.7.32",

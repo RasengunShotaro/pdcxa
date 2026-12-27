@@ -23,6 +23,8 @@ import type {
   CreateGifPd503,
   CreateGifPdBody,
   CreateInvitation200,
+  CreateInvitation429,
+  CreateInvitation502,
   CreateInvitationBody,
   CreatePd201,
   CreatePd404,
@@ -123,10 +125,15 @@ export type sendSupportRequestResponse400 = {
   status: 400
 }
 
+export type sendSupportRequestResponse429 = {
+  data: void
+  status: 429
+}
+
 export type sendSupportRequestResponseSuccess = (sendSupportRequestResponse204) & {
   headers: Headers;
 };
-export type sendSupportRequestResponseError = (sendSupportRequestResponse400) & {
+export type sendSupportRequestResponseError = (sendSupportRequestResponse400 | sendSupportRequestResponse429) & {
   headers: Headers;
 };
 
@@ -137,7 +144,7 @@ export const getSendSupportRequestUrl = () => {
 
 
 
-  return `/support/request`
+  return `/api/support/request`
 }
 
 export const sendSupportRequest = async (sendSupportRequestBody: SendSupportRequestBody, options?: Parameters<typeof orvalFetch>[1]): Promise<sendSupportRequestResponse> => {
@@ -205,19 +212,36 @@ export type createInvitationResponse200 = {
   status: 200
 }
 
+export type createInvitationResponse400 = {
+  data: void
+  status: 400
+}
+
+export type createInvitationResponse429 = {
+  data: CreateInvitation429
+  status: 429
+}
+
+export type createInvitationResponse502 = {
+  data: CreateInvitation502
+  status: 502
+}
+
 export type createInvitationResponseSuccess = (createInvitationResponse200) & {
   headers: Headers;
 };
-;
+export type createInvitationResponseError = (createInvitationResponse400 | createInvitationResponse429 | createInvitationResponse502) & {
+  headers: Headers;
+};
 
-export type createInvitationResponse = (createInvitationResponseSuccess)
+export type createInvitationResponse = (createInvitationResponseSuccess | createInvitationResponseError)
 
 export const getCreateInvitationUrl = () => {
 
 
 
 
-  return `/invitation/create`
+  return `/api/invitation/create`
 }
 
 export const createInvitation = async (createInvitationBody: CreateInvitationBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createInvitationResponse> => {
@@ -237,7 +261,7 @@ export const createInvitation = async (createInvitationBody: CreateInvitationBod
 
 export const getCreateInvitationMutationKey = () => ['createInvitation'] as const;
 
-export const getCreateInvitationMutationOptions = <TError = unknown,
+export const getCreateInvitationMutationOptions = <TError = void | CreateInvitation429 | CreateInvitation502,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvitation>>, TError,CreateInvitationMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createInvitation>>, TError,CreateInvitationMutationVariables, TContext> => {
 
@@ -266,10 +290,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof createInvitation>>>
     export type CreateInvitationMutationBody = CreateInvitationBody
-    export type CreateInvitationMutationError = unknown
+    export type CreateInvitationMutationError = void | CreateInvitation429 | CreateInvitation502
     export type CreateInvitationMutationVariables = {data: CreateInvitationBody}
 
-    export const useCreateInvitation = <TError = unknown,
+    export const useCreateInvitation = <TError = void | CreateInvitation429 | CreateInvitation502,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvitation>>, TError,CreateInvitationMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createInvitation>>,
@@ -304,7 +328,7 @@ export const getFetchMeUrl = () => {
 
 
 
-  return `/user/me`
+  return `/api/user/me`
 }
 
 export const fetchMe = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<fetchMeResponse> => {
@@ -324,7 +348,7 @@ export const fetchMe = async ( options?: Parameters<typeof orvalFetch>[1]): Prom
 
 export const getFetchMeQueryKey = () => {
     return [
-    `/user/me`
+    `/api/user/me`
     ] as const;
     }
 
@@ -427,7 +451,7 @@ export const getUpdateMeUrl = () => {
 
 
 
-  return `/user/me`
+  return `/api/user/me`
 }
 
 export const updateMe = async (updateMeBody: UpdateMeBody, options?: Parameters<typeof orvalFetch>[1]): Promise<updateMeResponse> => {
@@ -519,7 +543,7 @@ export const getUpdateMyImageUrl = () => {
 
 
 
-  return `/user/me/image`
+  return `/api/user/me/image`
 }
 
 export const updateMyImage = async (updateMyImageBody: UpdateMyImageBody, options?: Parameters<typeof orvalFetch>[1]): Promise<updateMyImageResponse> => {
@@ -608,7 +632,7 @@ export const getFetchUserDetailUrl = (params: FetchUserDetailParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/user/detail?${stringifiedParams}` : `/user/detail`
+  return stringifiedParams.length > 0 ? `/api/user/detail?${stringifiedParams}` : `/api/user/detail`
 }
 
 export const fetchUserDetail = async (params: FetchUserDetailParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchUserDetailResponse> => {
@@ -628,7 +652,7 @@ export const fetchUserDetail = async (params: FetchUserDetailParams, options?: P
 
 export const getFetchUserDetailQueryKey = (params?: FetchUserDetailParams,) => {
     return [
-    `/user/detail`, ...(params ? [params] : [])
+    `/api/user/detail`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -721,7 +745,7 @@ export const getFetchUserDetailsUrl = (params?: FetchUserDetailsParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/user/details?${stringifiedParams}` : `/user/details`
+  return stringifiedParams.length > 0 ? `/api/user/details?${stringifiedParams}` : `/api/user/details`
 }
 
 export const fetchUserDetails = async (params?: FetchUserDetailsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchUserDetailsResponse> => {
@@ -741,7 +765,7 @@ export const fetchUserDetails = async (params?: FetchUserDetailsParams, options?
 
 export const getFetchUserDetailsQueryKey = (params?: FetchUserDetailsParams,) => {
     return [
-    `/user/details`, ...(params ? [params] : [])
+    `/api/user/details`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -846,7 +870,7 @@ export const getSearchUsersUrl = (params: SearchUsersParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/user/search?${stringifiedParams}` : `/user/search`
+  return stringifiedParams.length > 0 ? `/api/user/search?${stringifiedParams}` : `/api/user/search`
 }
 
 export const searchUsers = async (params: SearchUsersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<searchUsersResponse> => {
@@ -866,7 +890,7 @@ export const searchUsers = async (params: SearchUsersParams, options?: Parameter
 
 export const getSearchUsersQueryKey = (params?: SearchUsersParams,) => {
     return [
-    `/user/search`, ...(params ? [params] : [])
+    `/api/user/search`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -959,7 +983,7 @@ export const getFetchPdsUrl = (params?: FetchPdsParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/pd?${stringifiedParams}` : `/pd`
+  return stringifiedParams.length > 0 ? `/api/pd?${stringifiedParams}` : `/api/pd`
 }
 
 export const fetchPds = async (params?: FetchPdsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchPdsResponse> => {
@@ -979,7 +1003,7 @@ export const fetchPds = async (params?: FetchPdsParams, options?: Parameters<typ
 
 export const getFetchPdsQueryKey = (params?: FetchPdsParams,) => {
     return [
-    `/pd`, ...(params ? [params] : [])
+    `/api/pd`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -1065,7 +1089,7 @@ export const getFetchWeeklyStatsUrl = () => {
 
 
 
-  return `/pd/stats/weekly`
+  return `/api/pd/stats/weekly`
 }
 
 export const fetchWeeklyStats = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<fetchWeeklyStatsResponse> => {
@@ -1085,7 +1109,7 @@ export const fetchWeeklyStats = async ( options?: Parameters<typeof orvalFetch>[
 
 export const getFetchWeeklyStatsQueryKey = () => {
     return [
-    `/pd/stats/weekly`
+    `/api/pd/stats/weekly`
     ] as const;
     }
 
@@ -1171,7 +1195,7 @@ export const getFetchFootprintUrl = () => {
 
 
 
-  return `/pd/stats/footprint`
+  return `/api/pd/stats/footprint`
 }
 
 export const fetchFootprint = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<fetchFootprintResponse> => {
@@ -1191,7 +1215,7 @@ export const fetchFootprint = async ( options?: Parameters<typeof orvalFetch>[1]
 
 export const getFetchFootprintQueryKey = () => {
     return [
-    `/pd/stats/footprint`
+    `/api/pd/stats/footprint`
     ] as const;
     }
 
@@ -1289,7 +1313,7 @@ export const getCreatePdUrl = () => {
 
 
 
-  return `/pd/create`
+  return `/api/pd/create`
 }
 
 export const createPd = async (createPdBody?: CreatePdBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createPdResponse> => {
@@ -1400,7 +1424,7 @@ export const getCreateGifPdUrl = () => {
 
 
 
-  return `/pd/create-gif`
+  return `/api/pd/create-gif`
 }
 
 export const createGifPd = async (createGifPdBody?: CreateGifPdBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createGifPdResponse> => {
@@ -1499,7 +1523,7 @@ export const getMutatePdLikeUrl = () => {
 
 
 
-  return `/pd/like`
+  return `/api/pd/like`
 }
 
 export const mutatePdLike = async (mutatePdLikeBody?: MutatePdLikeBody, options?: Parameters<typeof orvalFetch>[1]): Promise<mutatePdLikeResponse> => {
@@ -1579,7 +1603,7 @@ export const getMutatePdBookmarkUrl = () => {
 
 
 
-  return `/pd/bookmark`
+  return `/api/pd/bookmark`
 }
 
 export const mutatePdBookmark = async (mutatePdBookmarkBody?: MutatePdBookmarkBody, options?: Parameters<typeof orvalFetch>[1]): Promise<mutatePdBookmarkResponse> => {
@@ -1666,7 +1690,7 @@ export const getFetchBookmarkedPdsUrl = (params?: FetchBookmarkedPdsParams,) => 
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/pd/bookmarks?${stringifiedParams}` : `/pd/bookmarks`
+  return stringifiedParams.length > 0 ? `/api/pd/bookmarks?${stringifiedParams}` : `/api/pd/bookmarks`
 }
 
 export const fetchBookmarkedPds = async (params?: FetchBookmarkedPdsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchBookmarkedPdsResponse> => {
@@ -1686,7 +1710,7 @@ export const fetchBookmarkedPds = async (params?: FetchBookmarkedPdsParams, opti
 
 export const getFetchBookmarkedPdsQueryKey = (params?: FetchBookmarkedPdsParams,) => {
     return [
-    `/pd/bookmarks`, ...(params ? [params] : [])
+    `/api/pd/bookmarks`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -1772,7 +1796,7 @@ export const getFetchPdImageUrl = (fileName: string,) => {
 
 
 
-  return `/pd/image/${fileName}`
+  return `/api/pd/image/${fileName}`
 }
 
 export const fetchPdImage = async (fileName: string, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchPdImageResponse> => {
@@ -1792,7 +1816,7 @@ export const fetchPdImage = async (fileName: string, options?: Parameters<typeof
 
 export const getFetchPdImageQueryKey = (fileName: string,) => {
     return [
-    `/pd/image/${fileName}`
+    `/api/pd/image/${fileName}`
     ] as const;
     }
 
@@ -1885,7 +1909,7 @@ export const getFetchRePdsUrl = (params: FetchRePdsParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/repd?${stringifiedParams}` : `/repd`
+  return stringifiedParams.length > 0 ? `/api/repd?${stringifiedParams}` : `/api/repd`
 }
 
 export const fetchRePds = async (params: FetchRePdsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchRePdsResponse> => {
@@ -1905,7 +1929,7 @@ export const fetchRePds = async (params: FetchRePdsParams, options?: Parameters<
 
 export const getFetchRePdsQueryKey = (params?: FetchRePdsParams,) => {
     return [
-    `/repd`, ...(params ? [params] : [])
+    `/api/repd`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -1998,7 +2022,7 @@ export const getCreateRePdUrl = () => {
 
 
 
-  return `/repd/create`
+  return `/api/repd/create`
 }
 
 export const createRePd = async (createRePdBody?: CreateRePdBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createRePdResponse> => {
@@ -2078,7 +2102,7 @@ export const getMutateRePdLikeUrl = () => {
 
 
 
-  return `/repd/like`
+  return `/api/repd/like`
 }
 
 export const mutateRePdLike = async (mutateRePdLikeBody?: MutateRePdLikeBody, options?: Parameters<typeof orvalFetch>[1]): Promise<mutateRePdLikeResponse> => {
@@ -2158,7 +2182,7 @@ export const getFetchNotificationUnreadCountUrl = () => {
 
 
 
-  return `/notifications/unread-count`
+  return `/api/notifications/unread-count`
 }
 
 export const fetchNotificationUnreadCount = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<fetchNotificationUnreadCountResponse> => {
@@ -2178,7 +2202,7 @@ export const fetchNotificationUnreadCount = async ( options?: Parameters<typeof 
 
 export const getFetchNotificationUnreadCountQueryKey = () => {
     return [
-    `/notifications/unread-count`
+    `/api/notifications/unread-count`
     ] as const;
     }
 
@@ -2271,7 +2295,7 @@ export const getFetchNotificationsUrl = (params?: FetchNotificationsParams,) => 
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/notifications?${stringifiedParams}` : `/notifications`
+  return stringifiedParams.length > 0 ? `/api/notifications?${stringifiedParams}` : `/api/notifications`
 }
 
 export const fetchNotifications = async (params?: FetchNotificationsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchNotificationsResponse> => {
@@ -2291,7 +2315,7 @@ export const fetchNotifications = async (params?: FetchNotificationsParams, opti
 
 export const getFetchNotificationsQueryKey = (params?: FetchNotificationsParams,) => {
     return [
-    `/notifications`, ...(params ? [params] : [])
+    `/api/notifications`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -2377,7 +2401,7 @@ export const getMarkNotificationsSeenUrl = () => {
 
 
 
-  return `/notifications/seen`
+  return `/api/notifications/seen`
 }
 
 export const markNotificationsSeen = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<markNotificationsSeenResponse> => {

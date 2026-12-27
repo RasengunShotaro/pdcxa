@@ -20,9 +20,10 @@ const sendSupportRequestRoute = createRoute({
   responses: {
     204: {
       description:
-        "受け付けた。登録の有無、上限の超過、送信の失敗では応答を変えない",
+        "受け付けた。登録の有無、アドレスごとの上限の超過、送信の失敗では応答を変えない",
     },
     400: { description: "入力の形が正しくない" },
+    429: { description: "同じ接続元からの要求が、短い時間に続いた" },
   },
 });
 
