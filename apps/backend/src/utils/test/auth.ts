@@ -31,6 +31,7 @@ export const テスト用の認証の依存 = (
       db,
       appUrl: テスト用の画面のURL,
       secret: テスト用の秘密,
+      待つ: () => Promise.resolve(),
       ...認証のメールをつなぐ((effect) =>
         Effect.runPromise(effect.pipe(Effect.provide(layer))),
       ),

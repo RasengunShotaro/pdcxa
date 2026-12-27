@@ -1,4 +1,4 @@
-import { Effect, Layer, Result } from "effect";
+import { Effect, Layer, Logger, Result } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "vitest";
 import { DatabaseError, MailSendError } from "#/domain/errors";
@@ -73,5 +73,32 @@ describe("メールを送って記録する", () => {
     const result = await 送った結果(layer);
 
     expect(result).toEqual(Result.succeed(undefined));
+  });
+
+  it("送った後の記録の失敗は、宛先を伏せてログに残す", async () => {
+    const ログ: string[] = [];
+    const { layer } = 送信と台帳の代わり({
+      記録の結果: Effect.fail(
+        new DatabaseError({
+          message:
+            "Failed query: update mail_requests (taro@example.com)\nparams: taro@example.com",
+        }),
+      ),
+    });
+
+    await 送った結果(
+      Layer.merge(
+        layer,
+        Logger.layer([
+          Logger.make(({ message }) => {
+            ログ.push(String(message));
+          }),
+        ]),
+      ),
+    );
+
+    expect(ログ).toEqual([
+      "送ったメールを台帳に記録できない: sign-in Failed query: update mail_requests ([伏せた値])",
+    ]);
   });
 });

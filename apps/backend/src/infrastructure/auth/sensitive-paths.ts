@@ -1,4 +1,5 @@
 export const 認証の入口 = "/api/auth";
+export const ログインの経路 = "/sign-in/email-otp";
 
 export const 使う経路: readonly string[] = [
   "/email-otp/change-email",
@@ -12,7 +13,7 @@ export const 使う経路: readonly string[] = [
   "/passkey/update-passkey",
   "/passkey/verify-authentication",
   "/passkey/verify-registration",
-  "/sign-in/email-otp",
+  ログインの経路,
   "/sign-out",
 ];
 

@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// 初回の読み込みは重く、テストの中で行うと制限時間を超えることがある
+import "./auth";
 
 describe("認証を取得する", () => {
   beforeEach(() => {

@@ -9,8 +9,17 @@ import { テスト用データベースURL } from "./database-url";
 let testDb: DbClient | null = null;
 let client: ReturnType<typeof postgres> | null = null;
 
-const テストDBを作成する = (pgClient: ReturnType<typeof postgres>) => {
-  const baseDb = drizzle(pgClient, { schema });
+const テストDBを作成する = ({
+  pgClient,
+  呼び出しを知らせる,
+}: {
+  pgClient: ReturnType<typeof postgres>;
+  呼び出しを知らせる?: () => void;
+}) => {
+  const baseDb = drizzle(pgClient, {
+    schema,
+    logger: 呼び出しを知らせる && { logQuery: 呼び出しを知らせる },
+  });
 
   return Object.assign(baseDb, {
     $withAuth: () => baseDb,
@@ -26,9 +35,26 @@ export const テストDBを起動する = async () => {
   }
 
   client = postgres(テスト用データベースURL());
-  testDb = テストDBを作成する(client);
+  testDb = テストDBを作成する({ pgClient: client });
 
   return testDb;
+};
+
+export const 呼び出しを数えるテストDBを作る = (): {
+  db: DbClient;
+  呼び出しの回数: () => number;
+} => {
+  if (!client) {
+    throw new Error("テストDBが起動していない");
+  }
+  const 呼び出し = { 回数: 0 };
+  const db = テストDBを作成する({
+    pgClient: client,
+    呼び出しを知らせる: () => {
+      呼び出し.回数 += 1;
+    },
+  });
+  return { db, 呼び出しの回数: () => 呼び出し.回数 };
 };
 
 export const テストDBをリセットする = async (db: DbClient) => {
