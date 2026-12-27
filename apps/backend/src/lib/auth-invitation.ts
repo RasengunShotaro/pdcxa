@@ -20,7 +20,9 @@ export const 認証の招待をつなぐ = (
       Effect.gen(function* () {
         const repo = yield* InvitationRepository;
         const now = yield* DateTime.nowAsDate;
-        yield* repo.招待を使用済みにする({ id, email, now });
+        yield* repo
+          .招待を使用済みにする({ id, email, now })
+          .pipe(Effect.retry({ times: 1 }));
       }),
     ),
 });
