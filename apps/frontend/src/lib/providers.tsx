@@ -1,14 +1,10 @@
 "use client";
-import { jaJP } from "@clerk/localizations";
-import { ClerkProvider } from "@clerk/nextjs";
-import { shadcn } from "@clerk/themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 import { MotionProvider } from "@/components/elements/motion-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { AUTH_MOCKING } from "@/lib/auth/mocking";
 import { MswProvider } from "@/lib/msw-provider";
 
 const makeQueryClient = () => {
@@ -39,7 +35,7 @@ const getQueryClient = () => {
 export function Providers({ children }: { children: ReactNode }) {
   const queryClient = getQueryClient();
 
-  const tree = (
+  return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider
         attribute="class"
@@ -55,20 +51,5 @@ export function Providers({ children }: { children: ReactNode }) {
       </ThemeProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
-  );
-
-  if (AUTH_MOCKING) {
-    return tree;
-  }
-
-  return (
-    <ClerkProvider
-      appearance={{
-        theme: shadcn,
-      }}
-      localization={jaJP}
-    >
-      {tree}
-    </ClerkProvider>
   );
 }

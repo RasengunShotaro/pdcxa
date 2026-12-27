@@ -16,6 +16,10 @@ describe("プロフィール変更後に再取得すべきクエリの決定", (
     expect(prefixes()).toContain("/pd/stats/weekly");
   });
 
+  it("自分の情報の表示を再取得対象に含める", () => {
+    expect(prefixes()).toContain("/user/me");
+  });
+
   it("通知の行為者の表示を再取得対象に含める", () => {
     expect(prefixes()).toContain("/notifications");
   });

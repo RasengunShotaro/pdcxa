@@ -45,9 +45,11 @@ export const NeedsSignOut: Story = {
   name: "まだログアウトしていないなら、失敗とは伝えずにログアウトを求める",
   args: { status: "needsSignOut" },
   play: async ({ args }) => {
-    await expect(
-      await screen.findByText("ログアウトして、もう一度ログインしてください。"),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.getByText("ログアウトして、もう一度ログインしてください。"),
+      ).toBeVisible(),
+    );
     await expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 
     await userEvent.click(
@@ -61,11 +63,13 @@ export const Unconfirmed: Story = {
   name: "今の利用者を確認できないだけなら、再読み込みでも抜けられると伝える",
   args: { status: "unconfirmed" },
   play: async () => {
-    await expect(
-      await screen.findByRole("heading", {
-        name: "ログイン中のアカウントを確認できませんでした",
-      }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("heading", {
+          name: "ログイン中のアカウントを確認できませんでした",
+        }),
+      ).toBeVisible(),
+    );
     await expect(
       screen.getByText(/インターネットの接続を確認して、ページを再読み込み/),
     ).toBeVisible();

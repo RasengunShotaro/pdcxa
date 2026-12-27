@@ -4,11 +4,13 @@ import {
   weeklyStatsQueryKey,
 } from "@/feature/pd/api/query-keys";
 import {
+  getFetchMeQueryKey,
   getFetchNotificationsQueryKey,
   getFetchRePdsQueryKey,
 } from "@/schema/api";
 
 export const userDisplayQueryKeys = (): readonly QueryKey[] => [
+  getFetchMeQueryKey(),
   pdRootQueryKey(),
   getFetchRePdsQueryKey(),
   weeklyStatsQueryKey(),

@@ -1,6 +1,16 @@
 "use client";
 
+import { updateMe, updateMyImage } from "@/schema/api";
 import { AUTH_MOCKING } from "./mocking";
+import {
+  createUpdateProfileHandle,
+  createUpdateProfileName,
+  type UpdateProfileHandleFailureReason,
+  type UpdateProfileHandleResult,
+} from "./profile-requests";
+import { useCurrentUser } from "./use-current-user";
+
+export type { UpdateProfileHandleFailureReason, UpdateProfileHandleResult };
 
 export interface UpdateProfileName {
   readonly updateProfileName: (displayName: string) => Promise<void>;
@@ -10,51 +20,50 @@ export interface UpdateProfilePicture {
   readonly updateProfilePicture: (image: Blob) => Promise<void>;
 }
 
-export type UpdateProfileHandleFailureReason = "taken" | "unknown";
-
-export type UpdateProfileHandleResult =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly reason: UpdateProfileHandleFailureReason };
-
 export interface UpdateProfileHandle {
   readonly updateProfileHandle: (
     handle: string,
   ) => Promise<UpdateProfileHandleResult>;
 }
 
-const failAsDisconnected = async (): Promise<never> => {
-  throw new Error("プロフィールの API につながっていません");
-};
-
 const mockUpdateProfileName: UpdateProfileName = {
   updateProfileName: async () => undefined,
 };
 
-const disconnectedUpdateProfileName: UpdateProfileName = {
-  updateProfileName: failAsDisconnected,
+const connectedUpdateProfileName: UpdateProfileName = {
+  updateProfileName: createUpdateProfileName({ updateMe }),
 };
 
 export const useUpdateProfileName = (): UpdateProfileName =>
-  AUTH_MOCKING ? mockUpdateProfileName : disconnectedUpdateProfileName;
+  AUTH_MOCKING ? mockUpdateProfileName : connectedUpdateProfileName;
 
 const mockUpdateProfilePicture: UpdateProfilePicture = {
   updateProfilePicture: async () => undefined,
 };
 
-const disconnectedUpdateProfilePicture: UpdateProfilePicture = {
-  updateProfilePicture: failAsDisconnected,
+const connectedUpdateProfilePicture: UpdateProfilePicture = {
+  updateProfilePicture: async (image) => {
+    await updateMyImage({ image });
+  },
 };
 
 export const useUpdateProfilePicture = (): UpdateProfilePicture =>
-  AUTH_MOCKING ? mockUpdateProfilePicture : disconnectedUpdateProfilePicture;
+  AUTH_MOCKING ? mockUpdateProfilePicture : connectedUpdateProfilePicture;
 
-const mockUpdateProfileHandle: UpdateProfileHandle = {
+const useMockUpdateProfileHandle = (): UpdateProfileHandle => ({
   updateProfileHandle: async () => ({ ok: true }),
+});
+
+const useConnectedUpdateProfileHandle = (): UpdateProfileHandle => {
+  const { user } = useCurrentUser();
+  return {
+    updateProfileHandle: createUpdateProfileHandle({
+      updateMe,
+      currentHandle: user?.userName ?? null,
+    }),
+  };
 };
 
-const disconnectedUpdateProfileHandle: UpdateProfileHandle = {
-  updateProfileHandle: async () => ({ ok: false, reason: "unknown" }),
-};
-
-export const useUpdateProfileHandle = (): UpdateProfileHandle =>
-  AUTH_MOCKING ? mockUpdateProfileHandle : disconnectedUpdateProfileHandle;
+export const useUpdateProfileHandle: () => UpdateProfileHandle = AUTH_MOCKING
+  ? useMockUpdateProfileHandle
+  : useConnectedUpdateProfileHandle;

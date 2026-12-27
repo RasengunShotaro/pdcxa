@@ -87,6 +87,50 @@ describe("アイコン用の画像への変換", () => {
     }
   });
 
+  it("縦長の画像は、上下を落として中央だけを残す", async () => {
+    const source = await aPng({
+      width: 300,
+      height: 900,
+      paint: (context) => {
+        context.fillStyle = "rgb(255, 0, 0)";
+        context.fillRect(0, 0, 300, 900);
+        context.fillStyle = "rgb(0, 0, 255)";
+        context.fillRect(0, 300, 300, 300);
+      },
+    });
+
+    const image = await readImage(await アイコン用に整える(source));
+
+    expect([image.width, image.height]).toEqual([256, 256]);
+    for (const y of [8, 128, 247]) {
+      const [red, , blue] = image.colorAt({ x: 128, y });
+      expect(red).toBeLessThan(30);
+      expect(blue).toBeGreaterThan(220);
+    }
+  });
+
+  it("細かい模様の大きな画像でも、受け付けられる 200KB に収まる", async () => {
+    const source = await aPng({
+      width: 4000,
+      height: 3000,
+      paint: (context) => {
+        for (let index = 0; index < 60_000; index += 1) {
+          context.fillStyle = `hsl(${(index * 137) % 360} 100% ${(index * 53) % 100}%)`;
+          context.fillRect(
+            (index % 300) * 14,
+            Math.floor(index / 300) * 15,
+            14,
+            15,
+          );
+        }
+      },
+    });
+
+    const result = await アイコン用に整える(source);
+
+    expect(result.size).toBeLessThanOrEqual(200 * 1024);
+  });
+
   it("透明な部分は黒でなく白にする", async () => {
     const source = await aPng({ width: 64, height: 64, paint: () => {} });
 
