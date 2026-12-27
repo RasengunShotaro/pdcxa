@@ -8,7 +8,7 @@ const meta: Meta<typeof LoginSheet> = {
   parameters: { layout: "centered" },
   args: {
     title: "ログイン",
-    description: "メールアドレスとパスワードを入力してください。",
+    description: "メールに届くコードでログインできます",
     children: <p className="px-1 text-sm">フォームがここに入る</p>,
   },
 };
@@ -24,21 +24,19 @@ export const Default: Story = {
 
     const sheet = canvas.getByRole("region", { name: "ログイン" });
 
-    expect(sheet).toHaveTextContent(
-      "メールアドレスとパスワードを入力してください。",
-    );
+    expect(sheet).toHaveTextContent("メールに届くコードでログインできます");
   },
 };
 
 export const WithFooter: Story = {
   name: "フッターを渡すとフォームの下に出す",
   args: {
-    footer: <a href="/signin/reset-password">パスワードを忘れた場合</a>,
+    footer: <a href="/signin">ログインに戻る</a>,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const link = canvas.getByRole("link", { name: "パスワードを忘れた場合" });
+    const link = canvas.getByRole("link", { name: "ログインに戻る" });
 
     expect(link).toBeVisible();
   },
