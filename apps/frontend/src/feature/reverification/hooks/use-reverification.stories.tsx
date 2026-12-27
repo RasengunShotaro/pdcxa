@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { useEffect, useState } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { Button } from "@/components/ui/button";
+import { MOCK_USER_ID } from "@/lib/auth/mock-user";
 import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import type { SignInFlow } from "@/lib/auth/sign-in-flow";
 import { ForcedSignOutGate } from "../components/forced-sign-out-gate";
 import { ReverificationDialog } from "../components/reverification-dialog";
+import { SignedInUserGate } from "../components/signed-in-user-gate";
 import {
   本人と確認できない人のログアウト,
   本人確認の途中の印,
@@ -15,11 +18,12 @@ import type { FetchSignedInUserId } from "./use-signed-in-user-id";
 
 interface GuardedActionProps {
   action: () => Promise<"saved" | "notFresh">;
+  flow?: SignInFlow;
   fetchSignedInUserId: FetchSignedInUserId;
   signOutUnverifiedUser: (userId: string | null) => void;
 }
 
-const flow: SignInFlow = {
+const okFlow: SignInFlow = {
   signInWithPasskey: async () => ({ ok: true }),
   sendCode: async () => ({ ok: true }),
   signInWithCode: async () => ({ ok: true }),
@@ -27,6 +31,7 @@ const flow: SignInFlow = {
 
 function GuardedAction({
   action,
+  flow = okFlow,
   fetchSignedInUserId,
   signOutUnverifiedUser,
 }: GuardedActionProps) {
@@ -224,5 +229,125 @@ export const Cancelled: Story = {
     await expect(await screen.findByText("cancelled")).toBeInTheDocument();
     await expect(args.action).toHaveBeenCalledTimes(1);
     await expect(args.signOutUnverifiedUser).not.toHaveBeenCalled();
+  },
+};
+
+const showLatest = fn();
+
+const lostResponseFlow: SignInFlow = {
+  signInWithPasskey: async () => ({ ok: false }),
+  sendCode: async () => ({ ok: true }),
+  signInWithCode: async () => ({ ok: false, reason: "offline" }),
+};
+
+const renderInApp: Story["render"] = (args) => (
+  <>
+    <ForcedSignOutGate fetchSignedInUserId={args.fetchSignedInUserId} />
+    <SignedInUserGate
+      fetchUser={async () => ({ id: MOCK_USER_ID, show: showLatest })}
+      intervalMs={0}
+    />
+    <GuardedAction {...args} />
+  </>
+);
+
+const comeBackOnce = async () => {
+  showLatest.mockClear();
+  window.dispatchEvent(new Event("blur"));
+  window.dispatchEvent(new Event("focus"));
+  await waitFor(() => expect(showLatest).toHaveBeenCalledOnce());
+};
+
+const closeAfterFailure = async () => {
+  await screen.findByRole("alert");
+  await userEvent.keyboard("{Escape}");
+};
+
+const failWithCodeAndClose = async () => {
+  await userEvent.click(screen.getByRole("button", { name: "保存する" }));
+  await userEvent.click(
+    await screen.findByRole("button", { name: "メールの確認コードで確認する" }),
+  );
+  await userEvent.type(await screen.findByLabelText("確認コード"), "123456");
+  await closeAfterFailure();
+};
+
+export const LostCodeResponseThenClosed: Story = {
+  name: "確認コードの応答が届かずに別の人になっていたら、タブの確認が済んだ後に閉じてもログアウトする",
+  args: { flow: lostResponseFlow, fetchSignedInUserId: async () => "user_b" },
+  beforeEach: ({ args }) => {
+    args.action = anActionNeedingCheck();
+  },
+  render: renderInApp,
+  play: async () => {
+    await comeBackOnce();
+
+    await failWithCodeAndClose();
+
+    await waitFor(() =>
+      expect(getRouter().push).toHaveBeenCalledWith("/signin"),
+    );
+  },
+};
+
+export const FailedPasskeyThenClosed: Story = {
+  name: "パスキーに失敗したのに別の人になっていたら、タブの確認が済んだ後に閉じてもログアウトする",
+  args: { flow: lostResponseFlow, fetchSignedInUserId: async () => "user_b" },
+  beforeEach: ({ args }) => {
+    args.action = anActionNeedingCheck();
+  },
+  render: renderInApp,
+  play: async () => {
+    await comeBackOnce();
+
+    await startAndVerify();
+    await closeAfterFailure();
+
+    await waitFor(() =>
+      expect(getRouter().push).toHaveBeenCalledWith("/signin"),
+    );
+  },
+};
+
+export const FailedPasskeySamePerson: Story = {
+  name: "パスキーに失敗して閉じても、元の人のままならログアウトせずに使える",
+  args: { flow: lostResponseFlow },
+  beforeEach: ({ args }) => {
+    args.action = anActionNeedingCheck();
+  },
+  render: renderInApp,
+  play: async () => {
+    await comeBackOnce();
+
+    await startAndVerify();
+    await closeAfterFailure();
+
+    await waitFor(() => expect(本人確認の途中の印.read()).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    await expect(getRouter().push).not.toHaveBeenCalled();
+  },
+};
+
+export const FailedPasskeyUnconfirmed: Story = {
+  name: "パスキーに失敗して閉じた後、誰か確認できなければ操作を止める",
+  args: {
+    flow: lostResponseFlow,
+    fetchSignedInUserId: () => Promise.reject(new Error("offline")),
+  },
+  beforeEach: ({ args }) => {
+    args.action = anActionNeedingCheck();
+  },
+  render: renderInApp,
+  play: async () => {
+    await comeBackOnce();
+
+    await startAndVerify();
+    await closeAfterFailure();
+
+    await expect(
+      await screen.findByText("ログイン中のアカウントを確認できませんでした"),
+    ).toBeInTheDocument();
   },
 };

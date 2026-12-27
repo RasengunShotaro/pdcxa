@@ -45,6 +45,7 @@ export interface ForcedSignOut {
   readonly releaseIfDoneElsewhere: () => boolean;
   readonly expectUser: (userId: string) => void;
   readonly confirmExpectedUser: () => void;
+  readonly confirmUser: (userId: string) => void;
   readonly isExpecting: () => boolean;
   readonly reset: () => void;
 }
@@ -200,6 +201,11 @@ export const createForcedSignOut = ({
     },
     expectUser: expected.write,
     confirmExpectedUser: expected.remove,
+    confirmUser: (userId) => {
+      if (expected.read() === userId) {
+        expected.remove();
+      }
+    },
     isExpecting,
     reset,
   };

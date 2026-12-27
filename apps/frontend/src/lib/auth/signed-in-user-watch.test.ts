@@ -13,6 +13,7 @@ const openTab = (
   const shown: string[] = [];
   const onDifferentPerson = vi.fn();
   const onIdentifiedLate = vi.fn();
+  const onSamePerson = vi.fn();
   const fetchUser = vi.fn(async () => {
     const id = await reply();
     return { id, show: () => shown.push(id) };
@@ -22,9 +23,17 @@ const openTab = (
     isPaused,
     onDifferentPerson,
     onIdentifiedLate,
+    onSamePerson,
     intervalMs: INTERVAL_MS,
   });
-  return { watch, shown, onDifferentPerson, onIdentifiedLate, fetchUser };
+  return {
+    watch,
+    shown,
+    onDifferentPerson,
+    onIdentifiedLate,
+    onSamePerson,
+    fetchUser,
+  };
 };
 
 const comeBack = (watch: SignedInUserWatch) => {
@@ -255,5 +264,25 @@ describe("タブに戻ったときの利用者の確認", () => {
     watch.see("user_a");
 
     expect(onIdentifiedLate).not.toHaveBeenCalled();
+  });
+
+  it("元の人のままだと確認できたことを、誰なのかと一緒に伝える", async () => {
+    const { watch, onSamePerson } = openTab(async () => "user_a");
+    watch.see("user_a");
+    watch.hide();
+
+    await watch.check();
+
+    expect(onSamePerson).toHaveBeenCalledExactlyOnceWith("user_a");
+  });
+
+  it("別の人だったときは、元の人のままだとは伝えない", async () => {
+    const { watch, onSamePerson } = openTab(async () => "user_b");
+    watch.see("user_a");
+    watch.hide();
+
+    await watch.check();
+
+    expect(onSamePerson).not.toHaveBeenCalled();
   });
 });

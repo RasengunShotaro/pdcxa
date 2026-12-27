@@ -13,16 +13,25 @@ export const 途中の印を残してログインする = ({
   印を残す,
   印を消す,
 }: 途中の印を残してログインするInput): SignInFlow => ({
-  signInWithPasskey: () => {
+  signInWithPasskey: async () => {
     印を残す();
-    return flow.signInWithPasskey();
+    const result = await flow.signInWithPasskey();
+    if (!result.ok) {
+      印を残す();
+    }
+    return result;
   },
   sendCode: flow.sendCode,
   signInWithCode: async (input) => {
     const hadMark = 印がある();
     印を残す();
     const result = await flow.signInWithCode(input);
-    if (!hadMark && !result.ok && result.reason === "incorrectCode") {
+    if (result.ok) {
+      return result;
+    }
+    if (result.reason !== "incorrectCode") {
+      印を残す();
+    } else if (!hadMark) {
       印を消す();
     }
     return result;

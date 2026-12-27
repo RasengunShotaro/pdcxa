@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ThemeProvider } from "next-themes";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { ColorModeSwitcher } from "./color-mode-switcher";
 
 const meta: Meta<typeof ColorModeSwitcher> = {
@@ -72,5 +72,75 @@ export const SelectingThemeMovesCheck: Story = {
         body.getByRole("menuitemradio", { name: "システム" }),
       ).toBeChecked(),
     );
+  },
+};
+
+const STORAGE_KEY = "storybook-color-mode-icon";
+
+const switcherIn = (theme: "light" | "dark" | "legacy"): Partial<Story> => ({
+  beforeEach: () => {
+    localStorage.setItem(STORAGE_KEY, theme);
+    return () => {
+      localStorage.removeItem(STORAGE_KEY);
+      document.documentElement.classList.remove("light", "dark", "legacy");
+    };
+  },
+  decorators: [
+    (Story) => (
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        storageKey={STORAGE_KEY}
+        themes={["light", "dark", "legacy"]}
+      >
+        <Story />
+      </ThemeProvider>
+    ),
+  ],
+});
+
+const ICONS = ["sun", "moon", "landmark"] as const;
+
+const shownIcons = () => {
+  const trigger = screen.getByRole("button", { name: "テーマを切り替える" });
+  return ICONS.filter((icon) => {
+    const found = trigger.querySelector(`.lucide-${icon}`);
+    return found !== null && getComputedStyle(found).display !== "none";
+  });
+};
+
+export const LightIcon: Story = {
+  ...switcherIn("light"),
+  name: "ライトでは太陽だけを見せる",
+  play: () => waitFor(() => expect(shownIcons()).toEqual(["sun"])),
+};
+
+export const DarkIcon: Story = {
+  ...switcherIn("dark"),
+  name: "ダークでは月だけを見せる",
+  play: () => waitFor(() => expect(shownIcons()).toEqual(["moon"])),
+};
+
+export const LegacyIcon: Story = {
+  ...switcherIn("legacy"),
+  name: "以前の配色では建物だけを見せる",
+  play: () => waitFor(() => expect(shownIcons()).toEqual(["landmark"])),
+};
+
+export const SameMarkupInAnyTheme: Story = {
+  ...switcherIn("dark"),
+  name: "配色を知らないサーバーでも同じ内容を出せるよう、配色で中身を変えない",
+  play: async () => {
+    const trigger = screen.getByRole("button", { name: "テーマを切り替える" });
+    const inDark = trigger.innerHTML;
+
+    await userEvent.click(trigger);
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "ライト" }),
+    );
+    await waitFor(() => expect(shownIcons()).toEqual(["sun"]));
+
+    await expect(trigger.innerHTML).toBe(inDark);
   },
 };
