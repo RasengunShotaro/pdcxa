@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { キャレット位置を測る } from "./caret-position";
 
+// 文字の高さの丸めは OS のフォントで変わり、macOS と Linux で 0.5px ずれる。-1 は 5px 未満の差を許す
+const 行を取り違えない誤差 = -1;
+
 const 入力欄を置く = (value: string): HTMLTextAreaElement => {
   const textarea = document.createElement("textarea");
   textarea.value = value;
@@ -20,7 +23,11 @@ describe("キャレット位置を測る", () => {
 
     const rect = キャレット位置を測る({ textarea, index: 0 });
 
-    expect(rect).toMatchObject({ left: 52, top: 42, height: 20 });
+    expect(rect).toMatchObject({
+      left: 52,
+      top: expect.closeTo(42, 行を取り違えない誤差),
+      height: 20,
+    });
   });
 
   it("改行した後の文字は1行下にある", () => {
@@ -28,7 +35,10 @@ describe("キャレット位置を測る", () => {
 
     const rect = キャレット位置を測る({ textarea, index: 4 });
 
-    expect(rect).toMatchObject({ left: 52, top: 62 });
+    expect(rect).toMatchObject({
+      left: 52,
+      top: expect.closeTo(62, 行を取り違えない誤差),
+    });
   });
 
   it("欄の中をスクロールした分だけ上にずれる", () => {
@@ -37,7 +47,7 @@ describe("キャレット位置を測る", () => {
 
     const rect = キャレット位置を測る({ textarea, index: 6 });
 
-    expect(rect.top).toBe(62);
+    expect(rect.top).toBeCloseTo(62, 行を取り違えない誤差);
   });
 
   it("測り終えたら画面に何も残さない", () => {
