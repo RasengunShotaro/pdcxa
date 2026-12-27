@@ -1,11 +1,16 @@
 import * as v from "valibot";
 
-export const signinFormSchema = v.object({
+export const signinEmailSchema = v.object({
   email: v.pipe(v.string(), v.email("メールアドレスの形式が正しくありません")),
-  password: v.pipe(
+});
+
+export type SigninEmailSchema = v.InferOutput<typeof signinEmailSchema>;
+
+export const signinCodeSchema = v.object({
+  code: v.pipe(
     v.string(),
-    v.minLength(8, "パスワードは8文字以上である必要があります"),
+    v.regex(/^\d{6}$/, "コードは6桁の数字で入力してください"),
   ),
 });
 
-export type SigninFormSchema = v.InferOutput<typeof signinFormSchema>;
+export type SigninCodeSchema = v.InferOutput<typeof signinCodeSchema>;

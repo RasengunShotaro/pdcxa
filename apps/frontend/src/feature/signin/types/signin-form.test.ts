@@ -1,30 +1,40 @@
 import * as v from "valibot";
 import { describe, expect, test } from "vitest";
-import { signinFormSchema } from "./signin-form";
+import { signinCodeSchema, signinEmailSchema } from "./signin-form";
 
-const validate = (input: { email: string; password: string }) =>
-  v.safeParse(signinFormSchema, input);
+describe("signinEmailSchema", () => {
+  test("正しいメールアドレスは通る", () => {
+    const result = v.safeParse(signinEmailSchema, {
+      email: "user@example.com",
+    });
 
-describe("signinFormSchema", () => {
-  test("正しいメールと8文字以上のパスワードは通る", () => {
-    expect(
-      validate({ email: "user@example.com", password: "password1" }).success,
-    ).toBe(true);
+    expect(result.success).toBe(true);
   });
 
-  test("メール形式が不正なら弾く", () => {
-    const result = validate({ email: "not-an-email", password: "password1" });
-    expect(result.success).toBe(false);
+  test("メールアドレスの形式が不正なら理由を添えて断る", () => {
+    const result = v.safeParse(signinEmailSchema, { email: "not-an-email" });
+
     expect(result.issues?.[0]?.message).toBe(
       "メールアドレスの形式が正しくありません",
     );
   });
+});
 
-  test("パスワードが8文字未満なら弾く", () => {
-    const result = validate({ email: "user@example.com", password: "short" });
-    expect(result.success).toBe(false);
-    expect(result.issues?.[0]?.message).toBe(
-      "パスワードは8文字以上である必要があります",
-    );
+describe("signinCodeSchema", () => {
+  test("6桁の数字は通る", () => {
+    const result = v.safeParse(signinCodeSchema, { code: "012345" });
+
+    expect(result.success).toBe(true);
   });
+
+  test.each(["", "12345", "1234567", "12345a"])(
+    "6桁の数字でない「%s」は理由を添えて断る",
+    (code) => {
+      const result = v.safeParse(signinCodeSchema, { code });
+
+      expect(result.issues?.[0]?.message).toBe(
+        "コードは6桁の数字で入力してください",
+      );
+    },
+  );
 });

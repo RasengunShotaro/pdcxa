@@ -1,4 +1,3 @@
-import { 演出に写す入力欄の見た目 } from "./copied-input-value";
 import {
   ENTER_APP_TIMING,
   type EnterAppMotion,
@@ -157,14 +156,7 @@ const 中身を板へ写す = (sheet: HTMLElement): HTMLElement | null => {
   }
   const typed = source.querySelectorAll("input");
   copy.querySelectorAll("input").forEach((input, index) => {
-    const original = typed[index];
-    const look = 演出に写す入力欄の見た目({
-      type: original?.type ?? input.type,
-      autocomplete: original?.autocomplete ?? "",
-      value: original?.value ?? "",
-    });
-    input.type = look.type;
-    input.value = look.value;
+    input.value = typed[index]?.value ?? "";
   });
   const from = source.getBoundingClientRect();
   const frame = sheet.getBoundingClientRect();
