@@ -17,11 +17,11 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useCreateInvitation } from "@/feature/invitation/hooks/use-create-invitation";
+import { invitationErrorDisplay } from "@/feature/invitation/invitation-error";
 import {
   type InvitationFormSchema,
   invitationFormSchema,
 } from "@/feature/invitation/types/invitation-form";
-import { errorDisplay } from "@/lib/error-message";
 
 export const InvitationForm = () => {
   const { createInvitation, isPending } = useCreateInvitation();
@@ -43,7 +43,7 @@ export const InvitationForm = () => {
       toast.success("招待を送信しました");
     } catch (error) {
       setSubmitError(error);
-      toast.error(errorDisplay(error).message);
+      toast.error(invitationErrorDisplay(error).message);
     }
   };
 
@@ -85,14 +85,14 @@ export const InvitationForm = () => {
         {submitError ? (
           <Alert
             variant={
-              errorDisplay(submitError).kind === "retryable"
+              invitationErrorDisplay(submitError).kind === "retryable"
                 ? "default"
                 : "destructive"
             }
           >
             <TriangleAlert />
             <AlertDescription>
-              {errorDisplay(submitError).message}
+              {invitationErrorDisplay(submitError).message}
             </AlertDescription>
           </Alert>
         ) : null}
