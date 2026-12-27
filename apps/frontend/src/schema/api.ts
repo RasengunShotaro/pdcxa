@@ -56,7 +56,8 @@ import type {
   SearchUsers200Item,
   SearchUsers429,
   SearchUsers503,
-  SearchUsersParams
+  SearchUsersParams,
+  SendSupportRequestBody
 } from './models';
 
 import { orvalFetch } from '../lib/orval-fetcher';
@@ -100,6 +101,93 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export type sendSupportRequestResponse204 = {
+  data: void
+  status: 204
+}
+
+export type sendSupportRequestResponse400 = {
+  data: void
+  status: 400
+}
+
+export type sendSupportRequestResponseSuccess = (sendSupportRequestResponse204) & {
+  headers: Headers;
+};
+export type sendSupportRequestResponseError = (sendSupportRequestResponse400) & {
+  headers: Headers;
+};
+
+export type sendSupportRequestResponse = (sendSupportRequestResponseSuccess | sendSupportRequestResponseError)
+
+export const getSendSupportRequestUrl = () => {
+
+
+
+
+  return `/support/request`
+}
+
+export const sendSupportRequest = async (sendSupportRequestBody: SendSupportRequestBody, options?: Parameters<typeof orvalFetch>[1]): Promise<sendSupportRequestResponse> => {
+
+  return orvalFetch<sendSupportRequestResponse>(getSendSupportRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(sendSupportRequestBody)
+  }
+);}
+
+
+
+
+
+export const getSendSupportRequestMutationKey = () => ['sendSupportRequest'] as const;
+
+export const getSendSupportRequestMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendSupportRequest>>, TError,SendSupportRequestMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendSupportRequest>>, TError,SendSupportRequestMutationVariables, TContext> => {
+
+const mutationKey = getSendSupportRequestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendSupportRequest>>, SendSupportRequestMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  sendSupportRequest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendSupportRequestMutationResult = NonNullable<Awaited<ReturnType<typeof sendSupportRequest>>>
+    export type SendSupportRequestMutationBody = SendSupportRequestBody
+    export type SendSupportRequestMutationError = void
+    export type SendSupportRequestMutationVariables = {data: SendSupportRequestBody}
+
+    export const useSendSupportRequest = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendSupportRequest>>, TError,SendSupportRequestMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sendSupportRequest>>,
+        TError,
+        SendSupportRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendSupportRequestMutationOptions(options), queryClient);
+    }
 
 export type createInvitationResponse200 = {
   data: CreateInvitation200
