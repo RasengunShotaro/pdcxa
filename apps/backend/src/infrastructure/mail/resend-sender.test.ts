@@ -131,8 +131,7 @@ describe("Resendで送る", () => {
     const 文面を作れないメール: メール = {
       kind: "invitation",
       to: "guest@example.com",
-      url: "https://pdcxa.com/signup",
-      get 招待した人の名前(): string {
+      get url(): string {
         throw new Error("文面の不具合");
       },
     };

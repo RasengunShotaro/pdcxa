@@ -14,7 +14,6 @@ export type メール =
   | {
       readonly kind: "invitation";
       readonly to: string;
-      readonly 招待した人の名前: string;
       readonly url: string;
     }
   | { readonly kind: "sign-in"; readonly to: string; readonly code: string }
