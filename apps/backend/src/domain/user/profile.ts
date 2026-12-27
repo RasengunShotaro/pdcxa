@@ -9,13 +9,20 @@ export type Profile = {
 const 表示名の最大の長さ = 30;
 const ユーザー名の規則 = /^[A-Za-z0-9_-]{4,64}$/;
 
+const 取り除く文字 = /[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
+const 見える文字 = /[^\s\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/u;
+
+const 表示名を整える = (displayName: string): string => {
+  const 整えた表示名 = displayName.replace(取り除く文字, "").trim();
+  return 見える文字.test(整えた表示名) ? 整えた表示名 : "";
+};
+
 export const 表示名を検査する = (
   displayName: string,
 ): Result.Result<string, InvalidProfileError> => {
-  const 空白を除いた表示名 = displayName.trim();
-  return 空白を除いた表示名.length >= 1 &&
-    空白を除いた表示名.length <= 表示名の最大の長さ
-    ? Result.succeed(空白を除いた表示名)
+  const 整えた表示名 = 表示名を整える(displayName);
+  return 整えた表示名.length >= 1 && 整えた表示名.length <= 表示名の最大の長さ
+    ? Result.succeed(整えた表示名)
     : Result.fail(new InvalidProfileError({ field: "displayName" }));
 };
 

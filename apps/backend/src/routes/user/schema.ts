@@ -51,7 +51,7 @@ const meExample = {
   id: "user_2abc",
   displayName: "太郎 田中",
   imageUrl: "/api/avatar/0123456789abcdef0123456789abcdef.jpg",
-  userName: "taro" as string | null,
+  userName: "taro",
   email: "taro@example.com",
 };
 
