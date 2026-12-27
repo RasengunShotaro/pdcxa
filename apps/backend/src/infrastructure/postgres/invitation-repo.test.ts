@@ -70,7 +70,9 @@ describe("InvitationRepositoryLive", () => {
     if (!found) {
       throw new Error("招待が見つからない");
     }
-    await 実行する((repo) => repo.招待を使用済みにする({ id: found.id, now }));
+    await 実行する((repo) =>
+      repo.招待を使用済みにする({ id: found.id, email: found.email, now }),
+    );
   };
 
   const 保存された招待 = () =>
@@ -177,6 +179,22 @@ describe("InvitationRepositoryLive", () => {
       expect(await 探す("token-1")).toMatchObject({
         acceptedAt: 時刻("11:00:00"),
       });
+    });
+
+    it("同じ宛先でも無効にした招待と、ほかの宛先の招待は、使用済みにしない", async () => {
+      await 保存する({ token: "無効", now: 時刻("10:00:00") });
+      await 保存する({ token: "有効", now: 時刻("10:01:00") });
+      await 保存する({
+        token: "別の人",
+        email: "jiro@example.com",
+        now: 時刻("10:02:00"),
+      });
+
+      await 使用済みにする({ token: "有効", now: 時刻("11:00:00") });
+
+      expect(
+        (await 保存された招待()).map(({ acceptedAt }) => acceptedAt),
+      ).toEqual([null, 時刻("11:00:00"), null]);
     });
   });
 

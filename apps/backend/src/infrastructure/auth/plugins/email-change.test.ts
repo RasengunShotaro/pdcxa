@@ -43,7 +43,8 @@ const テストDB = (): DbClient => {
   return ctx.db;
 };
 
-const { 利用者を登録する, 利用者のアドレス } = 認証のテストデータ(テストDB);
+const { セッションを消せない間に行う, 利用者を登録する, 利用者のアドレス } =
+  認証のテストデータ(テストDB);
 
 const アドレスの変更を始める = async ({
   認証: { auth, 送られたメール, ログインする },
@@ -432,21 +433,60 @@ describe("メールアドレスの変更を守る", () => {
       ]);
     });
 
-    const セッションを消せない間に行う = async <T>(
+    const アドレスを書くと同時に別のログインが済む間に行う = async <T>(
       処理: () => Promise<T>,
     ): Promise<T> => {
       await テストDB().execute(
-        sql`create function refuse_delete() returns trigger language plpgsql as $$ begin raise exception 'refused'; end $$`,
+        sql`create function login_on_update() returns trigger language plpgsql as $$ begin insert into sessions (id, token, user_id, expires_at, updated_at) values ('late', 'late-token', new.id, now() + interval '90 days', now()); return new; end $$`,
       );
       await テストDB().execute(
-        sql`create trigger refuse_delete before delete on sessions for each row execute function refuse_delete()`,
+        sql`create trigger login_on_update after update on users for each row execute function login_on_update()`,
       );
       try {
         return await 処理();
       } finally {
-        await テストDB().execute(sql`drop function refuse_delete cascade`);
+        await テストDB().execute(sql`drop function login_on_update cascade`);
       }
     };
+
+    it("変更している間に旧アドレスのコードで入ったセッションを残さない", async () => {
+      const { 変更する, 届いた } = await ほかの端末がある状態で変更を始める();
+
+      const { status } = await アドレスを書くと同時に別のログインが済む間に行う(
+        () => 変更する(届いた()),
+      );
+
+      expect(status).toBe(200);
+      const 残り = await テストDB().select().from(sessions);
+      expect(残り).toHaveLength(1);
+      expect(残り.map(({ id }) => id)).not.toContain("late");
+    });
+
+    it("アドレスを書いた後のセッションの整理に失敗したら、ログに残し、変更は成功と伝える", async () => {
+      const 出力 = 出力を集める();
+      await 利用者を登録する("taro");
+      const 認証 = テスト用の認証(テストDB());
+      const { headers, 届いた } = await アドレスの変更を始める({
+        認証,
+        email: "taro@example.com",
+        newEmail: "new@example.com",
+      });
+
+      const { status } = await セッションを消せない間に行う(() =>
+        アドレスを書くと同時に別のログインが済む間に行う(() =>
+          呼ぶ({
+            auth: 認証.auth,
+            path: "/email-otp/change-email",
+            headers,
+            body: { newEmail: "new@example.com", otp: 届いた() },
+          }),
+        ),
+      );
+
+      expect(status).toBe(200);
+      expect(await 利用者のアドレス()).toEqual(["new@example.com"]);
+      expect(出力.join("\n")).toContain("ほかのセッションを消せない");
+    });
 
     const ほかの端末がある状態で変更を始める = async () => {
       await 利用者を登録する("taro");

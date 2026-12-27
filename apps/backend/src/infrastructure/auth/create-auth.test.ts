@@ -42,8 +42,12 @@ const テストDB = (): DbClient => {
   return ctx.db;
 };
 
-const { コードの置き場所が無い間に行う, 利用者を登録する, 利用者のアドレス } =
-  認証のテストデータ(テストDB);
+const {
+  コードの置き場所が無い間に行う,
+  セッションを消せない間に行う,
+  利用者を登録する,
+  利用者のアドレス,
+} = 認証のテストデータ(テストDB);
 
 const 差し替えた認証 = (overrides: Partial<認証の依存>) => {
   const { 依存, 送られたメール } = テスト用の認証の依存(テストDB());
@@ -785,6 +789,46 @@ describe("認証を作る", () => {
 
       expect(status).toBe(200);
       expect(await テストDB().select().from(sessions)).toEqual([]);
+    });
+
+    it("ログアウトでセッションを消せなかったら、失敗と伝え、cookie も残す", async () => {
+      出力を集める();
+      await 利用者を登録する("taro");
+      const { auth, ログインする } = テスト用の認証(テストDB());
+      const headers = await ログインする("taro@example.com");
+
+      const { status, response } = await セッションを消せない間に行う(() =>
+        呼ぶ({ auth, path: "/sign-out", headers }),
+      );
+
+      expect(status).toBe(500);
+      expect(response.headers.getSetCookie()).toEqual([]);
+    });
+
+    it("セッションがもう無いときのログアウトは、成功と伝えて cookie を消す", async () => {
+      await 利用者を登録する("taro");
+      const { auth, ログインする } = テスト用の認証(テストDB());
+      const headers = await ログインする("taro@example.com");
+      await テストDB().delete(sessions);
+
+      const { status, response } = await 呼ぶ({
+        auth,
+        path: "/sign-out",
+        headers,
+      });
+
+      expect(status).toBe(200);
+      expect(response.headers.getSetCookie()).toContainEqual(
+        expect.stringMatching(/session_token=;.*Max-Age=0/),
+      );
+    });
+
+    it("ログインしていない人のログアウトは、成功と伝える", async () => {
+      const { auth } = テスト用の認証(テストDB());
+
+      const { status } = await 呼ぶ({ auth, path: "/sign-out" });
+
+      expect(status).toBe(200);
     });
   });
 });

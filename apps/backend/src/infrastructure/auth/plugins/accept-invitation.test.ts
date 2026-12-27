@@ -8,6 +8,7 @@ import {
   describe,
   expect,
   it,
+  onTestFinished,
   vi,
 } from "vitest";
 import { invitations, sessions, users } from "#/db/schema";
@@ -188,6 +189,16 @@ describe("招待で登録する", () => {
         },
       ]);
       expect(await 使用済みの時刻()).toEqual([今]);
+    });
+
+    it("同じアドレスへの未使用の招待がほかに残っていたら、それも使用済みにする", async () => {
+      await 招待を残す({ email: "hanako@example.com" });
+      await 招待を残す({ email: "hanako@example.com", tokenHash: "別" });
+      const { auth } = テスト用の認証(テストDB());
+
+      await 登録する({ auth });
+
+      expect(await 使用済みの時刻()).toEqual([今, 今]);
     });
 
     it("返った cookie で、登録した人のセッションを取れる", async () => {
@@ -388,6 +399,12 @@ describe("招待で登録する", () => {
       await テストDB().execute(
         sql`alter table users drop constraint users_email_unique, add constraint users_email_unique unique (email)`,
       );
+      onTestFinished(async () => {
+        await テストDB().execute(sql`drop index users_user_name_lower_idx`);
+        await テストDB().execute(
+          sql`create unique index users_user_name_lower_idx on users using btree (lower(user_name))`,
+        );
+      });
       await 招待を残す({ email: "hanako@example.com" });
       await テストDB().insert(users).values({
         id: "先の人",

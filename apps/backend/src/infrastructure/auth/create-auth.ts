@@ -20,6 +20,7 @@ import { 使う経路だけを通す } from "./plugins/closed-paths";
 import { メールアドレスの変更を守る } from "./plugins/email-change";
 import { 再確認を求める } from "./plugins/fresh-session";
 import { 送りすぎを止める } from "./plugins/mail-guard";
+import { ログアウトの失敗を伝える } from "./plugins/sign-out";
 import { 登録の有無を応答に出さない } from "./plugins/uniform-sign-in";
 import { ログインの経路, 使わない経路, 認証の入口 } from "./sensitive-paths";
 
@@ -34,7 +35,9 @@ export type 認証の依存 = {
     readonly kind: 送信の要求の種類;
   }) => Promise<"ok" | "too-many">;
   readonly 招待を探す: (token: string) => Promise<Invitation | null>;
-  readonly 招待を使用済みにする: (id: string) => Promise<void>;
+  readonly 招待を使用済みにする: (
+    invitation: Pick<Invitation, "id" | "email">,
+  ) => Promise<void>;
   readonly 待つ: (ミリ秒: number) => Promise<void>;
   readonly 応答の後に行う?: (処理: Promise<unknown>) => void;
 };
@@ -174,6 +177,7 @@ export const 認証を作る = ({
     plugins: [
       使う経路だけを通す(),
       再確認を求める(),
+      ログアウトの失敗を伝える(),
       メールのコード,
       メールアドレスの変更を守る({
         元の処理: メールのコード.endpoints,
