@@ -293,6 +293,25 @@ describe("本人と確認できない人のログアウト", () => {
       expect(openTab(unfinished, expected).needsResume()).toBe(false);
     });
 
+    it("確認の途中で新しい可能性が生まれたら、古い結果で解除せずに確認し直す", async () => {
+      const { unfinished, expected } = leaveInMiddle();
+      const forced = openTab(unfinished, expected);
+      const signOut = vi.fn(succeed);
+      const old = Promise.withResolvers<string>();
+      const replies = [old.promise, Promise.resolve("user_b")];
+
+      const resuming = forced.resume({
+        signOut,
+        fetchUserId: () =>
+          replies.shift() ?? Promise.reject(new Error("余分な確認")),
+      });
+      forced.expectUser("user_a");
+      old.resolve("user_a");
+
+      expect(await resuming).toBe("signedOut");
+      expect(signOut).toHaveBeenCalledOnce();
+    });
+
     it("印とは別の人だと確認されても、可能性を残す", () => {
       const { unfinished, expected } = leaveInMiddle();
 

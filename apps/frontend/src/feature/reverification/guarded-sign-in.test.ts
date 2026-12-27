@@ -33,6 +33,7 @@ const createFlow = ({
     印がある: () => hasMark,
     印を残す: () => events.push("残す"),
     印を消す: () => events.push("消す"),
+    残った印を確かめる: () => events.push("確かめる"),
   });
   return { guarded, events };
 };
@@ -40,28 +41,28 @@ const createFlow = ({
 const INPUT = { email: "taro@example.com", code: "123456" };
 
 describe("本人確認のためのログイン", () => {
-  it("パスキーを使う前に印を残し、成功しても消さない", async () => {
+  it("パスキーで成功したら、待つ間にほかのタブが消しても残るよう印を残し直す", async () => {
     const { guarded, events } = createFlow({});
-
-    await guarded.signInWithPasskey();
-
-    expect(events).toEqual(["残す", "パスキー"]);
-  });
-
-  it("パスキーに失敗したら、待つ間にほかのタブが消しても残るよう印を残し直す", async () => {
-    const { guarded, events } = createFlow({ isPasskeyAccepted: false });
 
     await guarded.signInWithPasskey();
 
     expect(events).toEqual(["残す", "パスキー", "残す"]);
   });
 
-  it("確認コードを送る前に印を残し、成功しても消さない", async () => {
+  it("パスキーに失敗したら、印を残し直して確かめる", async () => {
+    const { guarded, events } = createFlow({ isPasskeyAccepted: false });
+
+    await guarded.signInWithPasskey();
+
+    expect(events).toEqual(["残す", "パスキー", "残す", "確かめる"]);
+  });
+
+  it("確認コードで成功したら、待つ間にほかのタブが消しても残るよう印を残し直す", async () => {
     const { guarded, events } = createFlow({});
 
     await guarded.signInWithCode(INPUT);
 
-    expect(events).toEqual(["残す", "確認コード"]);
+    expect(events).toEqual(["残す", "確認コード", "残す"]);
   });
 
   it("確認コードが違ったら、ログインしていないので印を消す", async () => {
@@ -74,7 +75,7 @@ describe("本人確認のためのログイン", () => {
     expect(events).toEqual(["残す", "確認コード", "消す"]);
   });
 
-  it("前から印があったら、確認コードが違っても消さない", async () => {
+  it("前から印があったら、確認コードが違っても消さずに確かめる", async () => {
     const { guarded, events } = createFlow({
       hasMark: true,
       codeResult: { ok: false, reason: "incorrectCode" },
@@ -82,17 +83,17 @@ describe("本人確認のためのログイン", () => {
 
     await guarded.signInWithCode(INPUT);
 
-    expect(events).toEqual(["残す", "確認コード"]);
+    expect(events).toEqual(["残す", "確認コード", "確かめる"]);
   });
 
-  it("通信が切れてログインできたか分からないなら、印を残し直す", async () => {
+  it("通信が切れてログインできたか分からないなら、印を残し直して確かめる", async () => {
     const { guarded, events } = createFlow({
       codeResult: { ok: false, reason: "offline" },
     });
 
     await guarded.signInWithCode(INPUT);
 
-    expect(events).toEqual(["残す", "確認コード", "残す"]);
+    expect(events).toEqual(["残す", "確認コード", "残す", "確かめる"]);
   });
 
   it("確認コードのメールを頼むだけでは、印を残さない", async () => {

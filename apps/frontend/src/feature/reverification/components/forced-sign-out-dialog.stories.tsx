@@ -149,6 +149,39 @@ export const ResumesAfterReload: Story = {
   },
 };
 
+const failingCheck = { reply: Promise.withResolvers<string>() };
+
+export const FocusAfterFailedCheck: Story = {
+  name: "確認に失敗したら、そのままキーで選べるよう再読み込みのボタンへ移る",
+  beforeEach: () => {
+    failingCheck.reply = Promise.withResolvers<string>();
+    ログアウトの途中の印.write("user_b");
+    return () => 本人と確認できない人のログアウト.reset();
+  },
+  render: () => (
+    <>
+      <input aria-label="本文" />
+      <ForcedSignOutGate
+        fetchSignedInUserId={() => failingCheck.reply.promise}
+        reloadPage={reloadPage}
+      />
+    </>
+  ),
+  play: async () => {
+    await screen.findByRole("dialog", {
+      name: "ログイン中のアカウントを確認しています",
+    });
+
+    failingCheck.reply.reject(new Error("offline"));
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "ページを再読み込みする" }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
 export const DifferentPersonAfterReload: Story = {
   name: "読み込み直したときに違う人がログインしていれば、ログアウトさせずに使える",
   beforeEach: () => {

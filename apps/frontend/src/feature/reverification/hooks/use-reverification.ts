@@ -142,6 +142,7 @@ export const useReverification = ({
         印を残す: () =>
           本人と確認できない人のログアウト.expectUser(currentUserId),
         印を消す: 本人と確認できない人のログアウト.confirmExpectedUser,
+        残った印を確かめる: 開いている本人確認.confirmIfClosed,
       }),
       onSignedIn: identify,
       onCancel: () => {
