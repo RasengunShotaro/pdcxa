@@ -7,12 +7,14 @@ interface CreateEndSessionInput {
 
 interface SignOutPorts {
   readonly endSession: () => Promise<void>;
+  readonly clearCache: () => void;
   readonly goToSignIn: () => void;
   readonly hasArrived: () => boolean;
+  readonly loadSignIn: () => void;
 }
 
 const ARRIVAL_CHECK_INTERVAL_MS = 50;
-const ARRIVAL_CHECK_LIMIT = 200;
+const ARRIVAL_CHECK_LIMIT = 80;
 
 export const createEndSession =
   ({ client, timeoutMs }: CreateEndSessionInput) =>
@@ -25,15 +27,11 @@ export const createEndSession =
     }
   };
 
-const waitForArrival = (hasArrived: () => boolean): Promise<void> =>
-  new Promise((resolve, reject) => {
+const waitForArrival = (hasArrived: () => boolean): Promise<boolean> =>
+  new Promise((resolve) => {
     const check = (remaining: number): void => {
-      if (hasArrived()) {
-        resolve();
-        return;
-      }
-      if (remaining === 0) {
-        reject(new Error("ログイン画面へ移れない"));
+      if (hasArrived() || remaining === 0) {
+        resolve(hasArrived());
         return;
       }
       setTimeout(() => check(remaining - 1), ARRIVAL_CHECK_INTERVAL_MS);
@@ -43,10 +41,15 @@ const waitForArrival = (hasArrived: () => boolean): Promise<void> =>
 
 export const signOutAndLeave = async ({
   endSession,
+  clearCache,
   goToSignIn,
   hasArrived,
+  loadSignIn,
 }: SignOutPorts): Promise<void> => {
   await endSession();
+  clearCache();
   goToSignIn();
-  await waitForArrival(hasArrived);
+  if (!(await waitForArrival(hasArrived))) {
+    loadSignIn();
+  }
 };

@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { expect, fn, waitFor } from "storybook/test";
+import { stayAt } from "@/lib/navigation/stay-at";
 import { SignedInRedirect } from "./signed-in-redirect";
 
 const meta: Meta<typeof SignedInRedirect> = {
   title: "サインイン/SignedInRedirect",
   component: SignedInRedirect,
+  args: { loadPage: fn() },
 };
 
 export default meta;
@@ -17,6 +19,15 @@ export const SignedIn: Story = {
   args: { fetchSignedInUserId: fn(async () => "user_a") },
   play: async () => {
     await waitFor(() => expect(getRouter().replace).toHaveBeenCalledWith("/"));
+  },
+};
+
+export const SignedInButStuck: Story = {
+  name: "ログイン済みの人がホームへ移れなければ、全体を読み込む",
+  beforeEach: () => stayAt("/signin"),
+  args: { fetchSignedInUserId: fn(async () => "user_a") },
+  play: async ({ args }) => {
+    await waitFor(() => expect(args.loadPage).toHaveBeenCalledWith("/"));
   },
 };
 

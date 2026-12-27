@@ -1,15 +1,20 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { AUTH_MOCKING } from "@/lib/auth/mocking";
 import {
   type FetchSignedInUserId,
   fetchSignedInUserId as fetchFromServer,
 } from "@/lib/auth/signed-in-user-id";
+import {
+  type LoadPage,
+  loadPage as loadFromServer,
+} from "@/lib/navigation/load-page";
+import { useMoveToApp } from "../hooks/use-move-to-app";
 
 interface SignedInRedirectProps {
   fetchSignedInUserId?: FetchSignedInUserId;
+  loadPage?: LoadPage;
 }
 
 const connectedFetch: FetchSignedInUserId = AUTH_MOCKING
@@ -18,24 +23,24 @@ const connectedFetch: FetchSignedInUserId = AUTH_MOCKING
 
 export function SignedInRedirect({
   fetchSignedInUserId = connectedFetch,
+  loadPage = loadFromServer,
 }: SignedInRedirectProps) {
-  const router = useRouter();
+  const { moveToApp } = useMoveToApp({ history: "replace", loadPage });
+  const moveSignedInUser = useEffectEvent(moveToApp);
 
   useEffect(() => {
     let isCurrent = true;
     const redirectSignedInUser = async () => {
       const userId = await fetchSignedInUserId().catch(() => null);
       if (isCurrent && userId !== null) {
-        // cookie の有無だけで middleware から転送すると、無効な cookie で / と /signin を往復する
-        // react-doctor-disable-next-line react-doctor/nextjs-no-client-side-redirect
-        router.replace("/");
+        moveSignedInUser();
       }
     };
     redirectSignedInUser();
     return () => {
       isCurrent = false;
     };
-  }, [fetchSignedInUserId, router]);
+  }, [fetchSignedInUserId]);
 
   return null;
 }

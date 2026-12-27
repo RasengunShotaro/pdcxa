@@ -16,7 +16,7 @@ export function LoginScene({ children }: LoginSceneProps) {
     <main className="relative min-h-dvh overflow-x-clip">
       <DropletCanvas />
       <div className={cn(styles.ink, "fixed top-8 left-8 z-10")}>
-        <Link className="pointer-events-auto block" href="/">
+        <Link className="pointer-events-auto block" href="/" prefetch={false}>
           <Image
             alt="PDCXA"
             className="h-10 w-auto"

@@ -135,6 +135,21 @@ export const NotFresh: Story = {
   },
 };
 
+export const Offline: Story = {
+  name: "通信できないときは、接続の確認を促し、もう一度追加できる",
+  args: { onAdd: async () => ({ ok: false, reason: "offline" }) },
+  play: async () => {
+    await add();
+
+    await expect(await screen().findByRole("alert")).toHaveTextContent(
+      "通信できませんでした。インターネットの接続を確認して、もう一度お試しください。",
+    );
+    await expect(
+      screen().getByRole("button", { name: "パスキーを追加" }),
+    ).toBeEnabled();
+  },
+};
+
 export const UnknownFailure: Story = {
   name: "原因が分からない失敗は、時間をおいた再試行を促す",
   args: { onAdd: async () => ({ ok: false, reason: "unknown" }) },

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import { LoginScene } from "./login-scene/login-scene";
 import { SignInForm } from "./signin-form";
@@ -30,6 +30,7 @@ const meta: Meta<typeof SignInForm> = {
       signInWithCode: async () => ({ ok: false, reason: "incorrectCode" }),
     },
     sendSupportRequest: async () => ({ ok: true }),
+    loadPage: fn(),
   },
 };
 

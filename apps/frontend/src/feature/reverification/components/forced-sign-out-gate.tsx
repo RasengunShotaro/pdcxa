@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useSyncExternalStore } from "react";
 import {
   type ForcedSignOutStatus,
   本人と確認できない人のログアウト,
@@ -17,6 +17,13 @@ export function ForcedSignOutGate() {
     本人と確認できない人のログアウト.read,
     サーバーでの状態,
   );
+  const resume = useEffectEvent(signOutUnverifiedUser);
+
+  useEffect(() => {
+    if (本人と確認できない人のログアウト.needsResume()) {
+      resume();
+    }
+  }, []);
 
   return (
     <ForcedSignOutDialog onRetry={signOutUnverifiedUser} status={status} />

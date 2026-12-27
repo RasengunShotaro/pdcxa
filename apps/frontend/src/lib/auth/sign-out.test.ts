@@ -1,3 +1,4 @@
+import { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAuthApi } from "./auth-client";
 import { createAuthTestServer } from "./auth-test-server";
@@ -66,10 +67,16 @@ describe("signOutAndLeave", () => {
         endSession: async () => {
           events.push("ログアウトした");
         },
+        clearCache: () => {
+          events.push("前の人のデータを消した");
+        },
         goToSignIn: () => {
           events.push("移動を始めた");
         },
         hasArrived: () => pathname === "/signin",
+        loadSignIn: () => {
+          events.push("全体を読み込んだ");
+        },
       },
     };
   };
@@ -80,7 +87,29 @@ describe("signOutAndLeave", () => {
     signOutAndLeave(ports).then(() => events.push("完了した"));
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(events).toEqual(["ログアウトした", "移動を始めた"]);
+    expect(events).toEqual([
+      "ログアウトした",
+      "前の人のデータを消した",
+      "移動を始めた",
+    ]);
+  });
+
+  it("サーバーでログアウトできたら、画面を移る前に前の人のデータを消す", async () => {
+    const { ports } = createScreen();
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(["user"], "前の人");
+    const seenOnLeaving: unknown[] = [];
+
+    signOutAndLeave({
+      ...ports,
+      clearCache: () => queryClient.clear(),
+      goToSignIn: () => {
+        seenOnLeaving.push(queryClient.getQueryData(["user"]));
+      },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(seenOnLeaving).toEqual([undefined]);
   });
 
   it("ログイン画面へ移り終えたら、完了にする", async () => {
@@ -91,7 +120,12 @@ describe("signOutAndLeave", () => {
     arrive();
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(events).toEqual(["ログアウトした", "移動を始めた", "完了した"]);
+    expect(events).toEqual([
+      "ログアウトした",
+      "前の人のデータを消した",
+      "移動を始めた",
+      "完了した",
+    ]);
   });
 
   it("ログアウトに失敗したら、画面を移らず失敗を返す", async () => {
@@ -106,12 +140,18 @@ describe("signOutAndLeave", () => {
     expect(events).toEqual([]);
   });
 
-  it("いつまでもログイン画面へ移れないときは、待ち続けずに失敗を返す", async () => {
+  it("ログアウトできたのに移れないときは、失敗にせず全体を読み込んで移る", async () => {
     const { events, ports } = createScreen();
 
-    signOutAndLeave(ports).catch(() => events.push("失敗した"));
+    signOutAndLeave(ports).then(() => events.push("完了した"));
     await vi.advanceTimersByTimeAsync(60_000);
 
-    expect(events).toEqual(["ログアウトした", "移動を始めた", "失敗した"]);
+    expect(events).toEqual([
+      "ログアウトした",
+      "前の人のデータを消した",
+      "移動を始めた",
+      "全体を読み込んだ",
+      "完了した",
+    ]);
   });
 });

@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import {
   type ForcedSignOutStatus,
+  ログアウトの途中の印,
   本人と確認できない人のログアウト,
 } from "../forced-sign-out";
 import { ForcedSignOutDialog } from "./forced-sign-out-dialog";
@@ -67,6 +69,23 @@ export const RetrySucceeds: Story = {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     await expect(本人と確認できない人のログアウト.read()).toBe("none");
+  },
+};
+
+export const ResumesAfterReload: Story = {
+  name: "ログアウトできないまま画面を読み込み直すと、ログアウトを再開する",
+  beforeEach: () => {
+    ログアウトの途中の印.write("1");
+    return () => 本人と確認できない人のログアウト.reset();
+  },
+  render: () => <ForcedSignOutGate />,
+  play: async () => {
+    await waitFor(() =>
+      expect(getRouter().push).toHaveBeenCalledWith("/signin"),
+    );
+    await waitFor(() =>
+      expect(本人と確認できない人のログアウト.needsResume()).toBe(false),
+    );
   },
 };
 

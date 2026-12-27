@@ -83,4 +83,17 @@ describe("routeRequest", () => {
 
     expect(received.backend[0]).toBe(request);
   });
+
+  it.each([
+    ["複数の cookie を渡す応え", new Response("ok")],
+    ["ほかの画面への転送", Response.redirect("https://pdcxa.com/signin", 302)],
+  ])("backend の%sは、作り直さずそのまま返す", async (_, answer) => {
+    const response = await routeRequest({
+      request: new Request("https://pdcxa.com/api/auth/sign-in/email-otp"),
+      backend: async () => answer,
+      app: async () => new Response("app"),
+    });
+
+    expect(response).toBe(answer);
+  });
 });
