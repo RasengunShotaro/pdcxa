@@ -2206,7 +2206,8 @@
                             "enum": [
                               "pdLike",
                               "rePdLike",
-                              "rePd"
+                              "rePd",
+                              "mention"
                             ],
                             "example": "pdLike"
                           },

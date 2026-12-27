@@ -17,7 +17,7 @@ const actor = (overrides: {
 });
 
 const rawNotification = (overrides: {
-  kind: "pdLike" | "rePdLike" | "rePd";
+  kind: "pdLike" | "rePdLike" | "rePd" | "mention";
   actorId: string;
   actorFirstName?: string;
   actorLastName?: string;
@@ -61,6 +61,15 @@ export const Populated: Story = {
           HttpResponse.json({
             items: [
               rawNotification({
+                kind: "mention",
+                actorId: "jiro",
+                actorFirstName: "次郎",
+                actorLastName: "佐藤",
+                pdId: "pd-3",
+                excerpt: "@me 今日暇？",
+                createdAt: "2026-06-25T00:00:00.000Z",
+              }),
+              rawNotification({
                 kind: "rePd",
                 actorId: "hanako",
                 actorFirstName: "花子",
@@ -97,6 +106,9 @@ export const Populated: Story = {
     ).toBeInTheDocument();
     await expect(
       canvas.getByText("さんがあなたのPDにいいねしました"),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByText("さんがあなたをメンションしました"),
     ).toBeInTheDocument();
   },
 };

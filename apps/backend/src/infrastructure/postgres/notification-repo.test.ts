@@ -9,7 +9,14 @@ import {
   expect,
   it,
 } from "vitest";
-import { pdLikes, pds, rePdLikes, rePds } from "#/db/schema";
+import {
+  pdLikes,
+  pdMentions,
+  pds,
+  rePdLikes,
+  rePdMentions,
+  rePds,
+} from "#/db/schema";
 import { NotificationRepository } from "#/domain/notification/repository";
 import type { DbClient as DrizzleDb } from "#/lib/db";
 import {
@@ -228,5 +235,143 @@ describe("NotificationRepositoryLive", () => {
 
     const pdLikeActors = [...seen].filter((key) => key.startsWith("pdLike:"));
     expect(pdLikeActors).toHaveLength(25);
+  });
+
+  it("他人のPDとRePdでのメンションを拾う", async () => {
+    const 他人のRePdId = uuidv7();
+    await ctx.db.insert(rePds).values({
+      id: 他人のRePdId,
+      pdId: ctx.othersPdId,
+      content: "@me どう思う？",
+      createdAt: 日時("2026-06-24T00:00:00.000Z"),
+      userId: OTHER,
+    });
+    await ctx.db
+      .insert(pdMentions)
+      .values({ targetPdId: ctx.othersPdId, userId: ME, handle: "me" });
+    await ctx.db
+      .insert(rePdMentions)
+      .values({ targetRePdId: 他人のRePdId, userId: ME, handle: "me" });
+
+    const page = await 一覧を取得する();
+
+    expect(page.items.filter((item) => item.kind === "mention")).toMatchObject([
+      {
+        pdId: ctx.othersPdId,
+        rePdId: 他人のRePdId,
+        content: "@me どう思う？",
+        mentions: [{ handle: "me", userId: ME }],
+      },
+      {
+        pdId: ctx.othersPdId,
+        rePdId: null,
+        content: "他人のPD",
+        mentions: [{ handle: "me", userId: ME }],
+      },
+    ]);
+  });
+
+  it("自分で自分をメンションしても一覧に出ない", async () => {
+    await ctx.db
+      .insert(pdMentions)
+      .values({ targetPdId: ctx.myPdId, userId: ME, handle: "me" });
+    await ctx.db
+      .insert(rePdMentions)
+      .values({ targetRePdId: ctx.myRePdId, userId: ME, handle: "me" });
+
+    const page = await 一覧を取得する();
+
+    expect(page.items.map((item) => item.kind)).toEqual(["rePd"]);
+  });
+
+  it("自分で自分をメンションしても未読に数えない", async () => {
+    await ctx.db
+      .insert(pdMentions)
+      .values({ targetPdId: ctx.myPdId, userId: ME, handle: "me" });
+    await ctx.db
+      .insert(rePdMentions)
+      .values({ targetRePdId: ctx.myRePdId, userId: ME, handle: "me" });
+
+    const count = await 未読件数を取得する(日時("2026-06-19T00:00:00.000Z"));
+
+    expect(count).toBe(1);
+  });
+
+  it("他人の PD と RePd でのメンションを未読に数える", async () => {
+    const 他人のRePdId = uuidv7();
+    await ctx.db.insert(rePds).values({
+      id: 他人のRePdId,
+      pdId: ctx.othersPdId,
+      content: "@me",
+      createdAt: 日時("2026-06-24T00:00:00.000Z"),
+      userId: OTHER,
+    });
+    await ctx.db
+      .insert(pdMentions)
+      .values({ targetPdId: ctx.othersPdId, userId: ME, handle: "me" });
+    await ctx.db
+      .insert(rePdMentions)
+      .values({ targetRePdId: 他人のRePdId, userId: ME, handle: "me" });
+
+    const count = await 未読件数を取得する(日時("2026-06-19T00:00:00.000Z"));
+
+    expect(count).toBe(3);
+  });
+
+  it("自分のPDへのRePdでメンションされたら通知を1件にまとめる", async () => {
+    await ctx.db
+      .insert(rePdMentions)
+      .values({ targetRePdId: ctx.othersRePdId, userId: ME, handle: "me" });
+
+    const page = await 一覧を取得する();
+
+    expect(page.items.map((item) => item.kind)).toEqual(["mention"]);
+  });
+
+  it("自分のPDへのRePdでメンションされたら未読を1件と数える", async () => {
+    await ctx.db
+      .insert(rePdMentions)
+      .values({ targetRePdId: ctx.othersRePdId, userId: ME, handle: "me" });
+
+    const count = await 未読件数を取得する(日時("2026-06-19T00:00:00.000Z"));
+
+    expect(count).toBe(1);
+  });
+
+  it("自分のPDへのRePdで別の人がメンションされたら RePd の通知にする", async () => {
+    await ctx.db.insert(rePdMentions).values({
+      targetRePdId: ctx.othersRePdId,
+      userId: "stranger",
+      handle: "stranger",
+    });
+
+    const page = await 一覧を取得する();
+
+    expect(page.items.map((item) => item.kind)).toEqual(["rePd"]);
+  });
+
+  it("同じ日時のメンションが21件あっても2ページで重複も抜けもない", async () => {
+    const pdIds = Array.from({ length: 21 }, () => uuidv7());
+    await ctx.db.insert(pds).values(
+      pdIds.map((id) => ({
+        id,
+        content: "@me",
+        createdAt: 日時("2026-06-25T00:00:00.000Z"),
+        userId: OTHER,
+      })),
+    );
+    await ctx.db
+      .insert(pdMentions)
+      .values(
+        pdIds.map((targetPdId) => ({ targetPdId, userId: ME, handle: "me" })),
+      );
+
+    const 前のページ = await 一覧を取得する();
+    const 次のページ = await 一覧を取得する(前のページ.nextCursor);
+
+    const 届いたPD = [...前のページ.items, ...次のページ.items]
+      .filter((item) => item.kind === "mention")
+      .map((item) => item.pdId);
+    expect(届いたPD.toSorted()).toEqual(pdIds.toSorted());
   });
 });
