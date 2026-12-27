@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import {
   afterAll,
   afterEach,
@@ -43,7 +42,8 @@ const テストDB = (): DbClient => {
   return ctx.db;
 };
 
-const { 利用者を登録する, 利用者のアドレス } = 認証のテストデータ(テストDB);
+const { コードの置き場所が無い間に行う, 利用者を登録する, 利用者のアドレス } =
+  認証のテストデータ(テストDB);
 
 const 差し替えた認証 = (overrides: Partial<認証の依存>) => {
   const { 依存, 送られたメール } = テスト用の認証の依存(テストDB());
@@ -572,6 +572,7 @@ describe("認証を作る", () => {
       expect(status).toBe(200);
       expect(後の処理).toHaveLength(1);
       送信.resolve();
+      await Promise.all(後の処理);
     });
 
     it("応答の後に回した送信が失敗しても、回した先には失敗を伝えない", async () => {
@@ -587,9 +588,7 @@ describe("認証を作る", () => {
 
       await コードを要求する({ auth, email: "taro@example.com" });
 
-      expect(await Promise.allSettled(後の処理)).toEqual([
-        { status: "fulfilled", value: undefined },
-      ]);
+      await expect(Promise.all(後の処理)).resolves.toHaveLength(1);
     });
 
     it("送れたコードのメールは、台帳で送信済みになる", async () => {
@@ -611,17 +610,13 @@ describe("認証を作る", () => {
     it("DB の失敗は 500 になり、メールアドレスをログにも応答にも出さない", async () => {
       const 出力 = 出力を集める();
       const { auth } = テスト用の認証(テストDB());
-      await テストDB().execute(
-        sql`alter table verifications rename to verifications_hidden`,
-      );
 
-      const { status, body } = await コードを要求する({
-        auth,
-        email: "taro@example.com",
-      }).finally(() =>
-        テストDB().execute(
-          sql`alter table verifications_hidden rename to verifications`,
-        ),
+      const { status, body } = await コードの置き場所が無い間に行う(() =>
+        コードでログインする({
+          auth,
+          email: "taro@example.com",
+          otp: "123456",
+        }),
       );
 
       expect([status, body]).toEqual([500, ""]);
@@ -655,6 +650,39 @@ describe("認証を作る", () => {
           badges: [],
         },
       });
+    });
+
+    it("配る cookie は、HTTPS だけで送り、画面のスクリプトから読めず、別のサイトからの送信に付かない", async () => {
+      await 利用者を登録する("taro");
+      const { auth, 送られたメール } = テスト用の認証(テストDB());
+      const email = "taro@example.com";
+      await コードを要求する({ auth, email });
+
+      const { response } = await コードでログインする({
+        auth,
+        email,
+        otp: 届いたコード({ 送られたメール, to: email }),
+      });
+
+      const cookies = response.headers.getSetCookie().map((cookie) => {
+        const [名前と値, ...属性] = cookie.split("; ");
+        return {
+          名前: 名前と値.split("=")[0],
+          守り: 属性
+            .filter((name) => /^(HttpOnly|Secure|SameSite=)/.test(name))
+            .sort(),
+        };
+      });
+      expect(cookies).toEqual([
+        {
+          名前: "__Secure-better-auth.session_token",
+          守り: ["HttpOnly", "SameSite=Lax", "Secure"],
+        },
+        {
+          名前: "__Secure-better-auth.session_data",
+          守り: ["HttpOnly", "SameSite=Lax", "Secure"],
+        },
+      ]);
     });
 
     it("cookie には秘密を伏せずに入るので、残す利用者の情報を画面に見せてよいものに限る", async () => {

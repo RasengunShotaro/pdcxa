@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import { type Auth, 認証を作る } from "#/infrastructure/auth/create-auth";
 import { runtime } from "#/infrastructure/runtime";
 import { type 応答の後に行う, 応答の後の受け口を作る } from "./after-response";
@@ -21,6 +22,7 @@ export const 認証を取得する = (): Auth => {
     appUrl: 環境変数を読む("APP_URL"),
     secret: 環境変数を読む("BETTER_AUTH_SECRET"),
     ...認証のメールをつなぐ((effect) => runtime.runPromise(effect)),
+    待つ: (ミリ秒) => runtime.runPromise(Effect.sleep(ミリ秒)),
     応答の後に行う: 受け口.渡す,
   });
   return 作った認証.実体;

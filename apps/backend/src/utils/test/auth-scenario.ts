@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { vi } from "vitest";
 import { passkeys, sessions, users } from "#/db/schema";
 import type { Auth } from "#/infrastructure/auth/create-auth";
@@ -116,7 +117,23 @@ export const 認証のテストデータ = (テストDB: () => DbClient) => {
       .update(sessions)
       .set({ createdAt: new Date(now.getTime() - minutes * 分) });
 
+  const コードの置き場所が無い間に行う = async <T>(
+    処理: () => Promise<T>,
+  ): Promise<T> => {
+    await テストDB().execute(
+      sql`alter table verifications rename to verifications_hidden`,
+    );
+    try {
+      return await 処理();
+    } finally {
+      await テストDB().execute(
+        sql`alter table verifications_hidden rename to verifications`,
+      );
+    }
+  };
+
   return {
+    コードの置き場所が無い間に行う,
     利用者を登録する,
     パスキーを登録する,
     利用者のアドレス,

@@ -1,4 +1,4 @@
-import type { BetterAuthPlugin } from "better-auth";
+import type { BetterAuthPlugin, User } from "better-auth";
 import {
   APIError,
   createAuthEndpoint,
@@ -105,9 +105,42 @@ export const メールアドレスの変更を守る = ({
         },
         async (ctx) => {
           const { session, user } = ctx.context.session;
+          const { adapter, internalAdapter } = ctx.context;
+
+          // 元の処理が updateUser を呼ぶのは、コードの確認が通った後だけ
+          const updateUser = async (
+            userId: string,
+            data: Partial<User> & Record<string, unknown>,
+          ) => {
+            await adapter.deleteMany({
+              model: "session",
+              where: [
+                { field: "userId", value: user.id },
+                { field: "token", operator: "ne", value: session.token },
+              ],
+            });
+            const updated = await internalAdapter.updateUser(userId, data);
+            if (!updated) {
+              throw new Error("アドレスを変える利用者が見つからない");
+            }
+            await ctx.context.runInBackgroundOrAwait(
+              旧アドレスに知らせる({
+                address: user.email,
+                source: 接続元を決める({
+                  headers: ctx.headers,
+                  options: ctx.context.options,
+                }),
+              }),
+            );
+            return updated;
+          };
 
           const { headers } = await 元の変更の処理({
             ...ctx,
+            context: {
+              ...ctx.context,
+              internalAdapter: { ...internalAdapter, updateUser },
+            },
             asResponse: false,
             returnHeaders: true,
           }).catch((error: unknown) => {
@@ -119,26 +152,6 @@ export const メールアドレスの変更を守る = ({
           headers.forEach((value, key) => {
             ctx.responseHeaders.append(key, value);
           });
-
-          try {
-            await ctx.context.adapter.deleteMany({
-              model: "session",
-              where: [
-                { field: "userId", value: user.id },
-                { field: "token", operator: "ne", value: session.token },
-              ],
-            });
-          } finally {
-            await ctx.context.runInBackgroundOrAwait(
-              旧アドレスに知らせる({
-                address: user.email,
-                source: 接続元を決める({
-                  headers: ctx.headers,
-                  options: ctx.context.options,
-                }),
-              }),
-            );
-          }
           return ctx.json({ success: true });
         },
       ),
