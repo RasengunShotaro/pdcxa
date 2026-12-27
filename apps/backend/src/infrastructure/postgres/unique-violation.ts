@@ -1,3 +1,6 @@
+export const メールアドレスの一意制約 = "users_email_unique";
+export const ユーザー名の一意制約 = "users_user_name_lower_idx";
+
 const 一意制約の違反 = "23505";
 const たどる深さの上限 = 5;
 

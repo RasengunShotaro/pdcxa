@@ -1,4 +1,8 @@
 import { Layer } from "effect";
-import { InvitationServiceLive } from "../clerk/invitation";
+import { InvitationRepositoryLive } from "../postgres/invitation-repo";
+import { SignupPageLive } from "./signup-page";
 
-export const InvitationLayer = Layer.mergeAll(InvitationServiceLive);
+export const InvitationLayer = Layer.mergeAll(
+  InvitationRepositoryLive,
+  SignupPageLive,
+);

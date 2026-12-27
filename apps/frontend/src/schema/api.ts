@@ -220,7 +220,7 @@ export const getCreateInvitationUrl = () => {
   return `/invitation/create`
 }
 
-export const createInvitation = async (createInvitationBody?: CreateInvitationBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createInvitationResponse> => {
+export const createInvitation = async (createInvitationBody: CreateInvitationBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createInvitationResponse> => {
 
   return orvalFetch<createInvitationResponse>(getCreateInvitationUrl(),
   {
@@ -265,9 +265,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof createInvitation>>>
-    export type CreateInvitationMutationBody = CreateInvitationBody | undefined
+    export type CreateInvitationMutationBody = CreateInvitationBody
     export type CreateInvitationMutationError = unknown
-    export type CreateInvitationMutationVariables = {data?: CreateInvitationBody}
+    export type CreateInvitationMutationVariables = {data: CreateInvitationBody}
 
     export const useCreateInvitation = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvitation>>, TError,CreateInvitationMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}

@@ -11,9 +11,11 @@ import {
   users,
   verifications,
 } from "#/db/schema";
+import type { Invitation } from "#/domain/invitation/invitation";
 import type { メール, 送信の要求の種類 } from "#/domain/mail/sender";
 import type { DbClient } from "#/lib/db";
 import { 秘密を伏せた記録 } from "./auth-log";
+import { 招待で登録する } from "./plugins/accept-invitation";
 import { 使う経路だけを通す } from "./plugins/closed-paths";
 import { メールアドレスの変更を守る } from "./plugins/email-change";
 import { 再確認を求める } from "./plugins/fresh-session";
@@ -31,6 +33,8 @@ export type 認証の依存 = {
     readonly source: string;
     readonly kind: 送信の要求の種類;
   }) => Promise<"ok" | "too-many">;
+  readonly 招待を探す: (token: string) => Promise<Invitation | null>;
+  readonly 招待を使用済みにする: (id: string) => Promise<void>;
   readonly 待つ: (ミリ秒: number) => Promise<void>;
   readonly 応答の後に行う?: (処理: Promise<unknown>) => void;
 };
@@ -59,6 +63,8 @@ export const 認証を作る = ({
   secret,
   メールを送る,
   要求を受け付ける,
+  招待を探す,
+  招待を使用済みにする,
   待つ,
   応答の後に行う,
 }: 認証の依存) => {
@@ -175,6 +181,7 @@ export const 認証を作る = ({
       }),
       送りすぎを止める({ 要求を受け付ける }),
       登録の有無を応答に出さない(メールのコード),
+      招待で登録する({ 招待を探す, 招待を使用済みにする }),
       passkey({
         rpID: hostname,
         rpName: "PDCXA",

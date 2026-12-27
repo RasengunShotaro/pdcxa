@@ -11,12 +11,6 @@ export class StorageError extends Data.TaggedError("StorageError")<{
   message: string;
 }> {}
 
-export class ClerkError extends Data.TaggedError("ClerkError")<{
-  message: string;
-  status?: number;
-  code?: string;
-}> {}
-
 export class QuotedPdNotFoundError extends Data.TaggedError(
   "QuotedPdNotFoundError",
 )<{
@@ -44,6 +38,10 @@ export class TooManyMailRequestsError extends Data.TaggedError(
 )<{
   kind: メールの種類;
 }> {}
+
+export class MailQuotaExceededError extends Data.TaggedError(
+  "MailQuotaExceededError",
+) {}
 
 export class UserNotFoundError extends Data.TaggedError("UserNotFoundError")<{
   userName: string;

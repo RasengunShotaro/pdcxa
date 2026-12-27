@@ -5,9 +5,7 @@ import { CurrentUserNotFoundError, UserNameTakenError } from "#/domain/errors";
 import { UserRepository } from "#/domain/user/repository";
 import { toDatabaseError } from "../error-mapping";
 import { DbClient } from "./client";
-import { 重複した制約の名前 } from "./unique-violation";
-
-const ユーザー名の一意制約 = "users_user_name_lower_idx";
+import { ユーザー名の一意制約, 重複した制約の名前 } from "./unique-violation";
 
 const 取得する列 = {
   id: users.id,

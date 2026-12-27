@@ -6,15 +6,18 @@ import {
   type 認証の依存,
   認証を作る,
 } from "#/infrastructure/auth/create-auth";
+import { DbClient } from "#/infrastructure/postgres/client";
+import { InvitationRepositoryLive } from "#/infrastructure/postgres/invitation-repo";
 import { メール台帳を作る } from "#/infrastructure/postgres/mail-ledger";
+import { 認証の招待をつなぐ } from "#/lib/auth-invitation";
 import { 認証のメールをつなぐ } from "#/lib/auth-mail";
-import type { DbClient } from "#/lib/db";
+import type { DbClient as DrizzleDb } from "#/lib/db";
 
 export const テスト用の画面のURL = "https://app.example.com";
 const テスト用の秘密 = "test-only-secret-0123456789-abcdefghijklmnop";
 
 export const テスト用の認証の依存 = (
-  db: DbClient,
+  db: DrizzleDb,
 ): { 依存: 認証の依存; 送られたメール: メール[] } => {
   const 送られたメール: メール[] = [];
   const layer = Layer.mergeAll(
@@ -25,6 +28,7 @@ export const テスト用の認証の依存 = (
       },
     }),
     Layer.succeed(MailLedger, メール台帳を作る({ db, secret: テスト用の秘密 })),
+    InvitationRepositoryLive.pipe(Layer.provide(Layer.succeed(DbClient, db))),
   );
   return {
     依存: {
@@ -33,6 +37,9 @@ export const テスト用の認証の依存 = (
       secret: テスト用の秘密,
       待つ: () => Promise.resolve(),
       ...認証のメールをつなぐ((effect) =>
+        Effect.runPromise(effect.pipe(Effect.provide(layer))),
+      ),
+      ...認証の招待をつなぐ((effect) =>
         Effect.runPromise(effect.pipe(Effect.provide(layer))),
       ),
     },
@@ -92,7 +99,7 @@ export const 発行されたcookie = (response: Response): string => {
 };
 
 export const テスト用の認証 = (
-  db: DbClient,
+  db: DrizzleDb,
 ): {
   auth: Auth;
   送られたメール: メール[];

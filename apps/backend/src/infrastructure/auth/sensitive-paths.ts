@@ -6,6 +6,8 @@ export const 使う経路: readonly string[] = [
   "/email-otp/request-email-change",
   "/email-otp/send-verification-otp",
   "/get-session",
+  "/invitation/accept",
+  "/invitation/check",
   "/passkey/delete-passkey",
   "/passkey/generate-authenticate-options",
   "/passkey/generate-register-options",

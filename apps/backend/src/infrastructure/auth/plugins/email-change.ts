@@ -9,7 +9,10 @@ import {
 } from "better-auth/api";
 import type { emailOTP } from "better-auth/plugins";
 import { z } from "zod";
-import { 重複した制約の名前 } from "#/infrastructure/postgres/unique-violation";
+import {
+  メールアドレスの一意制約,
+  重複した制約の名前,
+} from "#/infrastructure/postgres/unique-violation";
 import { 入力のアドレスを読む } from "./request-address";
 import { 接続元を決める } from "./request-source";
 
@@ -145,7 +148,7 @@ export const メールアドレスの変更を守る = ({
             returnHeaders: true,
           }).catch((error: unknown) => {
             throw 使われているという応答か(error) ||
-              重複した制約の名前(error) === "users_email_unique"
+              重複した制約の名前(error) === メールアドレスの一意制約
               ? 使われているという失敗()
               : error;
           });

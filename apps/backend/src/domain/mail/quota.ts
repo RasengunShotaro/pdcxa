@@ -29,3 +29,6 @@ export const 招待を送ってよいか = ({
 }: {
   readonly 今日送った数: number;
 }): boolean => 今日送った数 < 招待を止める1日の送信数;
+
+export const 今日の始まり = (now: Date): Date =>
+  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));

@@ -1,4 +1,4 @@
-import { ClerkError, DatabaseError, StorageError } from "../domain/errors";
+import { DatabaseError, StorageError } from "../domain/errors";
 import { 秘密を伏せる } from "../domain/redaction";
 
 const たどる深さの上限 = 5;
@@ -15,14 +15,6 @@ const stringProp = (error: unknown, key: string): string | undefined => {
   }
   const value = error[key];
   return typeof value === "string" ? value : undefined;
-};
-
-const numberProp = (error: unknown, key: string): number | undefined => {
-  if (!isRecord(error)) {
-    return undefined;
-  }
-  const value = error[key];
-  return typeof value === "number" ? value : undefined;
 };
 
 const 原因をたどる = ({
@@ -53,35 +45,3 @@ export const toDatabaseError = (error: unknown): DatabaseError => {
 
 export const toStorageError = (error: unknown): StorageError =>
   new StorageError({ message: messageOf(error) });
-
-const clerkFirstError = (
-  error: unknown,
-): { code?: string; message?: string } | undefined => {
-  if (!isRecord(error) || !Array.isArray(error.errors)) {
-    return undefined;
-  }
-  const first: unknown = error.errors[0];
-  if (!isRecord(first)) {
-    return undefined;
-  }
-  const longMessage = first.longMessage;
-  const message = first.message;
-  return {
-    code: typeof first.code === "string" ? first.code : undefined,
-    message:
-      typeof longMessage === "string"
-        ? longMessage
-        : typeof message === "string"
-          ? message
-          : undefined,
-  };
-};
-
-export const toClerkError = (error: unknown): ClerkError => {
-  const detail = clerkFirstError(error);
-  return new ClerkError({
-    message: detail?.message ?? messageOf(error),
-    status: numberProp(error, "status"),
-    code: detail?.code,
-  });
-};

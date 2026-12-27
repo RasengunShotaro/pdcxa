@@ -1,13 +1,11 @@
 import { DateTime, Effect } from "effect";
 import { メールアドレスをそろえる } from "#/domain/mail/address";
 import { MailLedger } from "#/domain/mail/ledger";
+import { 今日の始まり } from "#/domain/mail/quota";
 import { MailSender } from "#/domain/mail/sender";
 import { SupportNotifyAddress } from "#/domain/support/notify-address";
 import { SupportRegistrantDirectory } from "#/domain/support/registrant";
-import {
-  今日の始まり,
-  窓口の通知を送ってよいか,
-} from "#/domain/support/request";
+import { 窓口の通知を送ってよいか } from "#/domain/support/request";
 
 const 種類 = "support-request";
 
