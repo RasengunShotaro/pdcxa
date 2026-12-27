@@ -16,6 +16,7 @@
     "check-types": "tsc --noEmit",
     "test": "vitest --project unit",
     "test:storybook": "NEXT_PUBLIC_API_MOCKING=enabled vitest --project storybook",
+    "test:e2e": "playwright test",
     "storybook": "NEXT_PUBLIC_API_MOCKING=enabled storybook dev -p 6006",
     "build-storybook": "NEXT_PUBLIC_API_MOCKING=enabled storybook build",
     "doctor": "react-doctor --verbose"

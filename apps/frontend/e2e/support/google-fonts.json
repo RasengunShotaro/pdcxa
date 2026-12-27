@@ -1,0 +1,4 @@
+{
+  "https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap": "/* latin */\n@font-face {\n  font-family: 'Outfit';\n  font-style: normal;\n  font-weight: 100 900;\n  font-display: swap;\n  src: local('Arial');\n}\n",
+  "https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&display=swap": "/* latin */\n@font-face {\n  font-family: 'LINE Seed JP';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: local('Arial');\n}\n"
+}
