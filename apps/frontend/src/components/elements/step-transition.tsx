@@ -7,7 +7,14 @@ import {
   useReducedMotionConfig,
   type Variants,
 } from "motion/react";
-import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { EASE_IN, EASE_OUT, NORMAL_SECONDS } from "./motion-timing";
 
 export type StepDirection = "forward" | "back";
@@ -70,7 +77,9 @@ export function StepTransition({
   const reducesMotion = useReducedMotionConfig();
   const distance = reducesMotion ? 0 : SHIFT_PX;
   const shift = direction === "forward" ? distance : -distance;
+  const frameRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const shownStepRef = useRef(step);
   const [height, setHeight] = useState<number | "auto">("auto");
 
   useEffect(() => {
@@ -81,17 +90,42 @@ export function StepTransition({
     return () => observer.disconnect();
   }, []);
 
+  const revealFocusedStep = () => {
+    if (shownStepRef.current === step) return;
+    shownStepRef.current = step;
+    const content = contentRef.current;
+    if (!content?.contains(document.activeElement)) return;
+    content.scrollIntoView({
+      behavior: reducesMotion ? "instant" : "smooth",
+      block: "nearest",
+    });
+  };
+
+  const revealWithoutResize = useEffectEvent((shownStep: string) => {
+    if (shownStep !== step) return;
+    if (contentRef.current?.offsetHeight === frameRef.current?.offsetHeight) {
+      revealFocusedStep();
+    }
+  });
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => revealWithoutResize(step));
+    return () => cancelAnimationFrame(frame);
+  }, [step]);
+
   return (
     <m.div
       animate={{ height }}
       className="-m-2 overflow-clip"
       initial={false}
+      onAnimationComplete={revealFocusedStep}
+      ref={frameRef}
       transition={{
         duration: reducesMotion ? 0 : NORMAL_SECONDS,
         ease: EASE_OUT,
       }}
     >
-      <div className="relative p-2" ref={contentRef}>
+      <div className="relative scroll-mb-2 p-2" ref={contentRef}>
         <AnimatePresence custom={shift} initial={false} mode="popLayout">
           <StepPanel className={className} key={step} shift={shift}>
             {children}

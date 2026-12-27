@@ -108,3 +108,67 @@ export const ReducedMotion: Story = {
     await waitFor(() => expect(first).not.toBeInTheDocument());
   },
 };
+
+interface StepBelowFoldProps {
+  summaryClassName?: string;
+}
+
+function StepBelowFold({ summaryClassName }: StepBelowFoldProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <div className="h-60 w-80 overflow-y-auto" data-testid="scroller">
+      <div className="h-48" />
+      <StepTransition step={isOpen ? "form" : "summary"}>
+        {isOpen ? (
+          <div className="grid gap-3">
+            <div className="h-32" />
+            <input
+              aria-label="新しい値"
+              className="h-8"
+              ref={(input) => input?.focus({ preventScroll: true })}
+            />
+          </div>
+        ) : (
+          <div className={summaryClassName}>
+            <Button onClick={() => setIsOpen(true)} type="button">
+              変更する
+            </Button>
+          </div>
+        )}
+      </StepTransition>
+    </div>
+  );
+}
+
+const opensAndReveals: NonNullable<Story["play"]> = async ({
+  canvasElement,
+}) => {
+  const canvas = within(canvasElement);
+  const scroller = canvas.getByTestId("scroller");
+
+  await userEvent.click(canvas.getByRole("button", { name: "変更する" }));
+  const input = await canvas.findByLabelText("新しい値");
+
+  await waitFor(() =>
+    expect(input.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      scroller.getBoundingClientRect().bottom,
+    ),
+  );
+};
+
+export const RevealsFocusedField: Story = {
+  name: "開いた段の入力欄が画面の下に隠れていれば、見える位置まで送る",
+  render: () => <StepBelowFold />,
+  play: opensAndReveals,
+};
+
+export const RevealsSameHeightStep: Story = {
+  name: "前の段と同じ高さでも、隠れている入力欄を見える位置まで送る",
+  render: () => <StepBelowFold summaryClassName="h-43" />,
+  play: async (context) => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 400);
+    });
+    await opensAndReveals(context);
+  },
+};
