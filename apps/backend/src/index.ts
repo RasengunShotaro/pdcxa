@@ -1,45 +1,48 @@
-import { clerkMiddleware } from "@clerk/hono";
 import { OpenAPIHono } from "@hono/zod-openapi";
-import type { MiddlewareHandler } from "hono";
-import { HTTPException } from "hono/http-exception";
-import { CORSMiddleware } from "./lib/cors";
-import { ログイン中のユーザーIDを取得 } from "./lib/current-user";
+import { 認証の要求に応える } from "./lib/auth";
+import type { Bindings } from "./lib/bindings";
+import { ログイン状態Middleware } from "./lib/current-user";
+import { 応答の後の預け先 } from "./lib/execution-context";
 import { 境界エラーレスポンス } from "./lib/http-error";
+import {
+  メールの要求の回数を制限するMiddleware,
+  メールを送りうる経路,
+} from "./lib/mail-rate-limit";
 import { キャッシュ無効化Middleware } from "./lib/no-store";
+import { 同一オリジンMiddleware } from "./lib/same-origin";
+import { avatarApp } from "./routes/avatar/app";
 import { invitationApp } from "./routes/invitation/app";
 import { notificationApp } from "./routes/notification/app";
 import { pdApp } from "./routes/pd/app";
 import { rePdApp } from "./routes/repd/app";
+import { supportApp } from "./routes/support/app";
 import { userApp } from "./routes/user/app";
 
-declare module "hono" {
-  interface ContextVariableMap {
-    userId: string;
-  }
-}
-
-export const ログイン状態Middleware: MiddlewareHandler = async (c, next) => {
-  const userId = ログイン中のユーザーIDを取得(c);
-  if (!userId) {
-    throw new HTTPException(401, { message: "ログインしていません" });
-  }
-  c.set("userId", userId);
-  await next();
-};
-
-const app = new OpenAPIHono();
-app.use("*", キャッシュ無効化Middleware);
-app.use("*", clerkMiddleware());
-app.use("*", CORSMiddleware);
-app.use("*", ログイン状態Middleware);
+const app = new OpenAPIHono<Bindings>();
 app.onError((エラー) => 境界エラーレスポンス(エラー));
+app.use("*", キャッシュ無効化Middleware);
+app.use("*", 同一オリジンMiddleware);
+app.on("POST", メールを送りうる経路, メールの要求の回数を制限するMiddleware);
+
+app.all("/api/auth/*", (c) =>
+  認証の要求に応える({
+    request: c.req.raw,
+    応答の後に行う: 応答の後の預け先(c),
+  }),
+);
+app.route("/api/avatar", avatarApp);
+app.route("/api/support", supportApp);
+app.all("/api/avatar/*", (c) => c.notFound());
+app.all("/api/support/*", (c) => c.notFound());
+
+app.use("*", ログイン状態Middleware);
 
 export const ルート = app
-  .route("/invitation", invitationApp)
-  .route("/user", userApp)
-  .route("/pd", pdApp)
-  .route("/repd", rePdApp)
-  .route("/notifications", notificationApp);
+  .route("/api/invitation", invitationApp)
+  .route("/api/user", userApp)
+  .route("/api/pd", pdApp)
+  .route("/api/repd", rePdApp)
+  .route("/api/notifications", notificationApp);
 
 export const openApiDocument = () =>
   ルート.getOpenAPIDocument({
@@ -50,7 +53,7 @@ export const openApiDocument = () =>
     },
   });
 
-ルート.doc("/doc", {
+ルート.doc("/api/doc", {
   openapi: "3.1.0",
   info: {
     title: "PDCXA API",

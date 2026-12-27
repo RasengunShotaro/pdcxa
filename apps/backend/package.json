@@ -23,10 +23,11 @@
     "test": "vitest"
   },
   "dependencies": {
-    "@clerk/backend": "^3.31.3",
-    "@clerk/hono": "^0.1.105",
+    "@better-auth/drizzle-adapter": "^1.7.32",
+    "@better-auth/passkey": "^1.7.32",
     "@hono/zod-openapi": "^1.6.3",
     "@neondatabase/serverless": "^1.2.1",
+    "better-auth": "^1.7.32",
     "dayjs": "^1.11.23",
     "drizzle-orm": "^0.45.4",
     "effect": "^4.1.5",

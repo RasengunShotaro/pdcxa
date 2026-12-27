@@ -2,10 +2,9 @@
 export type FetchUserDetail200 = {
   id: string;
   /** @nullable */
-  firstName: string | null;
+  displayName: string | null;
   /** @nullable */
-  lastName: string | null;
-  imageUrl: string;
+  imageUrl: string | null;
   /** @nullable */
   userName: string | null;
   badges: string[];

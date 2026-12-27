@@ -2,7 +2,6 @@ import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { Effect } from "effect";
 import { HTTPException } from "hono/http-exception";
 import { AuthContext } from "#/domain/auth/principal";
-import { ClerkClientPort } from "#/domain/clerk/client";
 import { R2Storage } from "#/domain/storage/r2";
 import { runtime } from "#/infrastructure/runtime";
 import type { Bindings } from "#/lib/bindings";
@@ -183,7 +182,6 @@ export const pdApp = new OpenAPIHono<Bindings>()
         ),
         Effect.tapError((error) => Effect.logError(error.message)),
         Effect.provideService(AuthContext, { userId: c.get("userId") }),
-        Effect.provideService(ClerkClientPort, c.get("clerk")),
       ),
     );
   })
@@ -215,7 +213,7 @@ export const pdApp = new OpenAPIHono<Bindings>()
             c.json({ message: 引用元が見つからないメッセージ }, 404),
           ),
         ),
-        Effect.catchTag("ClerkError", (error) =>
+        Effect.catchTag("MentionTargetsUnavailableError", (error) =>
           Effect.logError(error.message).pipe(
             Effect.as(
               c.json(
@@ -227,7 +225,6 @@ export const pdApp = new OpenAPIHono<Bindings>()
         ),
         Effect.tapError((error) => Effect.logError(error.message)),
         Effect.provideService(AuthContext, { userId: c.get("userId") }),
-        Effect.provideService(ClerkClientPort, c.get("clerk")),
         Effect.provideService(R2Storage, c.env.R2),
       ),
     );
@@ -243,7 +240,7 @@ export const pdApp = new OpenAPIHono<Bindings>()
             c.json({ message: 引用元が見つからないメッセージ }, 404),
           ),
         ),
-        Effect.catchTag("ClerkError", (error) =>
+        Effect.catchTag("MentionTargetsUnavailableError", (error) =>
           Effect.logError(error.message).pipe(
             Effect.as(
               c.json(
@@ -255,7 +252,6 @@ export const pdApp = new OpenAPIHono<Bindings>()
         ),
         Effect.tapError((error) => Effect.logError(error.message)),
         Effect.provideService(AuthContext, { userId: c.get("userId") }),
-        Effect.provideService(ClerkClientPort, c.get("clerk")),
         Effect.provideService(R2Storage, c.env.R2),
       ),
     );

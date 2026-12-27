@@ -1,0 +1,53 @@
+import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import { Cause, Effect } from "effect";
+import { 秘密を伏せる } from "#/domain/redaction";
+import { APIの要求の接続元 } from "#/infrastructure/auth/plugins/request-source";
+import { runtime } from "#/infrastructure/runtime";
+import { 応答の後の預け先 } from "#/lib/execution-context";
+import { お問い合わせを運営に知らせる } from "#/services/support/send-support-request";
+import { supportRequestSchema } from "./schema";
+
+const sendSupportRequestRoute = createRoute({
+  operationId: "sendSupportRequest",
+  method: "post",
+  path: "/request",
+  request: {
+    body: {
+      required: true,
+      content: { "application/json": { schema: supportRequestSchema } },
+    },
+  },
+  responses: {
+    204: {
+      description:
+        "受け付けた。登録の有無、アドレスごとの上限の超過、送信の失敗では応答を変えない",
+    },
+    400: { description: "入力の形が正しくない" },
+    429: { description: "同じ接続元からの要求が、短い時間に続いた" },
+  },
+});
+
+export const supportApp = new OpenAPIHono().openapi(
+  sendSupportRequestRoute,
+  (c) => {
+    const { email, message } = c.req.valid("json");
+
+    応答の後の預け先(c)(
+      runtime.runPromise(
+        お問い合わせを運営に知らせる({
+          address: email,
+          source: APIの要求の接続元(c.req.raw.headers),
+          お問い合わせ内容: message,
+        }).pipe(
+          Effect.catchCause((cause) =>
+            Effect.logError(
+              `窓口のお問い合わせを処理できない: ${秘密を伏せる(Cause.pretty(cause))}`,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return c.body(null, 204);
+  },
+);

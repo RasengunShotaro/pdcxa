@@ -56,7 +56,7 @@ export function RePdComposer({
   const remaining = remainingChars(content);
   const overLimit = isContentOverLimit(content);
   const canSubmit = canSubmitContent(content) && !isPending;
-  const displayName = user?.fullName ?? "ユーザー";
+  const displayName = user?.displayName ?? "ユーザー";
 
   const onSubmit = async (values: RePdComposerSchema) => {
     setSubmitError(null);
@@ -98,7 +98,7 @@ export function RePdComposer({
 
           <div className="flex items-end gap-3 rounded-3xl bg-fill-solid p-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand">
             <Avatar className="size-[34px] shrink-0 max-wide:hidden">
-              <AvatarImage alt="" src={user?.imageUrl} />
+              <AvatarImage alt="" src={user?.imageUrl ?? undefined} />
               <AvatarFallback className="bg-brand-soft text-xs font-bold text-ink">
                 {avatarInitials(displayName)}
               </AvatarFallback>

@@ -13,9 +13,9 @@ const 読み込み中を出すまでの時間 = 200;
 
 const 検索結果を候補にする = (found: SearchUsers200Item): MentionCandidate => ({
   id: found.id,
-  userFullName: `${found.firstName ?? ""} ${found.lastName ?? ""}`.trim(),
+  userFullName: found.displayName ?? "",
   userName: found.userName,
-  imageUrl: found.imageUrl,
+  imageUrl: found.imageUrl ?? "",
 });
 
 interface UseMentionSearchParams {

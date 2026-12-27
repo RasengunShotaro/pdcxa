@@ -68,7 +68,7 @@ export const ユーザー詳細情報のMapを作成する = (
 export const ユーザーのフルネームをフォーマットする = (
   userDetail?: UserDetail,
 ): string => {
-  return `${userDetail?.firstName ?? ""} ${userDetail?.lastName ?? ""}`.trim();
+  return userDetail?.displayName ?? "";
 };
 
 export const いいねユーザーの名前リストを作成する = (

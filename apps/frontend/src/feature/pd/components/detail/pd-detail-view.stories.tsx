@@ -47,17 +47,17 @@ const rawRePd = (overrides: {
   isMyRePd: false,
 });
 
-const userDetail = (
-  id: string,
-  firstName: string,
-  lastName: string,
-  userName: string,
-) => ({ id, firstName, lastName, imageUrl: "", userName });
+const userDetail = (id: string, displayName: string, userName: string) => ({
+  id,
+  displayName,
+  imageUrl: "",
+  userName,
+});
 
 const USERS = [
-  userDetail("u-taro", "太郎", "山田", "taro"),
-  userDetail("u-hanako", "花子", "鈴木", "hanako"),
-  userDetail("u-jiro", "次郎", "佐藤", "jiro"),
+  userDetail("u-taro", "太郎 山田", "taro"),
+  userDetail("u-hanako", "花子 鈴木", "hanako"),
+  userDetail("u-jiro", "次郎 佐藤", "jiro"),
 ];
 
 const userDetailsHandler = () =>

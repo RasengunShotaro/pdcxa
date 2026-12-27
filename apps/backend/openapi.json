@@ -9,10 +9,57 @@
     "parameters": {}
   },
   "paths": {
-    "/invitation/create": {
+    "/api/support/request": {
+      "post": {
+        "operationId": "sendSupportRequest",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "taro@example.com"
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "example": "機種変更をして、メールが見られなくなりました。"
+                  }
+                },
+                "required": [
+                  "email",
+                  "message"
+                ],
+                "example": {
+                  "email": "taro@example.com",
+                  "message": "機種変更をして、メールが見られなくなりました。"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "受け付けた。登録の有無、アドレスごとの上限の超過、送信の失敗では応答を変えない"
+          },
+          "400": {
+            "description": "入力の形が正しくない"
+          },
+          "429": {
+            "description": "同じ接続元からの要求が、短い時間に続いた"
+          }
+        }
+      }
+    },
+    "/api/invitation/create": {
       "post": {
         "operationId": "createInvitation",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -52,11 +99,370 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "メールアドレスの形が正しくない"
+          },
+          "429": {
+            "description": "招待メールの送信の上限を超えた",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "招待メールの送信が続いたため、受け付けられません"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "招待メールの送信が続いたため、受け付けられません"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "招待メールを送信できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "招待メールを送信できませんでした"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "招待メールを送信できませんでした"
+                  }
+                }
+              }
+            }
           }
         }
       }
     },
-    "/user/detail": {
+    "/api/user/me": {
+      "get": {
+        "operationId": "fetchMe",
+        "responses": {
+          "200": {
+            "description": "自分の情報",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "example": "user_2abc"
+                    },
+                    "displayName": {
+                      "type": "string",
+                      "example": "太郎 田中"
+                    },
+                    "imageUrl": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "/api/avatar/0123456789abcdef0123456789abcdef.jpg"
+                    },
+                    "userName": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "taro"
+                    },
+                    "email": {
+                      "type": "string",
+                      "example": "taro@example.com"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "displayName",
+                    "imageUrl",
+                    "userName",
+                    "email"
+                  ],
+                  "example": {
+                    "id": "user_2abc",
+                    "displayName": "太郎 田中",
+                    "imageUrl": "/api/avatar/0123456789abcdef0123456789abcdef.jpg",
+                    "userName": "taro",
+                    "email": "taro@example.com"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ログイン中の利用者が登録されていない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "ユーザーが見つかりません"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "ユーザーが見つかりません"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateMe",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "example": "太郎 田中"
+                  },
+                  "userName": {
+                    "type": "string",
+                    "example": "taro"
+                  }
+                },
+                "example": {
+                  "displayName": "太郎 田中"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "変更した後の自分の情報",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "example": "user_2abc"
+                    },
+                    "displayName": {
+                      "type": "string",
+                      "example": "太郎 田中"
+                    },
+                    "imageUrl": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "/api/avatar/0123456789abcdef0123456789abcdef.jpg"
+                    },
+                    "userName": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "taro"
+                    },
+                    "email": {
+                      "type": "string",
+                      "example": "taro@example.com"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "displayName",
+                    "imageUrl",
+                    "userName",
+                    "email"
+                  ],
+                  "example": {
+                    "id": "user_2abc",
+                    "displayName": "太郎 田中",
+                    "imageUrl": "/api/avatar/0123456789abcdef0123456789abcdef.jpg",
+                    "userName": "taro",
+                    "email": "taro@example.com"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "表示名か ID が規則に合わない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "表示名またはIDの形式が正しくありません"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "表示名またはIDの形式が正しくありません"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ログイン中の利用者が登録されていない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "ユーザーが見つかりません"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "ユーザーが見つかりません"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ほかの人が使っている ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "このIDはすでに使われています"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "このIDはすでに使われています"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/user/me/image": {
+      "put": {
+        "operationId": "updateMyImage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "image"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "変更した後のアイコン",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "imageUrl": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "/api/avatar/0123456789abcdef0123456789abcdef.jpg"
+                    }
+                  },
+                  "required": [
+                    "imageUrl"
+                  ],
+                  "example": {
+                    "imageUrl": "/api/avatar/0123456789abcdef0123456789abcdef.jpg"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "画像が大きすぎるか、対応していない形式",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "200KB以下のJPEG・PNG・WebPの画像を指定してください"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "200KB以下のJPEG・PNG・WebPの画像を指定してください"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ログイン中の利用者が登録されていない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "ユーザーが見つかりません"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "ユーザーが見つかりません"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/user/detail": {
       "get": {
         "operationId": "fetchUserDetail",
         "parameters": [
@@ -82,19 +488,15 @@
                       "type": "string",
                       "example": "user_2abc"
                     },
-                    "firstName": {
+                    "displayName": {
                       "type": "string",
                       "nullable": true,
-                      "example": "太郎"
-                    },
-                    "lastName": {
-                      "type": "string",
-                      "nullable": true,
-                      "example": "田中"
+                      "example": "太郎 田中"
                     },
                     "imageUrl": {
                       "type": "string",
-                      "example": "https://img.clerk.com/example.png"
+                      "nullable": true,
+                      "example": "/api/avatar/0f3c.jpg"
                     },
                     "userName": {
                       "type": "string",
@@ -113,17 +515,15 @@
                   },
                   "required": [
                     "id",
-                    "firstName",
-                    "lastName",
+                    "displayName",
                     "imageUrl",
                     "userName",
                     "badges"
                   ],
                   "example": {
                     "id": "user_2abc",
-                    "firstName": "太郎",
-                    "lastName": "田中",
-                    "imageUrl": "https://img.clerk.com/example.png",
+                    "displayName": "太郎 田中",
+                    "imageUrl": "/api/avatar/0f3c.jpg",
                     "userName": "taro",
                     "badges": [
                       "originator"
@@ -136,7 +536,7 @@
         }
       }
     },
-    "/user/details": {
+    "/api/user/details": {
       "get": {
         "operationId": "fetchUserDetails",
         "parameters": [
@@ -171,19 +571,15 @@
                         "type": "string",
                         "example": "user_2abc"
                       },
-                      "firstName": {
+                      "displayName": {
                         "type": "string",
                         "nullable": true,
-                        "example": "太郎"
-                      },
-                      "lastName": {
-                        "type": "string",
-                        "nullable": true,
-                        "example": "田中"
+                        "example": "太郎 田中"
                       },
                       "imageUrl": {
                         "type": "string",
-                        "example": "https://img.clerk.com/example.png"
+                        "nullable": true,
+                        "example": "/api/avatar/0f3c.jpg"
                       },
                       "userName": {
                         "type": "string",
@@ -202,17 +598,15 @@
                     },
                     "required": [
                       "id",
-                      "firstName",
-                      "lastName",
+                      "displayName",
                       "imageUrl",
                       "userName",
                       "badges"
                     ],
                     "example": {
                       "id": "user_2abc",
-                      "firstName": "太郎",
-                      "lastName": "田中",
-                      "imageUrl": "https://img.clerk.com/example.png",
+                      "displayName": "太郎 田中",
+                      "imageUrl": "/api/avatar/0f3c.jpg",
                       "userName": "taro",
                       "badges": [
                         "originator"
@@ -222,9 +616,8 @@
                   "example": [
                     {
                       "id": "user_2abc",
-                      "firstName": "太郎",
-                      "lastName": "田中",
-                      "imageUrl": "https://img.clerk.com/example.png",
+                      "displayName": "太郎 田中",
+                      "imageUrl": "/api/avatar/0f3c.jpg",
                       "userName": "taro",
                       "badges": [
                         "originator"
@@ -238,7 +631,7 @@
         }
       }
     },
-    "/user/search": {
+    "/api/user/search": {
       "get": {
         "operationId": "searchUsers",
         "parameters": [
@@ -268,19 +661,15 @@
                         "type": "string",
                         "example": "user_2abc"
                       },
-                      "firstName": {
+                      "displayName": {
                         "type": "string",
                         "nullable": true,
-                        "example": "太郎"
-                      },
-                      "lastName": {
-                        "type": "string",
-                        "nullable": true,
-                        "example": "田中"
+                        "example": "太郎 田中"
                       },
                       "imageUrl": {
                         "type": "string",
-                        "example": "https://img.clerk.com/example.png"
+                        "nullable": true,
+                        "example": "/api/avatar/0f3c.jpg"
                       },
                       "userName": {
                         "type": "string",
@@ -289,16 +678,14 @@
                     },
                     "required": [
                       "id",
-                      "firstName",
-                      "lastName",
+                      "displayName",
                       "imageUrl",
                       "userName"
                     ],
                     "example": {
                       "id": "user_2abc",
-                      "firstName": "太郎",
-                      "lastName": "田中",
-                      "imageUrl": "https://img.clerk.com/example.png",
+                      "displayName": "太郎 田中",
+                      "imageUrl": "/api/avatar/0f3c.jpg",
                       "userName": "taro"
                     }
                   },
@@ -306,9 +693,8 @@
                   "example": [
                     {
                       "id": "user_2abc",
-                      "firstName": "太郎",
-                      "lastName": "田中",
-                      "imageUrl": "https://img.clerk.com/example.png",
+                      "displayName": "太郎 田中",
+                      "imageUrl": "/api/avatar/0f3c.jpg",
                       "userName": "taro"
                     }
                   ]
@@ -363,7 +749,7 @@
         }
       }
     },
-    "/pd": {
+    "/api/pd": {
       "get": {
         "operationId": "fetchPds",
         "parameters": [
@@ -673,7 +1059,7 @@
         }
       }
     },
-    "/pd/stats/weekly": {
+    "/api/pd/stats/weekly": {
       "get": {
         "operationId": "fetchWeeklyStats",
         "responses": {
@@ -875,7 +1261,7 @@
         }
       }
     },
-    "/pd/stats/footprint": {
+    "/api/pd/stats/footprint": {
       "get": {
         "operationId": "fetchFootprint",
         "responses": {
@@ -983,7 +1369,7 @@
         }
       }
     },
-    "/pd/create": {
+    "/api/pd/create": {
       "post": {
         "operationId": "createPd",
         "requestBody": {
@@ -1268,7 +1654,7 @@
         }
       }
     },
-    "/pd/create-gif": {
+    "/api/pd/create-gif": {
       "post": {
         "operationId": "createGifPd",
         "requestBody": {
@@ -1554,7 +1940,7 @@
         }
       }
     },
-    "/pd/like": {
+    "/api/pd/like": {
       "put": {
         "operationId": "mutatePdLike",
         "requestBody": {
@@ -1601,7 +1987,7 @@
         }
       }
     },
-    "/pd/bookmark": {
+    "/api/pd/bookmark": {
       "put": {
         "operationId": "mutatePdBookmark",
         "requestBody": {
@@ -1658,7 +2044,7 @@
         }
       }
     },
-    "/pd/bookmarks": {
+    "/api/pd/bookmarks": {
       "get": {
         "operationId": "fetchBookmarkedPds",
         "parameters": [
@@ -1951,7 +2337,7 @@
         }
       }
     },
-    "/pd/image/{fileName}": {
+    "/api/pd/image/{fileName}": {
       "get": {
         "operationId": "fetchPdImage",
         "parameters": [
@@ -1980,7 +2366,7 @@
         }
       }
     },
-    "/repd": {
+    "/api/repd": {
       "get": {
         "operationId": "fetchRePds",
         "parameters": [
@@ -2147,7 +2533,7 @@
         }
       }
     },
-    "/repd/create": {
+    "/api/repd/create": {
       "post": {
         "operationId": "createRePd",
         "requestBody": {
@@ -2223,7 +2609,7 @@
         }
       }
     },
-    "/repd/like": {
+    "/api/repd/like": {
       "put": {
         "operationId": "mutateRePdLike",
         "requestBody": {
@@ -2270,7 +2656,7 @@
         }
       }
     },
-    "/notifications/unread-count": {
+    "/api/notifications/unread-count": {
       "get": {
         "operationId": "fetchNotificationUnreadCount",
         "responses": {
@@ -2299,7 +2685,7 @@
         }
       }
     },
-    "/notifications": {
+    "/api/notifications": {
       "get": {
         "operationId": "fetchNotifications",
         "parameters": [
@@ -2343,19 +2729,15 @@
                                 "type": "string",
                                 "example": "user_2abc"
                               },
-                              "firstName": {
+                              "displayName": {
                                 "type": "string",
                                 "nullable": true,
-                                "example": "太郎"
-                              },
-                              "lastName": {
-                                "type": "string",
-                                "nullable": true,
-                                "example": "田中"
+                                "example": "太郎 田中"
                               },
                               "imageUrl": {
                                 "type": "string",
-                                "example": "https://img.clerk.com/example.png"
+                                "nullable": true,
+                                "example": "/api/avatar/0f3c.jpg"
                               },
                               "userName": {
                                 "type": "string",
@@ -2365,16 +2747,14 @@
                             },
                             "required": [
                               "id",
-                              "firstName",
-                              "lastName",
+                              "displayName",
                               "imageUrl",
                               "userName"
                             ],
                             "example": {
                               "id": "user_2abc",
-                              "firstName": "太郎",
-                              "lastName": "田中",
-                              "imageUrl": "https://img.clerk.com/example.png",
+                              "displayName": "太郎 田中",
+                              "imageUrl": "/api/avatar/0f3c.jpg",
                               "userName": "taro"
                             }
                           },
@@ -2408,9 +2788,8 @@
                           "kind": "pdLike",
                           "actor": {
                             "id": "user_2abc",
-                            "firstName": "太郎",
-                            "lastName": "田中",
-                            "imageUrl": "https://img.clerk.com/example.png",
+                            "displayName": "太郎 田中",
+                            "imageUrl": "/api/avatar/0f3c.jpg",
                             "userName": "taro"
                           },
                           "pdId": "0190d2c0-0000-7000-8000-000000000001",
@@ -2424,9 +2803,8 @@
                           "kind": "pdLike",
                           "actor": {
                             "id": "user_2abc",
-                            "firstName": "太郎",
-                            "lastName": "田中",
-                            "imageUrl": "https://img.clerk.com/example.png",
+                            "displayName": "太郎 田中",
+                            "imageUrl": "/api/avatar/0f3c.jpg",
                             "userName": "taro"
                           },
                           "pdId": "0190d2c0-0000-7000-8000-000000000001",
@@ -2450,9 +2828,8 @@
                         "kind": "pdLike",
                         "actor": {
                           "id": "user_2abc",
-                          "firstName": "太郎",
-                          "lastName": "田中",
-                          "imageUrl": "https://img.clerk.com/example.png",
+                          "displayName": "太郎 田中",
+                          "imageUrl": "/api/avatar/0f3c.jpg",
                           "userName": "taro"
                         },
                         "pdId": "0190d2c0-0000-7000-8000-000000000001",
@@ -2469,7 +2846,7 @@
         }
       }
     },
-    "/notifications/seen": {
+    "/api/notifications/seen": {
       "post": {
         "operationId": "markNotificationsSeen",
         "responses": {

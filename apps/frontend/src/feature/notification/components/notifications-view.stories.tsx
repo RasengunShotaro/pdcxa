@@ -5,22 +5,19 @@ import { NotificationsView } from "./notifications-view";
 
 const actor = (overrides: {
   id: string;
-  firstName?: string | null;
-  lastName?: string | null;
+  displayName?: string | null;
   userName?: string | null;
 }) => ({
   id: overrides.id,
-  firstName: overrides.firstName ?? null,
-  lastName: overrides.lastName ?? null,
-  imageUrl: "",
+  displayName: overrides.displayName ?? null,
+  imageUrl: null,
   userName: overrides.userName ?? null,
 });
 
 const rawNotification = (overrides: {
   kind: "pdLike" | "rePdLike" | "rePd" | "mention";
   actorId: string;
-  actorFirstName?: string;
-  actorLastName?: string;
+  actorDisplayName?: string;
   pdId: string;
   rePdId?: string | null;
   excerpt: string;
@@ -29,8 +26,7 @@ const rawNotification = (overrides: {
   kind: overrides.kind,
   actor: actor({
     id: overrides.actorId,
-    firstName: overrides.actorFirstName,
-    lastName: overrides.actorLastName,
+    displayName: overrides.actorDisplayName,
     userName: overrides.actorId,
   }),
   pdId: overrides.pdId,
@@ -63,8 +59,7 @@ export const Populated: Story = {
               rawNotification({
                 kind: "mention",
                 actorId: "jiro",
-                actorFirstName: "次郎",
-                actorLastName: "佐藤",
+                actorDisplayName: "次郎 佐藤",
                 pdId: "pd-3",
                 excerpt: "@me 今日暇？",
                 createdAt: "2026-06-25T00:00:00.000Z",
@@ -72,8 +67,7 @@ export const Populated: Story = {
               rawNotification({
                 kind: "rePd",
                 actorId: "hanako",
-                actorFirstName: "花子",
-                actorLastName: "鈴木",
+                actorDisplayName: "花子 鈴木",
                 pdId: "pd-1",
                 rePdId: "repd-1",
                 excerpt: "とても参考になりました",
@@ -82,8 +76,7 @@ export const Populated: Story = {
               rawNotification({
                 kind: "pdLike",
                 actorId: "taro",
-                actorFirstName: "太郎",
-                actorLastName: "山田",
+                actorDisplayName: "太郎 山田",
                 pdId: "pd-1",
                 excerpt: "今日のメモを共有します",
                 createdAt: "2026-06-23T00:00:00.000Z",
@@ -110,6 +103,7 @@ export const Populated: Story = {
     await expect(
       canvas.getByText("さんがあなたをメンションしました"),
     ).toBeInTheDocument();
+    await expect(canvas.getByText("花")).toBeInTheDocument();
   },
 };
 
@@ -172,8 +166,7 @@ export const LoadMore: Story = {
                 rawNotification({
                   kind: "rePd",
                   actorId: "jiro",
-                  actorFirstName: "次郎",
-                  actorLastName: "佐藤",
+                  actorDisplayName: "次郎 佐藤",
                   pdId: "pd-2",
                   rePdId: "repd-2",
                   excerpt: "2ページ目の反応",
@@ -187,8 +180,7 @@ export const LoadMore: Story = {
               rawNotification({
                 kind: "pdLike",
                 actorId: "taro",
-                actorFirstName: "太郎",
-                actorLastName: "山田",
+                actorDisplayName: "太郎 山田",
                 pdId: "pd-1",
                 excerpt: "1ページ目の反応",
                 createdAt: "2026-06-23T00:00:00.000Z",

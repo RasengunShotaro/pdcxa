@@ -18,9 +18,10 @@ const 一致の強さを調べる = (params: {
 }): 一致の強さ | null => {
   const { user, query } = params;
   const userName = 表記の違いをそろえる(user.userName);
-  const firstName = 表記の違いをそろえる(user.firstName ?? "");
-  const lastName = 表記の違いをそろえる(user.lastName ?? "");
-  const 名前の書き方 = [`${lastName}${firstName}`, `${firstName}${lastName}`];
+  const 名前 = 表記の違いをそろえる(user.displayName ?? "")
+    .split(/\s+/)
+    .filter((part) => part !== "");
+  const 名前の書き方 = [名前.toReversed().join(""), 名前.join("")];
 
   if (userName.startsWith(query)) {
     return 0;

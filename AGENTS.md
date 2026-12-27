@@ -22,7 +22,7 @@
 
 ## Testing Guidelines
 - ルートの `bun run test` は Turbo で集約されます。フロントエンドは Vitest + React Testing Library を想定し、`*.test.tsx` を `src/feature` 直下に置きます。hooks やユーティリティは `*.test.ts` でカバーしてください。
-- バックエンドは Bun のテストランナーを利用し、`src/route/**/__tests__` などでリクエスト単位の成功・異常ケースを最低 2 本ずつ追加します。Clerk や Neon の依存はモック/スタブを準備してください。
+- バックエンドは Bun のテストランナーを利用し、`src/route/**/__tests__` などでリクエスト単位の成功・異常ケースを最低 2 本ずつ追加します。Neon や Resend の依存はモック/スタブを準備してください。
 - `bun run test -- --coverage` で差分カバレッジ 80% 以上を維持するのが目標です。データベースを触るテストは `wrangler.toml` ではなく `.env.test` で接続情報を差し替えます。
 
 ## Commit & Pull Request Guidelines
@@ -32,4 +32,4 @@
 
 ## Security & Configuration Tips
 - 機密値は `.env.local` または `wrangler.jsonc` の `vars` に定義し、Git 管理ファイルへ直書きしないでください。README の環境変数一覧を最新化しつつ共有します。
-- Cloudflare Workers / Neon 認証情報は環境ごとに分離し、`bun run deploy:dev` 実行前に `BASE_URL` と Clerk の URL が環境一致しているか確認してください。mise で Bun を更新した場合は `mise install` を再実行し、Wrangler の API トークン有効期限も併せて確認します。
+- Cloudflare Workers / Neon 認証情報は環境ごとに分離し、`bun run deploy:dev` 実行前に `apps/backend/wrangler.jsonc` の `APP_URL` が、その環境の画面の URL と一致しているか確認してください。mise で Bun を更新した場合は `mise install` を再実行し、Wrangler の API トークン有効期限も併せて確認します。

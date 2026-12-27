@@ -8,7 +8,7 @@ import { GlassSheet, SheetGroup } from "@/components/elements/glass-sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { avatarInitials } from "@/feature/pd/components/timeline/avatar-initials";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
-import { useSignOut } from "@/lib/auth/use-sign-out";
+import { useSignOutWithNotice } from "@/lib/auth/use-sign-out";
 import { cn } from "@/lib/utils";
 import { useAppearancePreferences } from "../hooks/use-appearance-preferences";
 import { useSystemReducedMotion } from "../hooks/use-system-reduced-motion";
@@ -112,7 +112,7 @@ export function SettingsSheet({
   onOpenProfile,
 }: SettingsSheetProps) {
   const { user } = useCurrentUser();
-  const { signOut } = useSignOut();
+  const { signOut } = useSignOutWithNotice();
   const { theme, setTheme } = useTheme();
   const { settings, update, previewBackdropSpeed } = useAppearancePreferences();
   const systemReduceMotion = useSystemReducedMotion();
@@ -120,7 +120,7 @@ export function SettingsSheet({
     backdrop: settings.backdrop,
     available: 選べる背景,
   });
-  const displayName = user?.fullName ?? "ユーザー";
+  const displayName = user?.displayName ?? "ユーザー";
 
   return (
     <GlassSheet
@@ -136,7 +136,7 @@ export function SettingsSheet({
           type="button"
         >
           <Avatar className="size-11">
-            <AvatarImage alt="" src={user?.imageUrl} />
+            <AvatarImage alt="" src={user?.imageUrl ?? undefined} />
             <AvatarFallback className="bg-brand-soft text-sm font-bold text-ink">
               {avatarInitials(displayName)}
             </AvatarFallback>

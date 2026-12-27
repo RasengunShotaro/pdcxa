@@ -4,8 +4,7 @@ export const UserDetailMother = (
   override: Partial<UserDetail>,
 ): UserDetail => ({
   id: "user-1",
-  firstName: "田中",
-  lastName: "太郎",
+  displayName: "田中 太郎",
   imageUrl: "https://example.com/avatar.jpg",
   userName: "user1",
   badges: [],

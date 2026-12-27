@@ -1,13 +1,35 @@
+import { Mail, Pencil } from "lucide-react";
+import type { Ref } from "react";
+import { IconCircle } from "@/components/elements/icon-circle";
+import { Button } from "@/components/ui/button";
+
 interface EmailSummaryProps {
-  label: string;
-  email: string;
+  email: string | null;
+  changeRef: Ref<HTMLButtonElement>;
+  onChange: () => void;
 }
 
-export function EmailSummary({ label, email }: EmailSummaryProps) {
+export function EmailSummary({
+  email,
+  changeRef,
+  onChange,
+}: EmailSummaryProps) {
   return (
-    <dl className="grid gap-2">
-      <dt className="text-sm leading-none font-medium">{label}</dt>
-      <dd className="text-base leading-normal break-all">{email}</dd>
-    </dl>
+    <div className="flex items-center gap-3">
+      <IconCircle icon={Mail} size="small" />
+      <p className="min-w-0 flex-1 text-base leading-normal font-medium break-all">
+        {email ?? "未設定"}
+      </p>
+      <Button
+        aria-label="メールアドレスを変更する"
+        onClick={onChange}
+        ref={changeRef}
+        type="button"
+        variant="outline"
+      >
+        <Pencil />
+        変更する
+      </Button>
+    </div>
   );
 }

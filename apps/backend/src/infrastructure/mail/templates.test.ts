@@ -1,0 +1,199 @@
+import { describe, expect, it } from "vitest";
+import type { メール } from "#/domain/mail/sender";
+import { メールの文面を作る } from "./templates";
+
+const 返信できない旨 =
+  "このメールには返信できません。困ったときは、招待した人か運営に直接ご連絡ください。";
+const 本人の証明にならない旨 =
+  "この通知は本人の証明になりません。前から知っている連絡先で、本人に確かめてから対応してください。";
+
+const 招待メール = (): メール => ({
+  kind: "invitation",
+  to: "guest@example.com",
+  url: "https://pdcxa.com/signup?token=abc123",
+});
+
+const 問い合わせメール = (
+  overrides: Partial<Extract<メール, { kind: "support-request" }>> = {},
+): メール => ({
+  kind: "support-request",
+  to: "staff@example.com",
+  名前: "太郎 田中",
+  登録アドレス: "taro@example.com",
+  お問い合わせ内容: "メールが届きません。",
+  ...overrides,
+});
+
+const ログインのメール: メール = {
+  kind: "sign-in",
+  to: "taro@example.com",
+  code: "482913",
+};
+const アドレス変更のメール: メール = {
+  kind: "change-email",
+  to: "taro@example.com",
+  code: "482913",
+};
+const 変更済みのメール: メール = {
+  kind: "email-changed",
+  to: "taro@example.com",
+};
+
+const 利用者に送るメール: [string, メール][] = [
+  ["招待", 招待メール()],
+  ["ログイン", ログインのメール],
+  ["アドレス変更の確認", アドレス変更のメール],
+  ["アドレス変更の通知", 変更済みのメール],
+];
+
+const 出てくる回数 = ({ 全体, 語 }: { 全体: string; 語: string }) =>
+  全体.split(語).length - 1;
+
+const 本文のURL = (body: string) => [
+  ...new Set(body.match(/https?:\/\/[^\s"<]+/g)),
+];
+
+describe("メールの文面を作る", () => {
+  it.each([
+    ...利用者に送るメール,
+    ["問い合わせの通知", 問い合わせメール()] satisfies [string, メール],
+  ])("%sは、件名と 2 つの形式の本文がそろう", (_, mail) => {
+    expect(メールの文面を作る(mail)).toEqual({
+      subject: expect.stringMatching(/^【PDCXA】.+/),
+      html: expect.stringMatching(/^<!DOCTYPE html>/),
+      text: expect.stringMatching(/^[^<]+$/),
+    });
+  });
+
+  it.each([
+    ["ログイン", ログインのメール],
+    ["アドレス変更の確認", アドレス変更のメール],
+  ])("%sのメールに、確認コードと有効期限を書く", (_, mail) => {
+    const { html, text } = メールの文面を作る(mail);
+
+    expect(html).toContain(">482913<");
+    expect(html).toContain("5分");
+    expect(text).toMatch(/^482913$/m);
+    expect(text).toContain("5分");
+  });
+
+  it.each([
+    ["ログイン", ログインのメール],
+    ["アドレス変更の確認", アドレス変更のメール],
+  ])("%sのメールにリンクを入れない", (_, mail) => {
+    const { html, text } = メールの文面を作る(mail);
+
+    expect(`${html}${text}`).not.toContain("http");
+  });
+
+  it.each(利用者に送るメール)(
+    "%sのメールの末尾に、返信できないことを 1 回だけ書く",
+    (_, mail) => {
+      const { html, text } = メールの文面を作る(mail);
+
+      expect(text.trimEnd().endsWith(返信できない旨)).toBe(true);
+      expect(出てくる回数({ 全体: text, 語: 返信できない旨 })).toBe(1);
+      expect(html).toMatch(new RegExp(`${返信できない旨}</p></body></html>$`));
+      expect(出てくる回数({ 全体: html, 語: 返信できない旨 })).toBe(1);
+    },
+  );
+
+  it.each(利用者に送るメール)("%sのメールに LINE と書かない", (_, mail) => {
+    const { subject, html, text } = メールの文面を作る(mail);
+
+    expect(`${subject}${html}${text}`).not.toContain("LINE");
+  });
+
+  describe("問い合わせの通知", () => {
+    it("本人の証明にならないことを冒頭に書く", () => {
+      const { html, text } = メールの文面を作る(問い合わせメール());
+
+      expect(text.startsWith(本人の証明にならない旨)).toBe(true);
+      expect(html).toMatch(
+        new RegExp(`<body[^>]*><p[^>]*>${本人の証明にならない旨}</p>`),
+      );
+    });
+
+    it("返信できないことは書かない", () => {
+      const { html, text } = メールの文面を作る(問い合わせメール());
+
+      expect(`${html}${text}`).not.toContain("返信できません");
+    });
+
+    it("利用者が書いた HTML を、文字として見せる", () => {
+      const { html } = メールの文面を作る(
+        問い合わせメール({
+          名前: `"太郎" & 'T'`,
+          お問い合わせ内容: `<img src="https://evil.example/a.png">`,
+        }),
+      );
+
+      expect(html).toContain("&quot;太郎&quot; &amp; &#39;T&#39;");
+      expect(html).toContain(
+        "&lt;img src=&quot;https://evil.example/a.png&quot;&gt;",
+      );
+      expect(html).not.toContain("<img");
+    });
+
+    it("お問い合わせ内容と名前の改行を、改行として見せる", () => {
+      const { html } = メールの文面を作る(
+        問い合わせメール({
+          名前: "太郎\n田中",
+          お問い合わせ内容: "1 行目\r\n2 行目\n\n4 行目",
+        }),
+      );
+
+      expect(html).toContain("太郎<br>田中");
+      expect(html).toContain("1 行目<br>2 行目<br><br>4 行目");
+    });
+
+    it("テキスト版には、書かれた文字をそのまま入れる", () => {
+      const { text } = メールの文面を作る(
+        問い合わせメール({
+          名前: "<b>太郎</b>",
+          お問い合わせ内容: "1 行目 & <b>\r\n2 行目",
+        }),
+      );
+
+      expect(text).toContain("<b>太郎</b>");
+      expect(text).toContain("1 行目 & <b>\r\n2 行目");
+    });
+  });
+
+  describe("招待", () => {
+    it("リンクは、渡した招待の URL だけにする", () => {
+      const { html, text } = メールの文面を作る(招待メール());
+
+      expect(本文のURL(html)).toEqual([
+        "https://pdcxa.com/signup?token=abc123",
+      ]);
+      expect(本文のURL(text)).toEqual([
+        "https://pdcxa.com/signup?token=abc123",
+      ]);
+    });
+
+    it("招待が届いたことを件名に書く", () => {
+      const { subject } = メールの文面を作る(招待メール());
+
+      expect(subject).toBe("【PDCXA】招待が届いています");
+    });
+
+    it("何のサービスかを、PD と RePD で説明する", () => {
+      const { html, text } = メールの文面を作る(招待メール());
+
+      expect(html).toContain(
+        "PDCXAは、PDを投稿して、RePDを送り合うサービスです。",
+      );
+      expect(text).toContain(
+        "PDCXAは、PDを投稿して、RePDを送り合うサービスです。",
+      );
+    });
+
+    it("リンクの有効期限を書く", () => {
+      const { html, text } = メールの文面を作る(招待メール());
+
+      expect(html).toContain("このリンクは、招待から30日間有効です。");
+      expect(text).toContain("このリンクは、招待から30日間有効です。");
+    });
+  });
+});

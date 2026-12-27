@@ -1,8 +1,7 @@
 export type UserDetail = {
   id: string;
-  firstName: string | null;
-  lastName: string | null;
-  imageUrl: string;
+  displayName: string | null;
+  imageUrl: string | null;
   userName: string | null;
   badges: string[];
 };

@@ -23,6 +23,8 @@ import type {
   CreateGifPd503,
   CreateGifPdBody,
   CreateInvitation200,
+  CreateInvitation429,
+  CreateInvitation502,
   CreateInvitationBody,
   CreatePd201,
   CreatePd404,
@@ -34,6 +36,8 @@ import type {
   FetchBookmarkedPds200,
   FetchBookmarkedPdsParams,
   FetchFootprint200,
+  FetchMe200,
+  FetchMe404,
   FetchNotificationUnreadCount200,
   FetchNotifications200,
   FetchNotificationsParams,
@@ -56,7 +60,17 @@ import type {
   SearchUsers200Item,
   SearchUsers429,
   SearchUsers503,
-  SearchUsersParams
+  SearchUsersParams,
+  SendSupportRequestBody,
+  UpdateMe200,
+  UpdateMe400,
+  UpdateMe404,
+  UpdateMe409,
+  UpdateMeBody,
+  UpdateMyImage200,
+  UpdateMyImage400,
+  UpdateMyImage404,
+  UpdateMyImageBody
 } from './models';
 
 import { orvalFetch } from '../lib/orval-fetcher';
@@ -101,27 +115,136 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export type sendSupportRequestResponse204 = {
+  data: void
+  status: 204
+}
+
+export type sendSupportRequestResponse400 = {
+  data: void
+  status: 400
+}
+
+export type sendSupportRequestResponse429 = {
+  data: void
+  status: 429
+}
+
+export type sendSupportRequestResponseSuccess = (sendSupportRequestResponse204) & {
+  headers: Headers;
+};
+export type sendSupportRequestResponseError = (sendSupportRequestResponse400 | sendSupportRequestResponse429) & {
+  headers: Headers;
+};
+
+export type sendSupportRequestResponse = (sendSupportRequestResponseSuccess | sendSupportRequestResponseError)
+
+export const getSendSupportRequestUrl = () => {
+
+
+
+
+  return `/api/support/request`
+}
+
+export const sendSupportRequest = async (sendSupportRequestBody: SendSupportRequestBody, options?: Parameters<typeof orvalFetch>[1]): Promise<sendSupportRequestResponse> => {
+
+  return orvalFetch<sendSupportRequestResponse>(getSendSupportRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(sendSupportRequestBody)
+  }
+);}
+
+
+
+
+
+export const getSendSupportRequestMutationKey = () => ['sendSupportRequest'] as const;
+
+export const getSendSupportRequestMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendSupportRequest>>, TError,SendSupportRequestMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendSupportRequest>>, TError,SendSupportRequestMutationVariables, TContext> => {
+
+const mutationKey = getSendSupportRequestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendSupportRequest>>, SendSupportRequestMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  sendSupportRequest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendSupportRequestMutationResult = NonNullable<Awaited<ReturnType<typeof sendSupportRequest>>>
+    export type SendSupportRequestMutationBody = SendSupportRequestBody
+    export type SendSupportRequestMutationError = void
+    export type SendSupportRequestMutationVariables = {data: SendSupportRequestBody}
+
+    export const useSendSupportRequest = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendSupportRequest>>, TError,SendSupportRequestMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sendSupportRequest>>,
+        TError,
+        SendSupportRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendSupportRequestMutationOptions(options), queryClient);
+    }
+
 export type createInvitationResponse200 = {
   data: CreateInvitation200
   status: 200
 }
 
+export type createInvitationResponse400 = {
+  data: void
+  status: 400
+}
+
+export type createInvitationResponse429 = {
+  data: CreateInvitation429
+  status: 429
+}
+
+export type createInvitationResponse502 = {
+  data: CreateInvitation502
+  status: 502
+}
+
 export type createInvitationResponseSuccess = (createInvitationResponse200) & {
   headers: Headers;
 };
-;
+export type createInvitationResponseError = (createInvitationResponse400 | createInvitationResponse429 | createInvitationResponse502) & {
+  headers: Headers;
+};
 
-export type createInvitationResponse = (createInvitationResponseSuccess)
+export type createInvitationResponse = (createInvitationResponseSuccess | createInvitationResponseError)
 
 export const getCreateInvitationUrl = () => {
 
 
 
 
-  return `/invitation/create`
+  return `/api/invitation/create`
 }
 
-export const createInvitation = async (createInvitationBody?: CreateInvitationBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createInvitationResponse> => {
+export const createInvitation = async (createInvitationBody: CreateInvitationBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createInvitationResponse> => {
 
   return orvalFetch<createInvitationResponse>(getCreateInvitationUrl(),
   {
@@ -138,7 +261,7 @@ export const createInvitation = async (createInvitationBody?: CreateInvitationBo
 
 export const getCreateInvitationMutationKey = () => ['createInvitation'] as const;
 
-export const getCreateInvitationMutationOptions = <TError = unknown,
+export const getCreateInvitationMutationOptions = <TError = void | CreateInvitation429 | CreateInvitation502,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvitation>>, TError,CreateInvitationMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createInvitation>>, TError,CreateInvitationMutationVariables, TContext> => {
 
@@ -166,11 +289,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof createInvitation>>>
-    export type CreateInvitationMutationBody = CreateInvitationBody | undefined
-    export type CreateInvitationMutationError = unknown
-    export type CreateInvitationMutationVariables = {data?: CreateInvitationBody}
+    export type CreateInvitationMutationBody = CreateInvitationBody
+    export type CreateInvitationMutationError = void | CreateInvitation429 | CreateInvitation502
+    export type CreateInvitationMutationVariables = {data: CreateInvitationBody}
 
-    export const useCreateInvitation = <TError = unknown,
+    export const useCreateInvitation = <TError = void | CreateInvitation429 | CreateInvitation502,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvitation>>, TError,CreateInvitationMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createInvitation>>,
@@ -179,6 +302,310 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCreateInvitationMutationOptions(options), queryClient);
+    }
+
+export type fetchMeResponse200 = {
+  data: FetchMe200
+  status: 200
+}
+
+export type fetchMeResponse404 = {
+  data: FetchMe404
+  status: 404
+}
+
+export type fetchMeResponseSuccess = (fetchMeResponse200) & {
+  headers: Headers;
+};
+export type fetchMeResponseError = (fetchMeResponse404) & {
+  headers: Headers;
+};
+
+export type fetchMeResponse = (fetchMeResponseSuccess | fetchMeResponseError)
+
+export const getFetchMeUrl = () => {
+
+
+
+
+  return `/api/user/me`
+}
+
+export const fetchMe = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<fetchMeResponse> => {
+
+  return orvalFetch<fetchMeResponse>(getFetchMeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getFetchMeQueryKey = () => {
+    return [
+    `/api/user/me`
+    ] as const;
+    }
+
+
+export const getFetchMeQueryOptions = <TData = Awaited<ReturnType<typeof fetchMe>>, TError = FetchMe404>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFetchMeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof fetchMe>>> = ({ signal }) => fetchMe({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FetchMeQueryResult = NonNullable<Awaited<ReturnType<typeof fetchMe>>>
+export type FetchMeQueryError = FetchMe404
+
+
+export function useFetchMe<TData = Awaited<ReturnType<typeof fetchMe>>, TError = FetchMe404>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fetchMe>>,
+          TError,
+          Awaited<ReturnType<typeof fetchMe>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFetchMe<TData = Awaited<ReturnType<typeof fetchMe>>, TError = FetchMe404>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fetchMe>>,
+          TError,
+          Awaited<ReturnType<typeof fetchMe>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFetchMe<TData = Awaited<ReturnType<typeof fetchMe>>, TError = FetchMe404>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFetchMe<TData = Awaited<ReturnType<typeof fetchMe>>, TError = FetchMe404>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFetchMeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type updateMeResponse200 = {
+  data: UpdateMe200
+  status: 200
+}
+
+export type updateMeResponse400 = {
+  data: UpdateMe400
+  status: 400
+}
+
+export type updateMeResponse404 = {
+  data: UpdateMe404
+  status: 404
+}
+
+export type updateMeResponse409 = {
+  data: UpdateMe409
+  status: 409
+}
+
+export type updateMeResponseSuccess = (updateMeResponse200) & {
+  headers: Headers;
+};
+export type updateMeResponseError = (updateMeResponse400 | updateMeResponse404 | updateMeResponse409) & {
+  headers: Headers;
+};
+
+export type updateMeResponse = (updateMeResponseSuccess | updateMeResponseError)
+
+export const getUpdateMeUrl = () => {
+
+
+
+
+  return `/api/user/me`
+}
+
+export const updateMe = async (updateMeBody: UpdateMeBody, options?: Parameters<typeof orvalFetch>[1]): Promise<updateMeResponse> => {
+
+  return orvalFetch<updateMeResponse>(getUpdateMeUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateMeBody)
+  }
+);}
+
+
+
+
+
+export const getUpdateMeMutationKey = () => ['updateMe'] as const;
+
+export const getUpdateMeMutationOptions = <TError = UpdateMe400 | UpdateMe404 | UpdateMe409,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMe>>, UpdateMeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMe(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMeMutationResult = NonNullable<Awaited<ReturnType<typeof updateMe>>>
+    export type UpdateMeMutationBody = UpdateMeBody
+    export type UpdateMeMutationError = UpdateMe400 | UpdateMe404 | UpdateMe409
+    export type UpdateMeMutationVariables = {data: UpdateMeBody}
+
+    export const useUpdateMe = <TError = UpdateMe400 | UpdateMe404 | UpdateMe409,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateMe>>,
+        TError,
+        UpdateMeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMeMutationOptions(options), queryClient);
+    }
+
+export type updateMyImageResponse200 = {
+  data: UpdateMyImage200
+  status: 200
+}
+
+export type updateMyImageResponse400 = {
+  data: UpdateMyImage400
+  status: 400
+}
+
+export type updateMyImageResponse404 = {
+  data: UpdateMyImage404
+  status: 404
+}
+
+export type updateMyImageResponseSuccess = (updateMyImageResponse200) & {
+  headers: Headers;
+};
+export type updateMyImageResponseError = (updateMyImageResponse400 | updateMyImageResponse404) & {
+  headers: Headers;
+};
+
+export type updateMyImageResponse = (updateMyImageResponseSuccess | updateMyImageResponseError)
+
+export const getUpdateMyImageUrl = () => {
+
+
+
+
+  return `/api/user/me/image`
+}
+
+export const updateMyImage = async (updateMyImageBody: UpdateMyImageBody, options?: Parameters<typeof orvalFetch>[1]): Promise<updateMyImageResponse> => {
+    const formData = new FormData();
+formData.append(`image`, updateMyImageBody.image);
+
+  return orvalFetch<updateMyImageResponse>(getUpdateMyImageUrl(),
+  {
+    ...options,
+    method: 'PUT'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getUpdateMyImageMutationKey = () => ['updateMyImage'] as const;
+
+export const getUpdateMyImageMutationOptions = <TError = UpdateMyImage400 | UpdateMyImage404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyImage>>, TError,UpdateMyImageMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMyImage>>, TError,UpdateMyImageMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMyImageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMyImage>>, UpdateMyImageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMyImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMyImageMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyImage>>>
+    export type UpdateMyImageMutationBody = UpdateMyImageBody
+    export type UpdateMyImageMutationError = UpdateMyImage400 | UpdateMyImage404
+    export type UpdateMyImageMutationVariables = {data: UpdateMyImageBody}
+
+    export const useUpdateMyImage = <TError = UpdateMyImage400 | UpdateMyImage404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyImage>>, TError,UpdateMyImageMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateMyImage>>,
+        TError,
+        UpdateMyImageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMyImageMutationOptions(options), queryClient);
     }
 
 export type fetchUserDetailResponse200 = {
@@ -205,7 +632,7 @@ export const getFetchUserDetailUrl = (params: FetchUserDetailParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/user/detail?${stringifiedParams}` : `/user/detail`
+  return stringifiedParams.length > 0 ? `/api/user/detail?${stringifiedParams}` : `/api/user/detail`
 }
 
 export const fetchUserDetail = async (params: FetchUserDetailParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchUserDetailResponse> => {
@@ -225,7 +652,7 @@ export const fetchUserDetail = async (params: FetchUserDetailParams, options?: P
 
 export const getFetchUserDetailQueryKey = (params?: FetchUserDetailParams,) => {
     return [
-    `/user/detail`, ...(params ? [params] : [])
+    `/api/user/detail`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -318,7 +745,7 @@ export const getFetchUserDetailsUrl = (params?: FetchUserDetailsParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/user/details?${stringifiedParams}` : `/user/details`
+  return stringifiedParams.length > 0 ? `/api/user/details?${stringifiedParams}` : `/api/user/details`
 }
 
 export const fetchUserDetails = async (params?: FetchUserDetailsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchUserDetailsResponse> => {
@@ -338,7 +765,7 @@ export const fetchUserDetails = async (params?: FetchUserDetailsParams, options?
 
 export const getFetchUserDetailsQueryKey = (params?: FetchUserDetailsParams,) => {
     return [
-    `/user/details`, ...(params ? [params] : [])
+    `/api/user/details`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -443,7 +870,7 @@ export const getSearchUsersUrl = (params: SearchUsersParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/user/search?${stringifiedParams}` : `/user/search`
+  return stringifiedParams.length > 0 ? `/api/user/search?${stringifiedParams}` : `/api/user/search`
 }
 
 export const searchUsers = async (params: SearchUsersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<searchUsersResponse> => {
@@ -463,7 +890,7 @@ export const searchUsers = async (params: SearchUsersParams, options?: Parameter
 
 export const getSearchUsersQueryKey = (params?: SearchUsersParams,) => {
     return [
-    `/user/search`, ...(params ? [params] : [])
+    `/api/user/search`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -556,7 +983,7 @@ export const getFetchPdsUrl = (params?: FetchPdsParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/pd?${stringifiedParams}` : `/pd`
+  return stringifiedParams.length > 0 ? `/api/pd?${stringifiedParams}` : `/api/pd`
 }
 
 export const fetchPds = async (params?: FetchPdsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchPdsResponse> => {
@@ -576,7 +1003,7 @@ export const fetchPds = async (params?: FetchPdsParams, options?: Parameters<typ
 
 export const getFetchPdsQueryKey = (params?: FetchPdsParams,) => {
     return [
-    `/pd`, ...(params ? [params] : [])
+    `/api/pd`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -662,7 +1089,7 @@ export const getFetchWeeklyStatsUrl = () => {
 
 
 
-  return `/pd/stats/weekly`
+  return `/api/pd/stats/weekly`
 }
 
 export const fetchWeeklyStats = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<fetchWeeklyStatsResponse> => {
@@ -682,7 +1109,7 @@ export const fetchWeeklyStats = async ( options?: Parameters<typeof orvalFetch>[
 
 export const getFetchWeeklyStatsQueryKey = () => {
     return [
-    `/pd/stats/weekly`
+    `/api/pd/stats/weekly`
     ] as const;
     }
 
@@ -768,7 +1195,7 @@ export const getFetchFootprintUrl = () => {
 
 
 
-  return `/pd/stats/footprint`
+  return `/api/pd/stats/footprint`
 }
 
 export const fetchFootprint = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<fetchFootprintResponse> => {
@@ -788,7 +1215,7 @@ export const fetchFootprint = async ( options?: Parameters<typeof orvalFetch>[1]
 
 export const getFetchFootprintQueryKey = () => {
     return [
-    `/pd/stats/footprint`
+    `/api/pd/stats/footprint`
     ] as const;
     }
 
@@ -886,7 +1313,7 @@ export const getCreatePdUrl = () => {
 
 
 
-  return `/pd/create`
+  return `/api/pd/create`
 }
 
 export const createPd = async (createPdBody?: CreatePdBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createPdResponse> => {
@@ -997,7 +1424,7 @@ export const getCreateGifPdUrl = () => {
 
 
 
-  return `/pd/create-gif`
+  return `/api/pd/create-gif`
 }
 
 export const createGifPd = async (createGifPdBody?: CreateGifPdBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createGifPdResponse> => {
@@ -1096,7 +1523,7 @@ export const getMutatePdLikeUrl = () => {
 
 
 
-  return `/pd/like`
+  return `/api/pd/like`
 }
 
 export const mutatePdLike = async (mutatePdLikeBody?: MutatePdLikeBody, options?: Parameters<typeof orvalFetch>[1]): Promise<mutatePdLikeResponse> => {
@@ -1176,7 +1603,7 @@ export const getMutatePdBookmarkUrl = () => {
 
 
 
-  return `/pd/bookmark`
+  return `/api/pd/bookmark`
 }
 
 export const mutatePdBookmark = async (mutatePdBookmarkBody?: MutatePdBookmarkBody, options?: Parameters<typeof orvalFetch>[1]): Promise<mutatePdBookmarkResponse> => {
@@ -1263,7 +1690,7 @@ export const getFetchBookmarkedPdsUrl = (params?: FetchBookmarkedPdsParams,) => 
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/pd/bookmarks?${stringifiedParams}` : `/pd/bookmarks`
+  return stringifiedParams.length > 0 ? `/api/pd/bookmarks?${stringifiedParams}` : `/api/pd/bookmarks`
 }
 
 export const fetchBookmarkedPds = async (params?: FetchBookmarkedPdsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchBookmarkedPdsResponse> => {
@@ -1283,7 +1710,7 @@ export const fetchBookmarkedPds = async (params?: FetchBookmarkedPdsParams, opti
 
 export const getFetchBookmarkedPdsQueryKey = (params?: FetchBookmarkedPdsParams,) => {
     return [
-    `/pd/bookmarks`, ...(params ? [params] : [])
+    `/api/pd/bookmarks`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -1369,7 +1796,7 @@ export const getFetchPdImageUrl = (fileName: string,) => {
 
 
 
-  return `/pd/image/${fileName}`
+  return `/api/pd/image/${fileName}`
 }
 
 export const fetchPdImage = async (fileName: string, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchPdImageResponse> => {
@@ -1389,7 +1816,7 @@ export const fetchPdImage = async (fileName: string, options?: Parameters<typeof
 
 export const getFetchPdImageQueryKey = (fileName: string,) => {
     return [
-    `/pd/image/${fileName}`
+    `/api/pd/image/${fileName}`
     ] as const;
     }
 
@@ -1482,7 +1909,7 @@ export const getFetchRePdsUrl = (params: FetchRePdsParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/repd?${stringifiedParams}` : `/repd`
+  return stringifiedParams.length > 0 ? `/api/repd?${stringifiedParams}` : `/api/repd`
 }
 
 export const fetchRePds = async (params: FetchRePdsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchRePdsResponse> => {
@@ -1502,7 +1929,7 @@ export const fetchRePds = async (params: FetchRePdsParams, options?: Parameters<
 
 export const getFetchRePdsQueryKey = (params?: FetchRePdsParams,) => {
     return [
-    `/repd`, ...(params ? [params] : [])
+    `/api/repd`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -1595,7 +2022,7 @@ export const getCreateRePdUrl = () => {
 
 
 
-  return `/repd/create`
+  return `/api/repd/create`
 }
 
 export const createRePd = async (createRePdBody?: CreateRePdBody, options?: Parameters<typeof orvalFetch>[1]): Promise<createRePdResponse> => {
@@ -1675,7 +2102,7 @@ export const getMutateRePdLikeUrl = () => {
 
 
 
-  return `/repd/like`
+  return `/api/repd/like`
 }
 
 export const mutateRePdLike = async (mutateRePdLikeBody?: MutateRePdLikeBody, options?: Parameters<typeof orvalFetch>[1]): Promise<mutateRePdLikeResponse> => {
@@ -1755,7 +2182,7 @@ export const getFetchNotificationUnreadCountUrl = () => {
 
 
 
-  return `/notifications/unread-count`
+  return `/api/notifications/unread-count`
 }
 
 export const fetchNotificationUnreadCount = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<fetchNotificationUnreadCountResponse> => {
@@ -1775,7 +2202,7 @@ export const fetchNotificationUnreadCount = async ( options?: Parameters<typeof 
 
 export const getFetchNotificationUnreadCountQueryKey = () => {
     return [
-    `/notifications/unread-count`
+    `/api/notifications/unread-count`
     ] as const;
     }
 
@@ -1868,7 +2295,7 @@ export const getFetchNotificationsUrl = (params?: FetchNotificationsParams,) => 
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/notifications?${stringifiedParams}` : `/notifications`
+  return stringifiedParams.length > 0 ? `/api/notifications?${stringifiedParams}` : `/api/notifications`
 }
 
 export const fetchNotifications = async (params?: FetchNotificationsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<fetchNotificationsResponse> => {
@@ -1888,7 +2315,7 @@ export const fetchNotifications = async (params?: FetchNotificationsParams, opti
 
 export const getFetchNotificationsQueryKey = (params?: FetchNotificationsParams,) => {
     return [
-    `/notifications`, ...(params ? [params] : [])
+    `/api/notifications`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -1974,7 +2401,7 @@ export const getMarkNotificationsSeenUrl = () => {
 
 
 
-  return `/notifications/seen`
+  return `/api/notifications/seen`
 }
 
 export const markNotificationsSeen = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<markNotificationsSeenResponse> => {

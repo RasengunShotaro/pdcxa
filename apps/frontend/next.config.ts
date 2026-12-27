@@ -2,14 +2,17 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
-  env: {
-    NEXT_PUBLIC_API_URL: process.env.BASE_URL ?? "",
-  },
+  rewrites: async () =>
+    process.env.NODE_ENV === "development"
+      ? [
+          {
+            source: "/api/:path*",
+            destination: "http://localhost:8787/api/:path*",
+          },
+        ]
+      : [],
   experimental: {
     optimizePackageImports: [
-      "@clerk/nextjs",
-      "@clerk/localizations",
-      "@clerk/backend",
       "lucide-react",
       "@radix-ui/react-avatar",
       "@radix-ui/react-dropdown-menu",

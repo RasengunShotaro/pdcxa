@@ -47,19 +47,20 @@ export const 開発用のタイムラインのハンドラ = [
     return HttpResponse.json(
       開発用の投稿者たち
         .filter(({ id }) => id !== MOCK_USER_ID)
-        .filter(({ userName, firstName, lastName }) =>
-          [userName, `${lastName}${firstName}`, `${firstName}${lastName}`].some(
+        .filter(({ userName, displayName }) => {
+          const 名前 = displayName.split(" ");
+          return [userName, 名前.join(""), 名前.toReversed().join("")].some(
             (text) => text.includes(q),
-          ),
-        )
-        .map((author) => ({ ...author, imageUrl: "" })),
+          );
+        })
+        .map((author) => ({ ...author, imageUrl: null })),
     );
   }),
   http.get("*/user/details", () =>
     HttpResponse.json(
       開発用の投稿者たち.map((author) => ({
         ...author,
-        imageUrl: "",
+        imageUrl: null,
         badges: author.id === "user_2abc" ? ["originator"] : [],
       })),
     ),

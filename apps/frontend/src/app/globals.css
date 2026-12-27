@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@clerk/themes/shadcn.css";
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant legacy (&:is(.legacy *));
@@ -246,10 +245,6 @@
   [role="button"]:not([disabled]) {
     cursor: pointer;
   }
-}
-
-.cl-modalBackdrop {
-  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

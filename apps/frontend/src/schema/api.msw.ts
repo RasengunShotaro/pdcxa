@@ -19,6 +19,7 @@ import type {
   CreateRePdBody,
   FetchBookmarkedPds200,
   FetchFootprint200,
+  FetchMe200,
   FetchNotificationUnreadCount200,
   FetchNotifications200,
   FetchPds200,
@@ -33,17 +34,28 @@ import type {
   MutatePdLikeBody,
   MutateRePdLike201,
   MutateRePdLikeBody,
-  SearchUsers200Item
+  SearchUsers200Item,
+  SendSupportRequestBody,
+  UpdateMe200,
+  UpdateMeBody,
+  UpdateMyImage200,
+  UpdateMyImageBody
 } from './models';
 
 
 export const getCreateInvitationResponseMock = (): CreateInvitation200 => ({"message":"招待を作成しました"})
 
-export const getFetchUserDetailResponseMock = (): FetchUserDetail200 => ({"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro","badges":["originator"]})
+export const getFetchMeResponseMock = (): FetchMe200 => ({"id":"user_2abc","displayName":"太郎 田中","imageUrl":"/api/avatar/0123456789abcdef0123456789abcdef.jpg","userName":"taro","email":"taro@example.com"})
 
-export const getFetchUserDetailsResponseMock = (): FetchUserDetails200Item[] => ([{"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro","badges":["originator"]}])
+export const getUpdateMeResponseMock = (): UpdateMe200 => ({"id":"user_2abc","displayName":"太郎 田中","imageUrl":"/api/avatar/0123456789abcdef0123456789abcdef.jpg","userName":"taro","email":"taro@example.com"})
 
-export const getSearchUsersResponseMock = (): SearchUsers200Item[] => ([{"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro"}])
+export const getUpdateMyImageResponseMock = (): UpdateMyImage200 => ({"imageUrl":"/api/avatar/0123456789abcdef0123456789abcdef.jpg"})
+
+export const getFetchUserDetailResponseMock = (): FetchUserDetail200 => ({"id":"user_2abc","displayName":"太郎 田中","imageUrl":"/api/avatar/0f3c.jpg","userName":"taro","badges":["originator"]})
+
+export const getFetchUserDetailsResponseMock = (): FetchUserDetails200Item[] => ([{"id":"user_2abc","displayName":"太郎 田中","imageUrl":"/api/avatar/0f3c.jpg","userName":"taro","badges":["originator"]}])
+
+export const getSearchUsersResponseMock = (): SearchUsers200Item[] => ([{"id":"user_2abc","displayName":"太郎 田中","imageUrl":"/api/avatar/0f3c.jpg","userName":"taro"}])
 
 export const getFetchPdsResponseMock = (): FetchPds200 => ({"items":[{"isMyPd":false,"isBookmarked":false,"quoteCount":0,"quotedPd":null,"likeCount":3,"replyCount":1,"likes":[{"userId":"user_2abc"}],"id":"0190d2c0-0000-7000-8000-000000000001","content":"今日学んだことを共有します","createdAt":"2026-06-24T00:00:00.000Z","userId":"user_2abc","imageFileName":null,"mentions":[{"handle":"taro","userId":"user_2def"}]}]})
 
@@ -77,13 +89,23 @@ export const getMutateRePdLikeResponseMock = (): MutateRePdLike201 => ({"message
 
 export const getFetchNotificationUnreadCountResponseMock = (): FetchNotificationUnreadCount200 => ({"count":3})
 
-export const getFetchNotificationsResponseMock = (): FetchNotifications200 => ({"items":[{"kind":"pdLike","actor":{"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro"},"pdId":"0190d2c0-0000-7000-8000-000000000001","rePdId":null,"excerpt":"今日学んだことを共有します","createdAt":"2026-06-24T00:00:00.000Z"}]})
+export const getFetchNotificationsResponseMock = (): FetchNotifications200 => ({"items":[{"kind":"pdLike","actor":{"id":"user_2abc","displayName":"太郎 田中","imageUrl":"/api/avatar/0f3c.jpg","userName":"taro"},"pdId":"0190d2c0-0000-7000-8000-000000000001","rePdId":null,"excerpt":"今日学んだことを共有します","createdAt":"2026-06-24T00:00:00.000Z"}]})
 
 export const getMarkNotificationsSeenResponseMock = (): MarkNotificationsSeen200 => ({"ok":true})
 
 
+export const getSendSupportRequestMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SendSupportRequestBody>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, SendSupportRequestBody>('*/api/support/request', async (info: Parameters<HttpResponseResolver<PathParams, SendSupportRequestBody>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
 export const getCreateInvitationMockHandler = (overrideResponse?: CreateInvitation200 | ((info: Parameters<HttpResponseResolver<PathParams, CreateInvitationBody>>[0]) => Promise<CreateInvitation200> | CreateInvitation200), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, CreateInvitationBody>('*/invitation/create', async (info: Parameters<HttpResponseResolver<PathParams, CreateInvitationBody>>[0]) => {
+  return http.post<PathParams, CreateInvitationBody>('*/api/invitation/create', async (info: Parameters<HttpResponseResolver<PathParams, CreateInvitationBody>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -94,8 +116,44 @@ export const getCreateInvitationMockHandler = (overrideResponse?: CreateInvitati
   }, options)
 }
 
+export const getFetchMeMockHandler = (overrideResponse?: FetchMe200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FetchMe200> | FetchMe200), options?: RequestHandlerOptions) => {
+  return http.get('*/api/user/me', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getFetchMeResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getUpdateMeMockHandler = (overrideResponse?: UpdateMe200 | ((info: Parameters<HttpResponseResolver<PathParams, UpdateMeBody>>[0]) => Promise<UpdateMe200> | UpdateMe200), options?: RequestHandlerOptions) => {
+  return http.patch<PathParams, UpdateMeBody>('*/api/user/me', async (info: Parameters<HttpResponseResolver<PathParams, UpdateMeBody>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getUpdateMeResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getUpdateMyImageMockHandler = (overrideResponse?: UpdateMyImage200 | ((info: Parameters<HttpResponseResolver<PathParams, UpdateMyImageBody>>[0]) => Promise<UpdateMyImage200> | UpdateMyImage200), options?: RequestHandlerOptions) => {
+  return http.put<PathParams, UpdateMyImageBody>('*/api/user/me/image', async (info: Parameters<HttpResponseResolver<PathParams, UpdateMyImageBody>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getUpdateMyImageResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
 export const getFetchUserDetailMockHandler = (overrideResponse?: FetchUserDetail200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FetchUserDetail200> | FetchUserDetail200), options?: RequestHandlerOptions) => {
-  return http.get('*/user/detail', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/api/user/detail', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -107,7 +165,7 @@ export const getFetchUserDetailMockHandler = (overrideResponse?: FetchUserDetail
 }
 
 export const getFetchUserDetailsMockHandler = (overrideResponse?: FetchUserDetails200Item[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FetchUserDetails200Item[]> | FetchUserDetails200Item[]), options?: RequestHandlerOptions) => {
-  return http.get('*/user/details', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/api/user/details', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -119,7 +177,7 @@ export const getFetchUserDetailsMockHandler = (overrideResponse?: FetchUserDetai
 }
 
 export const getSearchUsersMockHandler = (overrideResponse?: SearchUsers200Item[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SearchUsers200Item[]> | SearchUsers200Item[]), options?: RequestHandlerOptions) => {
-  return http.get('*/user/search', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/api/user/search', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -131,7 +189,7 @@ export const getSearchUsersMockHandler = (overrideResponse?: SearchUsers200Item[
 }
 
 export const getFetchPdsMockHandler = (overrideResponse?: FetchPds200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FetchPds200> | FetchPds200), options?: RequestHandlerOptions) => {
-  return http.get('*/pd', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/api/pd', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -143,7 +201,7 @@ export const getFetchPdsMockHandler = (overrideResponse?: FetchPds200 | ((info: 
 }
 
 export const getFetchWeeklyStatsMockHandler = (overrideResponse?: FetchWeeklyStats200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FetchWeeklyStats200> | FetchWeeklyStats200), options?: RequestHandlerOptions) => {
-  return http.get('*/pd/stats/weekly', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/api/pd/stats/weekly', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -155,7 +213,7 @@ export const getFetchWeeklyStatsMockHandler = (overrideResponse?: FetchWeeklySta
 }
 
 export const getFetchFootprintMockHandler = (overrideResponse?: FetchFootprint200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FetchFootprint200> | FetchFootprint200), options?: RequestHandlerOptions) => {
-  return http.get('*/pd/stats/footprint', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/api/pd/stats/footprint', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -167,7 +225,7 @@ export const getFetchFootprintMockHandler = (overrideResponse?: FetchFootprint20
 }
 
 export const getCreatePdMockHandler = (overrideResponse?: CreatePd201 | ((info: Parameters<HttpResponseResolver<PathParams, CreatePdBody>>[0]) => Promise<CreatePd201> | CreatePd201), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, CreatePdBody>('*/pd/create', async (info: Parameters<HttpResponseResolver<PathParams, CreatePdBody>>[0]) => {
+  return http.post<PathParams, CreatePdBody>('*/api/pd/create', async (info: Parameters<HttpResponseResolver<PathParams, CreatePdBody>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -179,7 +237,7 @@ export const getCreatePdMockHandler = (overrideResponse?: CreatePd201 | ((info: 
 }
 
 export const getCreateGifPdMockHandler = (overrideResponse?: CreateGifPd201 | ((info: Parameters<HttpResponseResolver<PathParams, CreateGifPdBody>>[0]) => Promise<CreateGifPd201> | CreateGifPd201), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, CreateGifPdBody>('*/pd/create-gif', async (info: Parameters<HttpResponseResolver<PathParams, CreateGifPdBody>>[0]) => {
+  return http.post<PathParams, CreateGifPdBody>('*/api/pd/create-gif', async (info: Parameters<HttpResponseResolver<PathParams, CreateGifPdBody>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -191,7 +249,7 @@ export const getCreateGifPdMockHandler = (overrideResponse?: CreateGifPd201 | ((
 }
 
 export const getMutatePdLikeMockHandler = (overrideResponse?: MutatePdLike201 | ((info: Parameters<HttpResponseResolver<PathParams, MutatePdLikeBody>>[0]) => Promise<MutatePdLike201> | MutatePdLike201), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, MutatePdLikeBody>('*/pd/like', async (info: Parameters<HttpResponseResolver<PathParams, MutatePdLikeBody>>[0]) => {
+  return http.put<PathParams, MutatePdLikeBody>('*/api/pd/like', async (info: Parameters<HttpResponseResolver<PathParams, MutatePdLikeBody>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -203,7 +261,7 @@ export const getMutatePdLikeMockHandler = (overrideResponse?: MutatePdLike201 | 
 }
 
 export const getMutatePdBookmarkMockHandler = (overrideResponse?: MutatePdBookmark200 | ((info: Parameters<HttpResponseResolver<PathParams, MutatePdBookmarkBody>>[0]) => Promise<MutatePdBookmark200> | MutatePdBookmark200), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, MutatePdBookmarkBody>('*/pd/bookmark', async (info: Parameters<HttpResponseResolver<PathParams, MutatePdBookmarkBody>>[0]) => {
+  return http.put<PathParams, MutatePdBookmarkBody>('*/api/pd/bookmark', async (info: Parameters<HttpResponseResolver<PathParams, MutatePdBookmarkBody>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -215,7 +273,7 @@ export const getMutatePdBookmarkMockHandler = (overrideResponse?: MutatePdBookma
 }
 
 export const getFetchBookmarkedPdsMockHandler = (overrideResponse?: FetchBookmarkedPds200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FetchBookmarkedPds200> | FetchBookmarkedPds200), options?: RequestHandlerOptions) => {
-  return http.get('*/pd/bookmarks', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/api/pd/bookmarks', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -227,7 +285,7 @@ export const getFetchBookmarkedPdsMockHandler = (overrideResponse?: FetchBookmar
 }
 
 export const getFetchPdImageMockHandler = (overrideResponse?: Blob | ((info: Parameters<HttpResponseResolver<{ fileName: string }>>[0]) => Promise<Blob> | Blob), options?: RequestHandlerOptions) => {
-  return http.get<{ fileName: string }>('*/pd/image/:fileName', async (info: Parameters<HttpResponseResolver<{ fileName: string }>>[0]) => {
+  return http.get<{ fileName: string }>('*/api/pd/image/:fileName', async (info: Parameters<HttpResponseResolver<{ fileName: string }>>[0]) => {
 
   const binaryBody = overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
@@ -240,7 +298,7 @@ export const getFetchPdImageMockHandler = (overrideResponse?: Blob | ((info: Par
 }
 
 export const getFetchRePdsMockHandler = (overrideResponse?: FetchRePds200Item[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FetchRePds200Item[]> | FetchRePds200Item[]), options?: RequestHandlerOptions) => {
-  return http.get('*/repd', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/api/repd', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -252,7 +310,7 @@ export const getFetchRePdsMockHandler = (overrideResponse?: FetchRePds200Item[] 
 }
 
 export const getCreateRePdMockHandler = (overrideResponse?: CreateRePd201 | ((info: Parameters<HttpResponseResolver<PathParams, CreateRePdBody>>[0]) => Promise<CreateRePd201> | CreateRePd201), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, CreateRePdBody>('*/repd/create', async (info: Parameters<HttpResponseResolver<PathParams, CreateRePdBody>>[0]) => {
+  return http.post<PathParams, CreateRePdBody>('*/api/repd/create', async (info: Parameters<HttpResponseResolver<PathParams, CreateRePdBody>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -264,7 +322,7 @@ export const getCreateRePdMockHandler = (overrideResponse?: CreateRePd201 | ((in
 }
 
 export const getMutateRePdLikeMockHandler = (overrideResponse?: MutateRePdLike201 | ((info: Parameters<HttpResponseResolver<PathParams, MutateRePdLikeBody>>[0]) => Promise<MutateRePdLike201> | MutateRePdLike201), options?: RequestHandlerOptions) => {
-  return http.put<PathParams, MutateRePdLikeBody>('*/repd/like', async (info: Parameters<HttpResponseResolver<PathParams, MutateRePdLikeBody>>[0]) => {
+  return http.put<PathParams, MutateRePdLikeBody>('*/api/repd/like', async (info: Parameters<HttpResponseResolver<PathParams, MutateRePdLikeBody>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -276,7 +334,7 @@ export const getMutateRePdLikeMockHandler = (overrideResponse?: MutateRePdLike20
 }
 
 export const getFetchNotificationUnreadCountMockHandler = (overrideResponse?: FetchNotificationUnreadCount200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FetchNotificationUnreadCount200> | FetchNotificationUnreadCount200), options?: RequestHandlerOptions) => {
-  return http.get('*/notifications/unread-count', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/api/notifications/unread-count', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -288,7 +346,7 @@ export const getFetchNotificationUnreadCountMockHandler = (overrideResponse?: Fe
 }
 
 export const getFetchNotificationsMockHandler = (overrideResponse?: FetchNotifications200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FetchNotifications200> | FetchNotifications200), options?: RequestHandlerOptions) => {
-  return http.get('*/notifications', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.get('*/api/notifications', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -300,7 +358,7 @@ export const getFetchNotificationsMockHandler = (overrideResponse?: FetchNotific
 }
 
 export const getMarkNotificationsSeenMockHandler = (overrideResponse?: MarkNotificationsSeen200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<MarkNotificationsSeen200> | MarkNotificationsSeen200), options?: RequestHandlerOptions) => {
-  return http.post('*/notifications/seen', async (info: Parameters<HttpResponseResolver>[0]) => {
+  return http.post('*/api/notifications/seen', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
@@ -311,7 +369,11 @@ export const getMarkNotificationsSeenMockHandler = (overrideResponse?: MarkNotif
   }, options)
 }
 export const getPdcxaApiMock = () => [
+  getSendSupportRequestMockHandler(),
   getCreateInvitationMockHandler(),
+  getFetchMeMockHandler(),
+  getUpdateMeMockHandler(),
+  getUpdateMyImageMockHandler(),
   getFetchUserDetailMockHandler(),
   getFetchUserDetailsMockHandler(),
   getSearchUsersMockHandler(),

@@ -29,9 +29,8 @@ const rawPd = (overrides: {
 const USERS = [
   {
     id: "u-taro",
-    firstName: "太郎",
-    lastName: "山田",
-    imageUrl: "",
+    displayName: "太郎 山田",
+    imageUrl: null,
     userName: "taro",
     badges: ["originator"],
   },
@@ -87,6 +86,7 @@ export const Populated: Story = {
     ).toBeInTheDocument();
     expect(canvas.getByText("@taro")).toBeInTheDocument();
     expect(canvas.getByText("もう一件の投稿")).toBeInTheDocument();
+    expect(canvas.getByText("太")).toBeInTheDocument();
   },
 };
 

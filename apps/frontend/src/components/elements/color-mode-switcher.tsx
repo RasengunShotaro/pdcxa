@@ -19,22 +19,15 @@ const THEME_OPTIONS = [
 ] as const;
 
 export const ColorModeSwitcher = () => {
-  const { setTheme, theme, resolvedTheme } = useTheme();
-  const isLegacy = theme === "legacy";
-  const isDark =
-    theme === "dark" || (theme === "system" && resolvedTheme === "dark");
+  const { setTheme, theme } = useTheme();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost">
-          {isLegacy ? (
-            <Landmark className="h-[1.2rem] w-[1.2rem]" />
-          ) : isDark ? (
-            <Moon className="h-[1.2rem] w-[1.2rem]" />
-          ) : (
-            <Sun className="h-[1.2rem] w-[1.2rem]" />
-          )}
+          <Sun className="h-[1.2rem] w-[1.2rem] dark:hidden legacy:hidden" />
+          <Moon className="hidden h-[1.2rem] w-[1.2rem] dark:block" />
+          <Landmark className="hidden h-[1.2rem] w-[1.2rem] legacy:block" />
           <span className="sr-only">テーマを切り替える</span>
         </Button>
       </DropdownMenuTrigger>

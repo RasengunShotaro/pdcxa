@@ -2,10 +2,9 @@
 export type FetchNotifications200ItemsItemActor = {
   id: string;
   /** @nullable */
-  firstName: string | null;
+  displayName: string | null;
   /** @nullable */
-  lastName: string | null;
-  imageUrl: string;
+  imageUrl: string | null;
   /** @nullable */
   userName: string | null;
 };

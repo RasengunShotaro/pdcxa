@@ -12,14 +12,14 @@ import {
 describe("pdDetailQueryKey", () => {
   it("PD 取得エンドポイントのキーに詳細マーカーを付ける", () => {
     expect(pdDetailQueryKey({ pdId: "p1" })).toEqual([
-      "/pd",
+      "/api/pd",
       { pdId: "p1" },
       "詳細",
     ]);
   });
 
   it("引数なしでもホーム用の安定したキーになる", () => {
-    expect(pdDetailQueryKey()).toEqual(["/pd", {}, "詳細"]);
+    expect(pdDetailQueryKey()).toEqual(["/api/pd", {}, "詳細"]);
   });
 
   it("ホーム取得側の undefined 揃いの引数と楽観更新側の引数なしが同一キャッシュを指す", () => {
@@ -45,13 +45,17 @@ describe("bookmarkedPdsQueryKey", () => {
 
 describe("rePdDetailQueryKey", () => {
   it("RePD 取得エンドポイントのキーに詳細マーカーを付ける", () => {
-    expect(rePdDetailQueryKey("p1")).toEqual(["/repd", { pdId: "p1" }, "詳細"]);
+    expect(rePdDetailQueryKey("p1")).toEqual([
+      "/api/repd",
+      { pdId: "p1" },
+      "詳細",
+    ]);
   });
 });
 
 describe("weeklyStatsQueryKey", () => {
   it("週次統計エンドポイントのキーを返す", () => {
-    expect(weeklyStatsQueryKey()).toEqual(["/pd/stats/weekly"]);
+    expect(weeklyStatsQueryKey()).toEqual(["/api/pd/stats/weekly"]);
   });
 });
 

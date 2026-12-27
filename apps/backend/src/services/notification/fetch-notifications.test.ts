@@ -22,9 +22,8 @@ const ユーザー = (
   overrides: Partial<UserDetail> = {},
 ): UserDetail => ({
   id,
-  firstName: "太郎",
-  lastName: "田中",
-  imageUrl: "https://example.com/a.png",
+  displayName: "太郎 田中",
+  imageUrl: "/api/avatar/a.jpg",
   userName: "taro",
   badges: [],
   ...overrides,
@@ -49,9 +48,8 @@ describe("通知にユーザーを反映する", () => {
 
     expect(result[0].actor).toEqual({
       id: "missing",
-      firstName: null,
-      lastName: null,
-      imageUrl: "",
+      displayName: null,
+      imageUrl: null,
       userName: null,
       badges: [],
     });

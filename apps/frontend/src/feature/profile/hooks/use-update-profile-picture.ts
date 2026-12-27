@@ -11,8 +11,8 @@ export const useUpdateProfilePicture = (): UpdateProfilePicture => {
   const refreshUserDisplay = useRefreshUserDisplay();
 
   return {
-    updateProfilePicture: async (file) => {
-      await updateProfilePicture(file);
+    updateProfilePicture: async (image) => {
+      await updateProfilePicture(image);
       await refreshUserDisplay();
     },
   };

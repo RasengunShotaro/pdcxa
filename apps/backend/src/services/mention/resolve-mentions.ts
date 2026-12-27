@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { MentionTargetsUnavailableError } from "#/domain/errors";
 import {
   type Mention,
   本文からメンションのIDを取り出す,
@@ -13,7 +14,13 @@ export const 本文のメンション先を決める = (content: string) =>
     }
 
     const directory = yield* UserDirectory;
-    const users = yield* directory.ユーザー名一覧で取得する(handles);
+    const users = yield* directory
+      .ユーザー名一覧で取得する(handles)
+      .pipe(
+        Effect.mapError(
+          ({ message }) => new MentionTargetsUnavailableError({ message }),
+        ),
+      );
 
     return users.flatMap((user): Mention[] => {
       const handle = user.userName?.toLowerCase();

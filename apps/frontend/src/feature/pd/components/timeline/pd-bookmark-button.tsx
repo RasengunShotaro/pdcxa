@@ -17,13 +17,14 @@ interface PdBookmarkButtonProps {
 }
 
 export function PdBookmarkButton({ pd }: PdBookmarkButtonProps) {
-  const { isBookmarked, toggleBookmark } = usePdBookmark({ pd });
+  const { isBookmarked, canToggle, toggleBookmark } = usePdBookmark({ pd });
 
   return (
     <Button
       aria-label={isBookmarked ? "保存を外す" : "保存する"}
       aria-pressed={isBookmarked}
       className={PD_ACTION_CLASS}
+      disabled={!canToggle}
       onClick={toggleBookmark}
       title={isBookmarked ? "保存を外す" : "保存する"}
       type="button"

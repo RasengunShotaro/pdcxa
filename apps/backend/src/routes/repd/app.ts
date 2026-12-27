@@ -1,7 +1,6 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { Effect } from "effect";
 import { AuthContext } from "#/domain/auth/principal";
-import { ClerkClientPort } from "#/domain/clerk/client";
 import { runtime } from "#/infrastructure/runtime";
 import { RePDを作成する } from "#/services/repd/create-repd";
 import { RePD一覧を取得する } from "#/services/repd/fetch-repds";
@@ -89,7 +88,7 @@ export const rePdApp = new OpenAPIHono()
     return runtime.runPromise(
       RePDを作成する({ pdId, content }).pipe(
         Effect.map(() => c.json({ message: "RePDが作成されました" }, 201)),
-        Effect.catchTag("ClerkError", (error) =>
+        Effect.catchTag("MentionTargetsUnavailableError", (error) =>
           Effect.logError(error.message).pipe(
             Effect.as(
               c.json(
@@ -100,7 +99,6 @@ export const rePdApp = new OpenAPIHono()
           ),
         ),
         Effect.tapError((error) => Effect.logError(error.message)),
-        Effect.provideService(ClerkClientPort, c.get("clerk")),
         Effect.provideService(AuthContext, { userId: c.get("userId") }),
       ),
     );

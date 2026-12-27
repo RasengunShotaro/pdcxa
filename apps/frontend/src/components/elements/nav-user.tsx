@@ -13,19 +13,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { avatarInitials } from "@/feature/pd/components/timeline/avatar-initials";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
-import { useSignOut } from "@/lib/auth/use-sign-out";
+import { useSignOutWithNotice } from "@/lib/auth/use-sign-out";
 import { useAppSheets } from "./app-sheets";
 import styles from "./app-shell.module.css";
 
 export function NavUser() {
   const { user } = useCurrentUser();
-  const { signOut } = useSignOut();
+  const { signOut } = useSignOutWithNotice();
   const { openSheet } = useAppSheets();
 
-  const displayName = user?.fullName ?? "ユーザー";
+  const displayName = user?.displayName ?? "ユーザー";
   const avatar = (
     <Avatar className="size-8 shrink-0">
-      <AvatarImage alt="" src={user?.imageUrl} />
+      <AvatarImage alt="" src={user?.imageUrl ?? undefined} />
       <AvatarFallback className="bg-brand-soft text-xs font-bold text-ink">
         {avatarInitials(displayName)}
       </AvatarFallback>

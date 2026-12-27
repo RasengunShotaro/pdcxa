@@ -64,8 +64,7 @@ describe("RePdを詳細化する", () => {
     const userDetails = [
       UserDetailMother({
         id: "user-1",
-        firstName: "花子",
-        lastName: "鈴木",
+        displayName: "花子 鈴木",
         userName: "hanako",
         imageUrl: "https://example.com/hanako.jpg",
       }),
@@ -105,8 +104,7 @@ describe("RePdを詳細化する", () => {
       UserDetailMother({ id: "user-1" }),
       UserDetailMother({
         id: "user-2",
-        firstName: "次郎",
-        lastName: "佐藤",
+        displayName: "次郎 佐藤",
         userName: "jiro",
         imageUrl: "https://example.com/jiro.jpg",
       }),

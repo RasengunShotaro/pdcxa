@@ -21,24 +21,26 @@ bun install
 
 ### 3. 環境変数の設定
 
-以下の環境変数を設定してください：
+`apps/backend/.env` に、以下の環境変数を設定してください。どれかが無いと、API は足りない名前をログに残して 500 を返します。
 
 ```env
-# Clerk認証
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_publishable_key
-CLERK_PUBLISHABLE_KEY=your_publishable_key
-CLERK_SECRET_KEY=your_secret_key
-
 # データベース
 DATABASE_URL=your_neon_database_url
 
-# ログインページのカスタムエンドポイント、リダイレクト先
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/signin
-NEXT_PUBLIC_CLERK_SIGN_IN_FORCE_REDIRECT_URL=/
+# 画面の URL（ログインの cookie、パスキー、メールのリンクに使う）
+APP_URL=http://localhost:3000
 
-# バックエンドのURL
-BASE_URL=your_backend_url
+# ログインの署名に使う 32 文字以上の乱数（openssl rand -base64 32 で作る）
+BETTER_AUTH_SECRET=your_random_secret
+
+# メールの送信（Resend）
+RESEND_API_KEY=your_resend_api_key
+
+# ログインできない方からの問い合わせの通知先
+SUPPORT_NOTIFY_ADDRESS=your_notify_address
 ```
+
+dev と本番の `APP_URL` は `apps/backend/wrangler.jsonc` の `vars` にあります。残りは Worker の secret に登録します（`bunx wrangler secret put <名前>`、dev は `--env dev` を付ける）。
 
 ### 4. データベースのマイグレーション
 

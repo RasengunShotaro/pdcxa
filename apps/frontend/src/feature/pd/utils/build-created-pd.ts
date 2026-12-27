@@ -10,9 +10,6 @@ export const 作成したPDを詳細化する = ({
   user: AuthUser | null;
   quotedFrom?: QuotedPd;
 }): Pd => {
-  const userFullName =
-    user?.fullName ?? `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim();
-
   return {
     ...created,
     mentions: created.mentions.map((mention) => ({
@@ -29,7 +26,7 @@ export const 作成したPDを詳細化する = ({
         : null,
     userDetail: {
       id: user?.id ?? created.userId,
-      userFullName,
+      userFullName: user?.displayName ?? "",
       imageUrl: user?.imageUrl ?? "",
       userName: user?.userName ?? "",
       badges: [],

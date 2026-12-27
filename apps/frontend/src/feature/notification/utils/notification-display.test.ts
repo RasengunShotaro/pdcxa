@@ -10,8 +10,7 @@ const actor = (
   overrides: Partial<NotificationActor> = {},
 ): NotificationActor => ({
   id: "user_1",
-  firstName: "太郎",
-  lastName: "田中",
+  displayName: "太郎 田中",
   imageUrl: "https://example.com/a.png",
   userName: "taro",
   ...overrides,
@@ -35,17 +34,13 @@ describe("行為者の表示名", () => {
   });
 
   it("姓名が無ければ @userName を返す", () => {
-    expect(行為者の表示名(actor({ firstName: null, lastName: null }))).toBe(
-      "@taro",
-    );
+    expect(行為者の表示名(actor({ displayName: null }))).toBe("@taro");
   });
 
   it("姓名も userName も無ければ退会したユーザーを返す", () => {
-    expect(
-      行為者の表示名(
-        actor({ firstName: null, lastName: null, userName: null }),
-      ),
-    ).toBe("退会したユーザー");
+    expect(行為者の表示名(actor({ displayName: null, userName: null }))).toBe(
+      "退会したユーザー",
+    );
   });
 });
 

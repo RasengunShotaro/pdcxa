@@ -40,24 +40,21 @@ const populatedStats = {
 const userDetails = [
   {
     id: "u1",
-    firstName: "太郎",
-    lastName: "山田",
+    displayName: "太郎 山田",
     userName: "taro",
     imageUrl: "",
     badges: [],
   },
   {
     id: "u2",
-    firstName: "花子",
-    lastName: "鈴木",
+    displayName: "花子 鈴木",
     userName: "hanako",
     imageUrl: "",
     badges: [],
   },
   {
     id: "u3",
-    firstName: null,
-    lastName: null,
+    displayName: null,
     userName: "guest",
     imageUrl: "",
     badges: [],

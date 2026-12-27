@@ -30,7 +30,7 @@ const 一覧と詳細の幅を覚える = (layout: Layout, meta: LayoutChangedMe
 };
 
 const PANE_SCROLL_CLASS =
-  "min-h-0 min-w-0 [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin] wide:overflow-y-auto wide:overscroll-contain";
+  "relative min-h-0 min-w-0 [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin] wide:overflow-y-auto wide:overscroll-contain";
 
 const PANEL_CLASS = "flex min-h-0 min-w-0 flex-col max-wide:contents!";
 

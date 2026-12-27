@@ -2,24 +2,21 @@ import type { FetchPds200, FetchPds200ItemsItem } from "@/schema/models";
 
 interface 開発用の投稿者 {
   readonly id: string;
-  readonly firstName: string;
-  readonly lastName: string;
+  readonly displayName: string;
   readonly userName: string;
 }
 
 export const 開発用の投稿者たち: readonly 開発用の投稿者[] = [
-  { id: "user_2abc", firstName: "太郎", lastName: "田中", userName: "taro" },
+  { id: "user_2abc", displayName: "太郎 田中", userName: "taro" },
   {
     id: "user_dev_haruka",
-    firstName: "遥",
-    lastName: "佐藤",
+    displayName: "遥 佐藤",
     userName: "haruka",
   },
-  { id: "user_dev_ren", firstName: "蓮", lastName: "高橋", userName: "ren" },
+  { id: "user_dev_ren", displayName: "蓮 高橋", userName: "ren" },
   {
     id: "user_dev_misaki",
-    firstName: "美咲",
-    lastName: "中村",
+    displayName: "美咲 中村",
     userName: "misaki",
   },
 ];

@@ -7,7 +7,7 @@ const meta: Meta<typeof ProfileNameField> = {
   component: ProfileNameField,
   parameters: { layout: "centered" },
   args: {
-    defaultValues: { firstName: "Dev", lastName: "User" },
+    defaultValues: { displayName: "Dev User" },
     onSubmit: () => Promise.resolve(),
   },
 };
@@ -35,7 +35,7 @@ export const SavedValueBecomesNewBaseline: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("表示名（前）"), "x");
+    await userEvent.type(canvas.getByLabelText("表示名"), "x");
     await userEvent.click(canvas.getByRole("button", { name: "保存する" }));
 
     await waitFor(() =>
@@ -49,7 +49,7 @@ export const SubmitSuccess: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("表示名（前）"), "x");
+    await userEvent.type(canvas.getByLabelText("表示名"), "x");
     await userEvent.click(canvas.getByRole("button", { name: "保存する" }));
 
     await waitFor(() =>
@@ -66,7 +66,7 @@ export const SubmitFailureKeepsAlert: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("表示名（前）"), "x");
+    await userEvent.type(canvas.getByLabelText("表示名"), "x");
     await userEvent.click(canvas.getByRole("button", { name: "保存する" }));
 
     await waitFor(() =>
