@@ -119,10 +119,8 @@ export const AfterEnterTransition: Story = {
     const overlay = waitingOverlay();
     return () => overlay.remove();
   },
-  play: async () => {
-    await waitFor(() =>
-      expect(メールでログインした直後の印.ある()).toBe(false),
-    );
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("アプリの画面")).toBeVisible();
     await expect(screen().queryByRole("dialog")).not.toBeInTheDocument();
 
     document.querySelector("[data-enter-app]")?.remove();

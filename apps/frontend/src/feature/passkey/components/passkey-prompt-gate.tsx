@@ -11,8 +11,6 @@ import { 案内を出すか } from "../passkey-prompt";
 import { 案内を後にした日時 } from "../prompt-postponed";
 import { PasskeyPrompt } from "./passkey-prompt";
 
-type GateStatus = "closed" | "waiting" | "open";
-
 const この端末に案内を出すか = (): boolean =>
   案内を出すか({
     対応: "PublicKeyCredential" in window,
@@ -23,24 +21,21 @@ const この端末に案内を出すか = (): boolean =>
 
 export function PasskeyPromptGate() {
   const { addPasskey } = useAddPasskey();
-  const [status, setStatus] = useState<GateStatus>("closed");
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     if (!メールでログインした直後の印.ある()) {
       return;
     }
-    メールでログインした直後の印.消す();
-    if (この端末に案内を出すか()) {
-      setStatus("waiting");
-    }
-  }, []);
-
-  useEffect(() => {
-    if (status !== "waiting") {
+    if (!この端末に案内を出すか()) {
+      メールでログインした直後の印.消す();
       return;
     }
-    return アプリへ入る演出が終わったら呼ぶ(() => setStatus("open"));
-  }, [status]);
+    return アプリへ入る演出が終わったら呼ぶ(() => {
+      メールでログインした直後の印.消す();
+      setIsOpen(true);
+    });
+  }, []);
 
   const handleAdd = async (): Promise<AddPasskeyResult> => {
     const result = await addPasskey(端末の名前を作る(navigator.userAgent));
@@ -52,15 +47,15 @@ export function PasskeyPromptGate() {
 
   const handlePostpone = () => {
     案内を後にした日時.残す(new Date());
-    setStatus("closed");
+    setIsOpen(false);
   };
 
   return (
     <PasskeyPrompt
       onAdd={handleAdd}
-      onClose={() => setStatus("closed")}
+      onClose={() => setIsOpen(false)}
       onPostpone={handlePostpone}
-      open={status === "open"}
+      open={isOpen}
     />
   );
 }

@@ -58,12 +58,14 @@ export function SignupPanel({ token, flow }: SignupPanelProps) {
       "",
       招待のトークンを除いたURL(window.location.href),
     );
-    setState({ status: "checking" });
-    checkInvitation(token).then((result) => {
+    const check = async () => {
+      setState({ status: "checking" });
+      const result = await checkInvitation(token);
       if (isCurrent) {
         setState(招待を確かめた結果から画面を決める(result));
       }
-    });
+    };
+    check();
     return () => {
       isCurrent = false;
     };
