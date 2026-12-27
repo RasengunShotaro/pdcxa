@@ -5,7 +5,11 @@ import { 今日の始まり } from "#/domain/mail/quota";
 import { MailSender } from "#/domain/mail/sender";
 import { SupportNotifyAddress } from "#/domain/support/notify-address";
 import { SupportRegistrantDirectory } from "#/domain/support/registrant";
-import { 窓口の通知を送ってよいか } from "#/domain/support/request";
+import {
+  窓口の要求の1日の上限,
+  窓口の通知を送ってよいか,
+} from "#/domain/support/request";
+import { 送ったメールを記録する } from "#/services/mail/send-mail";
 
 const 種類 = "support-request";
 
@@ -28,36 +32,27 @@ export const お問い合わせを運営に知らせる = ({
     const since = 今日の始まり(now);
     const 問い合わせた人 = メールアドレスをそろえる(address);
 
-    const { 要求, 送信 } = yield* Effect.all(
-      {
-        要求: ledger.要求を数える({
-          address: 問い合わせた人,
-          source,
-          since,
-          kinds: [種類],
-        }),
-        送信: ledger.送った数を数える({ since }),
-      },
-      { concurrency: 2 },
-    );
-    const counts = {
-      同じ宛先: 要求.同じ宛先,
-      今日の窓口: 送信.窓口,
-      今日送った数: 送信.全体,
-    };
-    if (!窓口の通知を送ってよいか(counts)) {
+    const { 窓口, 全体 } = yield* ledger.送った数を数える({ since });
+    if (!窓口の通知を送ってよいか({ 今日の窓口: 窓口, 今日送った数: 全体 })) {
       yield* Effect.logWarning(
-        `窓口の通知を上限で止めた: 同じ宛先 ${counts.同じ宛先}、今日の窓口 ${counts.今日の窓口}、今日送った数 ${counts.今日送った数}`,
+        `窓口の通知を 1 日の上限で止めた: 今日の窓口 ${窓口}、今日送った数 ${全体}`,
       );
       return;
     }
 
-    yield* ledger.要求を記録する({
+    const 受け付けた = yield* ledger.上限の内なら要求を記録する({
       address: 問い合わせた人,
       source,
       kind: 種類,
       now,
+      since,
+      数える種類: [種類],
+      上限: 窓口の要求の1日の上限,
     });
+    if (!受け付けた) {
+      yield* Effect.logWarning("窓口の通知を同じ宛先の上限で止めた");
+      return;
+    }
 
     const 登録者 = yield* directory.登録者を探す(問い合わせた人);
     if (!登録者) {
@@ -71,9 +66,5 @@ export const お問い合わせを運営に知らせる = ({
       登録アドレス: 登録者.登録アドレス,
       お問い合わせ内容,
     });
-    yield* ledger.送信済みにする({
-      address: 問い合わせた人,
-      kind: 種類,
-      now: yield* DateTime.nowAsDate,
-    });
+    yield* 送ったメールを記録する({ address: 問い合わせた人, kind: 種類 });
   });

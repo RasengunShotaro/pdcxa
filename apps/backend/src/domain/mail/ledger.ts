@@ -1,19 +1,20 @@
 import { Context, type Effect } from "effect";
 import type { DatabaseError } from "../errors";
+import type { 要求の上限 } from "./quota";
 import type { メールの種類 } from "./sender";
 
 export class MailLedger extends Context.Service<
   MailLedger,
   {
-    readonly 要求を数える: (params: {
+    readonly 上限の内なら要求を記録する: (params: {
       readonly address: string;
       readonly source: string;
+      readonly kind: メールの種類;
+      readonly now: Date;
       readonly since: Date;
-      readonly kinds: readonly メールの種類[];
-    }) => Effect.Effect<
-      { readonly 同じ組: number; readonly 同じ宛先: number },
-      DatabaseError
-    >;
+      readonly 数える種類: readonly メールの種類[];
+      readonly 上限: 要求の上限;
+    }) => Effect.Effect<boolean, DatabaseError>;
     readonly 要求を記録する: (params: {
       readonly address: string;
       readonly source: string;
