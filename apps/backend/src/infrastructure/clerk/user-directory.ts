@@ -44,4 +44,15 @@ export const UserDirectoryLive = Layer.succeed(UserDirectory, {
 
       return list.data.map(toUserDetail);
     }),
+
+  文字列で探す: (query) =>
+    Effect.gen(function* () {
+      const clerk = yield* ClerkClientPort;
+      const list = yield* Effect.tryPromise({
+        try: () => clerk.users.getUserList({ query, limit: 100 }),
+        catch: toClerkError,
+      });
+
+      return list.data.map(toUserDetail);
+    }),
 });
