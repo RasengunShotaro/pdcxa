@@ -69,4 +69,15 @@ export const UserDirectoryLive = Layer.succeed(UserDirectory, {
 
   ユーザーID一覧で取得する: (userIds) =>
     分けて取得する({ keys: userIds, 条件にする: (userId) => ({ userId }) }),
+
+  文字列で探す: (query) =>
+    Effect.gen(function* () {
+      const clerk = yield* ClerkClientPort;
+      const list = yield* Effect.tryPromise({
+        try: () => clerk.users.getUserList({ query, limit: 100 }),
+        catch: toClerkError,
+      });
+
+      return list.data.map(toUserDetail);
+    }),
 });

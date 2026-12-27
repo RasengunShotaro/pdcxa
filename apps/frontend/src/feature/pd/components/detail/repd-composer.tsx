@@ -9,6 +9,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
+import { MentionTextarea } from "@/feature/mention/components/mention-textarea";
+import type { MentionCandidate } from "@/feature/mention/types";
 import { avatarInitials } from "@/feature/pd/components/timeline/avatar-initials";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { errorDisplay } from "@/lib/error-message";
@@ -28,9 +30,14 @@ import {
 interface RePdComposerProps {
   onSubmitRePd: (content: string) => Promise<void>;
   isPending: boolean;
+  suggestedUsers: MentionCandidate[];
 }
 
-export function RePdComposer({ onSubmitRePd, isPending }: RePdComposerProps) {
+export function RePdComposer({
+  onSubmitRePd,
+  isPending,
+  suggestedUsers,
+}: RePdComposerProps) {
   const { user } = useCurrentUser();
   const form = useForm<RePdComposerSchema>({
     resolver: standardSchemaResolver(rePdComposerSchema),
@@ -44,6 +51,7 @@ export function RePdComposer({ onSubmitRePd, isPending }: RePdComposerProps) {
     fieldState: { error },
   } = useController({ control: form.control, name: "content" });
 
+  const { onChange, value: _value, ...fieldProps } = field;
   const content = field.value ?? "";
   const remaining = remainingChars(content);
   const overLimit = isContentOverLimit(content);
@@ -98,19 +106,23 @@ export function RePdComposer({ onSubmitRePd, isPending }: RePdComposerProps) {
             <label className="sr-only" htmlFor="repd-composer-content">
               返信の本文
             </label>
-            <textarea
+            <MentionTextarea
+              {...fieldProps}
+              appearance="bare"
               aria-describedby="repd-composer-counter"
               aria-invalid={error !== undefined || overLimit}
               className="max-h-40 min-h-[34px] min-w-0 flex-1 resize-none border-0 bg-transparent py-[5px] text-[0.9375rem] leading-[1.6] text-ink outline-none [field-sizing:content] placeholder:text-ink-3 disabled:opacity-60"
               disabled={isPending}
               id="repd-composer-content"
               placeholder="このPDに感じたこと・気づいたことを返信しよう"
-              rows={1}
-              {...field}
-              onChange={(event) => {
+              onValueChange={(next) => {
                 setSubmitError(null);
-                field.onChange(event);
+                onChange(next);
               }}
+              rows={1}
+              side="top"
+              suggestedUsers={suggestedUsers}
+              value={content}
             />
             <Button
               className="h-[34px] shrink-0 gap-1.5 rounded-full px-3.5 text-[0.8125rem] font-bold transition-[scale,opacity] hover:scale-[1.03] disabled:bg-fill-hover disabled:text-ink-3 disabled:opacity-100"

@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useQueryClient } from "@tanstack/react-query";
 import { HttpResponse, http } from "msw";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import type { Pd } from "@/feature/pd/types";
+import { pdListQueryOptions } from "@/hooks/use-pd";
 import { PdComposer } from "./pd-composer";
 
 function ComposerHarness({ initialOpen = true }: { initialOpen?: boolean }) {
@@ -201,5 +204,103 @@ export const QuoteWithLongAuthor: Story = {
     await within(dialog).findByRole("textbox");
 
     expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth);
+  },
+};
+
+const タイムラインのPD = (id: string, userName: string, name: string): Pd => ({
+  id,
+  content: "読み込み済みの投稿",
+  createdAt: "2026-06-24T00:00:00.000Z",
+  userId: `user_${userName}`,
+  likeCount: 0,
+  replyCount: 0,
+  likes: [],
+  mentions: [],
+  isMyPd: false,
+  isBookmarked: false,
+  imageFileName: null,
+  quotedPd: null,
+  quoteCount: 0,
+  userDetail: {
+    id: `user_${userName}`,
+    userFullName: name,
+    imageUrl: "",
+    userName,
+    badges: [],
+  },
+  likeUserNames: [],
+  likeUsers: [],
+});
+
+function LoadedTimeline({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  useState(() =>
+    queryClient.setQueryData(pdListQueryOptions({}).queryKey, {
+      pages: [
+        {
+          items: [
+            タイムラインのPD("pd-1", "haruka", "遥 佐藤"),
+            タイムラインのPD("pd-2", "ren", "蓮 高橋"),
+          ],
+          nextCursor: undefined,
+        },
+      ],
+      pageParams: [undefined],
+    }),
+  );
+  return <>{children}</>;
+}
+
+export const EscapeClosesOnlyCandidates: Story = {
+  name: "Esc は候補だけを閉じる",
+  decorators: [
+    (Story) => (
+      <LoadedTimeline>
+        <Story />
+      </LoadedTimeline>
+    ),
+  ],
+  render: () => <ComposerHarness />,
+  play: async () => {
+    const body = within(document.body);
+    const textarea = await within(getDialog()).findByRole("textbox");
+    await userEvent.type(textarea, "@");
+    await body.findByRole("option", { name: /遥 佐藤/ });
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(body.queryByRole("listbox")).not.toBeInTheDocument(),
+    );
+    expect(getDialog()).toBeInTheDocument();
+    expect(textarea).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(body.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  },
+};
+
+export const MentionsTimelineAuthor: Story = {
+  name: "タイムラインの投稿者をクリックでメンションできる",
+  decorators: [
+    (Story) => (
+      <LoadedTimeline>
+        <Story />
+      </LoadedTimeline>
+    ),
+  ],
+  render: () => <ComposerHarness />,
+  play: async () => {
+    const textarea = await within(getDialog()).findByRole("textbox");
+    await userEvent.type(textarea, "@");
+
+    await userEvent.click(
+      await within(document.body).findByRole("option", { name: /蓮 高橋/ }),
+    );
+
+    expect(textarea).toHaveValue("@ren ");
+    expect(textarea).toHaveFocus();
+    expect(within(getDialog()).getByText("残り 195 / 200")).toBeInTheDocument();
   },
 };

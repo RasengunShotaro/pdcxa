@@ -27,5 +27,8 @@ export class UserDirectory extends Context.Service<
     readonly ユーザーID一覧で取得する: (
       userIds: readonly string[],
     ) => Effect.Effect<UserDetail[], ClerkError, ClerkClientPort>;
+    readonly 文字列で探す: (
+      query: string,
+    ) => Effect.Effect<UserDetail[], ClerkError, ClerkClientPort>;
   }
 >()("UserDirectory") {}

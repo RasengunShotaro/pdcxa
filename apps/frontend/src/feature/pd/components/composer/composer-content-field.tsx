@@ -1,7 +1,9 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { type Control, useController } from "react-hook-form";
-import { Textarea } from "@/components/ui/textarea";
+import { MentionTextarea } from "@/feature/mention/components/mention-textarea";
+import { pdListQueryOptions } from "@/hooks/use-pd";
 import { cn } from "@/lib/utils";
 import {
   type ComposerSchema,
@@ -25,6 +27,13 @@ export function ComposerContentField({
     fieldState: { error },
   } = useController({ control, name: "content" });
 
+  const queryClient = useQueryClient();
+  const timeline = queryClient.getQueryData(pdListQueryOptions({}).queryKey);
+  const suggestedUsers =
+    timeline?.pages.flatMap((page) => page.items.map((pd) => pd.userDetail)) ??
+    [];
+
+  const { onChange, value: _value, ...fieldProps } = field;
   const content = field.value ?? "";
   const remaining = remainingChars(content);
   const overLimit = isContentOverLimit(content);
@@ -34,14 +43,19 @@ export function ComposerContentField({
       <label className="sr-only" htmlFor="pd-composer-content">
         PDの本文
       </label>
-      <Textarea
+      <MentionTextarea
+        {...fieldProps}
+        appearance="field"
         aria-describedby="pd-composer-counter"
         aria-invalid={error !== undefined || overLimit}
         className="min-h-32 resize-none text-base"
         disabled={disabled}
         id="pd-composer-content"
+        onValueChange={onChange}
         placeholder="いま考えていること・気づいたことを書いてみよう"
-        {...field}
+        side="bottom"
+        suggestedUsers={suggestedUsers}
+        value={content}
       />
       <div className="flex items-center justify-between">
         {error ? (

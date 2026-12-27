@@ -48,3 +48,36 @@ export const userDetailSchema = z
 export const userDetailsSchema = z
   .array(userDetailSchema)
   .openapi({ example: [userDetailExample] });
+
+export const searchUsersQuerySchema = z.object({
+  q: z.string().trim().min(1).max(64).openapi({ example: "taro" }),
+});
+
+const mentionCandidateExample = {
+  id: "user_2abc",
+  firstName: "太郎" as string | null,
+  lastName: "田中" as string | null,
+  imageUrl: "https://img.clerk.com/example.png",
+  userName: "taro",
+};
+
+const mentionCandidateSchema = z
+  .object({
+    id: z.string().openapi({ example: mentionCandidateExample.id }),
+    firstName: z
+      .string()
+      .nullable()
+      .openapi({ example: mentionCandidateExample.firstName }),
+    lastName: z
+      .string()
+      .nullable()
+      .openapi({ example: mentionCandidateExample.lastName }),
+    imageUrl: z.string().openapi({ example: mentionCandidateExample.imageUrl }),
+    userName: z.string().openapi({ example: mentionCandidateExample.userName }),
+  })
+  .openapi({ example: mentionCandidateExample });
+
+export const mentionCandidatesSchema = z
+  .array(mentionCandidateSchema)
+  .max(6)
+  .openapi({ example: [mentionCandidateExample] });

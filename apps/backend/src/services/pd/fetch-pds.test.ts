@@ -66,6 +66,7 @@ const テスト環境 = (params: {
           : Effect.fail(new UserNotFoundError({ userName })),
       ユーザー名一覧で取得する: 未使用,
       ユーザーID一覧で取得する: 未使用,
+      文字列で探す: 未使用,
     }),
     Layer.succeed(AuthContext, { userId: params.閲覧者 ?? "u1" }),
     Layer.succeed(ClerkClientPort, ダミーClerk),

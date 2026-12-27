@@ -32,7 +32,8 @@ import type {
   MutatePdLike201,
   MutatePdLikeBody,
   MutateRePdLike201,
-  MutateRePdLikeBody
+  MutateRePdLikeBody,
+  SearchUsers200Item
 } from './models';
 
 
@@ -41,6 +42,8 @@ export const getCreateInvitationResponseMock = (): CreateInvitation200 => ({"mes
 export const getFetchUserDetailResponseMock = (): FetchUserDetail200 => ({"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro","badges":["originator"]})
 
 export const getFetchUserDetailsResponseMock = (): FetchUserDetails200Item[] => ([{"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro","badges":["originator"]}])
+
+export const getSearchUsersResponseMock = (): SearchUsers200Item[] => ([{"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro"}])
 
 export const getFetchPdsResponseMock = (): FetchPds200 => ({"items":[{"isMyPd":false,"isBookmarked":false,"quoteCount":0,"quotedPd":null,"likeCount":3,"replyCount":1,"likes":[{"userId":"user_2abc"}],"id":"0190d2c0-0000-7000-8000-000000000001","content":"今日学んだことを共有します","createdAt":"2026-06-24T00:00:00.000Z","userId":"user_2abc","imageFileName":null,"mentions":[{"handle":"taro","userId":"user_2def"}]}]})
 
@@ -110,6 +113,18 @@ export const getFetchUserDetailsMockHandler = (overrideResponse?: FetchUserDetai
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getFetchUserDetailsResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSearchUsersMockHandler = (overrideResponse?: SearchUsers200Item[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SearchUsers200Item[]> | SearchUsers200Item[]), options?: RequestHandlerOptions) => {
+  return http.get('*/user/search', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSearchUsersResponseMock(),
       { status: 200
       })
   }, options)
@@ -299,6 +314,7 @@ export const getPdcxaApiMock = () => [
   getCreateInvitationMockHandler(),
   getFetchUserDetailMockHandler(),
   getFetchUserDetailsMockHandler(),
+  getSearchUsersMockHandler(),
   getFetchPdsMockHandler(),
   getFetchWeeklyStatsMockHandler(),
   getFetchFootprintMockHandler(),
