@@ -1,4 +1,5 @@
 import { z } from "@hono/zod-openapi";
+import { mentionExample, mentionSchema } from "../common/mention-schema";
 
 export const fetchRePdQuerySchema = z.object({
   pdId: z.string().openapi({ example: "0190d2c0-0000-7000-8000-000000000001" }),
@@ -35,6 +36,7 @@ const rePdItemExample = {
   createdAt: "2026-06-24T00:00:00.000Z",
   userId: "user_2abc",
   pdId: "0190d2c0-0000-7000-8000-000000000001",
+  mentions: [mentionExample],
 };
 const rePdItemSchema = z
   .object({
@@ -46,6 +48,9 @@ const rePdItemSchema = z
     createdAt: z.string().openapi({ example: rePdItemExample.createdAt }),
     userId: z.string().openapi({ example: rePdItemExample.userId }),
     pdId: z.string().openapi({ example: rePdItemExample.pdId }),
+    mentions: z
+      .array(mentionSchema)
+      .openapi({ example: rePdItemExample.mentions }),
   })
   .openapi({ example: rePdItemExample });
 

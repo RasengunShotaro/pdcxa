@@ -6,4 +6,5 @@ export const FetchNotifications200ItemsItemKind = {
   pdLike: 'pdLike',
   rePdLike: 'rePdLike',
   rePd: 'rePd',
+  mention: 'mention',
 } as const;

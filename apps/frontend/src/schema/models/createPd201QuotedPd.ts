@@ -1,3 +1,4 @@
+import type { CreatePd201QuotedPdMentionsItem } from './createPd201QuotedPdMentionsItem';
 
 /**
  * @nullable
@@ -7,4 +8,5 @@ export type CreatePd201QuotedPd = {
   content: string;
   createdAt: string;
   userId: string;
+  mentions: CreatePd201QuotedPdMentionsItem[];
 } | null;

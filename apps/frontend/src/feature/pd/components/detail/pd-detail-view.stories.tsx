@@ -26,6 +26,7 @@ const rawPd = (overrides: {
   likeCount: overrides.likes?.length ?? 0,
   replyCount: overrides.replyCount ?? 0,
   likes: overrides.likes ?? [],
+  mentions: [],
   isMyPd: false,
 });
 
@@ -42,6 +43,7 @@ const rawRePd = (overrides: {
   createdAt: "2026-06-24T01:00:00.000Z",
   likeCount: overrides.likes?.length ?? 0,
   likes: overrides.likes ?? [],
+  mentions: [],
   isMyRePd: false,
 });
 
@@ -132,6 +134,7 @@ const listedPd: Pd = {
   likeCount: 0,
   replyCount: 0,
   likes: [],
+  mentions: [],
   isMyPd: false,
   isBookmarked: false,
   imageFileName: null,
@@ -288,5 +291,23 @@ export const ReplyFromComposer: Story = {
         within(document.body).getByText("RePDしました"),
       ).toBeInTheDocument(),
     );
+  },
+};
+
+export const SuggestsPeopleInThread: Story = {
+  name: "RePD で @ を打つと、投稿者と返信した人が候補に出る",
+  parameters: {
+    msw: { handlers: [userDetailsHandler(), pdOk(), repdsOk()] },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText("とても参考になりました");
+
+    await userEvent.type(await canvas.findByRole("textbox"), "@");
+
+    const options = await within(document.body).findAllByRole("option");
+    expect(
+      options.map((option) => within(option).getByText(/^@/).textContent),
+    ).toEqual(["@taro", "@hanako", "@jiro"]);
   },
 };

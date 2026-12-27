@@ -22,6 +22,7 @@ const rawPd = (overrides: {
   likeCount: overrides.likes?.length ?? 0,
   replyCount: overrides.replyCount ?? 0,
   likes: overrides.likes ?? [],
+  mentions: [],
   isMyPd: false,
 });
 

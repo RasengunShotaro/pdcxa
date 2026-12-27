@@ -15,7 +15,11 @@ import { PD一覧を取得する } from "#/services/pd/fetch-pds";
 import { PD週間統計を取得する } from "#/services/pd/fetch-weekly-stats";
 import { PDのブックマーク状態を更新する } from "#/services/pd/update-pd-bookmark";
 import { PDのいいね状態を更新する } from "#/services/pd/update-pd-like";
-import { jsonContent, messageSchema } from "../common/openapi";
+import {
+  jsonContent,
+  messageSchema,
+  メンションの宛先を確認できないメッセージ,
+} from "../common/openapi";
 import { PDをレスポンス形式にする } from "./response";
 import {
   createGifPdFormSchema,
@@ -77,6 +81,10 @@ const createPdRoute = createRoute({
       messageSchema(引用元が見つからないメッセージ),
       "引用元のPDが存在しない",
     ),
+    503: jsonContent(
+      messageSchema(メンションの宛先を確認できないメッセージ),
+      "メンションの宛先を確認できない",
+    ),
   },
 });
 
@@ -94,6 +102,10 @@ const createGifPdRoute = createRoute({
     404: jsonContent(
       messageSchema(引用元が見つからないメッセージ),
       "引用元のPDが存在しない",
+    ),
+    503: jsonContent(
+      messageSchema(メンションの宛先を確認できないメッセージ),
+      "メンションの宛先を確認できない",
     ),
   },
 });
@@ -203,8 +215,19 @@ export const pdApp = new OpenAPIHono<Bindings>()
             c.json({ message: 引用元が見つからないメッセージ }, 404),
           ),
         ),
+        Effect.catchTag("ClerkError", (error) =>
+          Effect.logError(error.message).pipe(
+            Effect.as(
+              c.json(
+                { message: メンションの宛先を確認できないメッセージ },
+                503,
+              ),
+            ),
+          ),
+        ),
         Effect.tapError((error) => Effect.logError(error.message)),
         Effect.provideService(AuthContext, { userId: c.get("userId") }),
+        Effect.provideService(ClerkClientPort, c.get("clerk")),
         Effect.provideService(R2Storage, c.env.R2),
       ),
     );
@@ -220,8 +243,19 @@ export const pdApp = new OpenAPIHono<Bindings>()
             c.json({ message: 引用元が見つからないメッセージ }, 404),
           ),
         ),
+        Effect.catchTag("ClerkError", (error) =>
+          Effect.logError(error.message).pipe(
+            Effect.as(
+              c.json(
+                { message: メンションの宛先を確認できないメッセージ },
+                503,
+              ),
+            ),
+          ),
+        ),
         Effect.tapError((error) => Effect.logError(error.message)),
         Effect.provideService(AuthContext, { userId: c.get("userId") }),
+        Effect.provideService(ClerkClientPort, c.get("clerk")),
         Effect.provideService(R2Storage, c.env.R2),
       ),
     );

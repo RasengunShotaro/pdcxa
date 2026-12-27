@@ -1,3 +1,5 @@
+import type { Mention } from "../mention/mention";
+
 export type PdLike = {
   readonly userId: string;
 };
@@ -7,6 +9,7 @@ export type QuotedPd = {
   readonly content: string;
   readonly createdAt: Date;
   readonly userId: string;
+  readonly mentions: Mention[];
 };
 
 export type RawPd = {
@@ -20,6 +23,7 @@ export type RawPd = {
   readonly likes: PdLike[];
   readonly quotedPd: QuotedPd | null;
   readonly quoteCount: number;
+  readonly mentions: Mention[];
 };
 
 export type PdPage = {
@@ -43,6 +47,7 @@ export type NewPd = {
   readonly createdAt: Date;
   readonly imageFileName: string | null;
   readonly quotedPdId: string | null;
+  readonly mentions: readonly Mention[];
 };
 
 export type 集計期間 = {

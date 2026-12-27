@@ -19,6 +19,7 @@ const 行為文言: Record<NotificationKind, string> = {
   pdLike: "あなたのPDにいいねしました",
   rePdLike: "あなたのRePDにいいねしました",
   rePd: "あなたのPDにRePDしました",
+  mention: "あなたをメンションしました",
 };
 
 export const 通知の行為文言 = (kind: NotificationKind): string =>

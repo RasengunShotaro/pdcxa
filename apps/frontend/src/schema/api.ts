@@ -20,13 +20,16 @@ import type {
 import type {
   CreateGifPd201,
   CreateGifPd404,
+  CreateGifPd503,
   CreateGifPdBody,
   CreateInvitation200,
   CreateInvitationBody,
   CreatePd201,
   CreatePd404,
+  CreatePd503,
   CreatePdBody,
   CreateRePd201,
+  CreateRePd503,
   CreateRePdBody,
   FetchBookmarkedPds200,
   FetchBookmarkedPdsParams,
@@ -49,7 +52,11 @@ import type {
   MutatePdLike201,
   MutatePdLikeBody,
   MutateRePdLike201,
-  MutateRePdLikeBody
+  MutateRePdLikeBody,
+  SearchUsers200Item,
+  SearchUsers429,
+  SearchUsers503,
+  SearchUsersParams
 } from './models';
 
 import { orvalFetch } from '../lib/orval-fetcher';
@@ -400,6 +407,131 @@ export function useFetchUserDetails<TData = Awaited<ReturnType<typeof fetchUserD
 
 
 
+export type searchUsersResponse200 = {
+  data: SearchUsers200Item[]
+  status: 200
+}
+
+export type searchUsersResponse429 = {
+  data: SearchUsers429
+  status: 429
+}
+
+export type searchUsersResponse503 = {
+  data: SearchUsers503
+  status: 503
+}
+
+export type searchUsersResponseSuccess = (searchUsersResponse200) & {
+  headers: Headers;
+};
+export type searchUsersResponseError = (searchUsersResponse429 | searchUsersResponse503) & {
+  headers: Headers;
+};
+
+export type searchUsersResponse = (searchUsersResponseSuccess | searchUsersResponseError)
+
+export const getSearchUsersUrl = (params: SearchUsersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/user/search?${stringifiedParams}` : `/user/search`
+}
+
+export const searchUsers = async (params: SearchUsersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<searchUsersResponse> => {
+
+  return orvalFetch<searchUsersResponse>(getSearchUsersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchUsersQueryKey = (params?: SearchUsersParams,) => {
+    return [
+    `/user/search`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchUsersQueryOptions = <TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers429 | SearchUsers503>(params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchUsersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchUsers>>> = ({ signal }) => searchUsers(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchUsersQueryResult = NonNullable<Awaited<ReturnType<typeof searchUsers>>>
+export type SearchUsersQueryError = SearchUsers429 | SearchUsers503
+
+
+export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers429 | SearchUsers503>(
+ params: SearchUsersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchUsers>>,
+          TError,
+          Awaited<ReturnType<typeof searchUsers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers429 | SearchUsers503>(
+ params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchUsers>>,
+          TError,
+          Awaited<ReturnType<typeof searchUsers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers429 | SearchUsers503>(
+ params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers429 | SearchUsers503>(
+ params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchUsersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export type fetchPdsResponse200 = {
   data: FetchPds200
   status: 200
@@ -735,10 +867,15 @@ export type createPdResponse404 = {
   status: 404
 }
 
+export type createPdResponse503 = {
+  data: CreatePd503
+  status: 503
+}
+
 export type createPdResponseSuccess = (createPdResponse201) & {
   headers: Headers;
 };
-export type createPdResponseError = (createPdResponse404) & {
+export type createPdResponseError = (createPdResponse404 | createPdResponse503) & {
   headers: Headers;
 };
 
@@ -788,7 +925,7 @@ return formData;
 
 export const getCreatePdMutationKey = () => ['createPd'] as const;
 
-export const getCreatePdMutationOptions = <TError = CreatePd404,
+export const getCreatePdMutationOptions = <TError = CreatePd404 | CreatePd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPd>>, TError,CreatePdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createPd>>, TError,CreatePdMutationVariables, TContext> => {
 
@@ -817,10 +954,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreatePdMutationResult = NonNullable<Awaited<ReturnType<typeof createPd>>>
     export type CreatePdMutationBody = CreatePdBody | undefined
-    export type CreatePdMutationError = CreatePd404
+    export type CreatePdMutationError = CreatePd404 | CreatePd503
     export type CreatePdMutationVariables = {data?: CreatePdBody}
 
-    export const useCreatePd = <TError = CreatePd404,
+    export const useCreatePd = <TError = CreatePd404 | CreatePd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPd>>, TError,CreatePdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createPd>>,
@@ -841,10 +978,15 @@ export type createGifPdResponse404 = {
   status: 404
 }
 
+export type createGifPdResponse503 = {
+  data: CreateGifPd503
+  status: 503
+}
+
 export type createGifPdResponseSuccess = (createGifPdResponse201) & {
   headers: Headers;
 };
-export type createGifPdResponseError = (createGifPdResponse404) & {
+export type createGifPdResponseError = (createGifPdResponse404 | createGifPdResponse503) & {
   headers: Headers;
 };
 
@@ -894,7 +1036,7 @@ return formData;
 
 export const getCreateGifPdMutationKey = () => ['createGifPd'] as const;
 
-export const getCreateGifPdMutationOptions = <TError = CreateGifPd404,
+export const getCreateGifPdMutationOptions = <TError = CreateGifPd404 | CreateGifPd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGifPd>>, TError,CreateGifPdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createGifPd>>, TError,CreateGifPdMutationVariables, TContext> => {
 
@@ -923,10 +1065,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateGifPdMutationResult = NonNullable<Awaited<ReturnType<typeof createGifPd>>>
     export type CreateGifPdMutationBody = CreateGifPdBody | undefined
-    export type CreateGifPdMutationError = CreateGifPd404
+    export type CreateGifPdMutationError = CreateGifPd404 | CreateGifPd503
     export type CreateGifPdMutationVariables = {data?: CreateGifPdBody}
 
-    export const useCreateGifPd = <TError = CreateGifPd404,
+    export const useCreateGifPd = <TError = CreateGifPd404 | CreateGifPd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGifPd>>, TError,CreateGifPdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createGifPd>>,
@@ -1434,12 +1576,19 @@ export type createRePdResponse201 = {
   status: 201
 }
 
+export type createRePdResponse503 = {
+  data: CreateRePd503
+  status: 503
+}
+
 export type createRePdResponseSuccess = (createRePdResponse201) & {
   headers: Headers;
 };
-;
+export type createRePdResponseError = (createRePdResponse503) & {
+  headers: Headers;
+};
 
-export type createRePdResponse = (createRePdResponseSuccess)
+export type createRePdResponse = (createRePdResponseSuccess | createRePdResponseError)
 
 export const getCreateRePdUrl = () => {
 
@@ -1466,7 +1615,7 @@ export const createRePd = async (createRePdBody?: CreateRePdBody, options?: Para
 
 export const getCreateRePdMutationKey = () => ['createRePd'] as const;
 
-export const getCreateRePdMutationOptions = <TError = unknown,
+export const getCreateRePdMutationOptions = <TError = CreateRePd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRePd>>, TError,CreateRePdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createRePd>>, TError,CreateRePdMutationVariables, TContext> => {
 
@@ -1495,10 +1644,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateRePdMutationResult = NonNullable<Awaited<ReturnType<typeof createRePd>>>
     export type CreateRePdMutationBody = CreateRePdBody | undefined
-    export type CreateRePdMutationError = unknown
+    export type CreateRePdMutationError = CreateRePd503
     export type CreateRePdMutationVariables = {data?: CreateRePdBody}
 
-    export const useCreateRePd = <TError = unknown,
+    export const useCreateRePd = <TError = CreateRePd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRePd>>, TError,CreateRePdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createRePd>>,

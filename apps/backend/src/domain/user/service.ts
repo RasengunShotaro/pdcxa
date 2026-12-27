@@ -21,8 +21,14 @@ export class UserDirectory extends Context.Service<
       ClerkError | UserNotFoundError,
       ClerkClientPort
     >;
+    readonly ユーザー名一覧で取得する: (
+      userNames: readonly string[],
+    ) => Effect.Effect<UserDetail[], ClerkError, ClerkClientPort>;
     readonly ユーザーID一覧で取得する: (
       userIds: readonly string[],
+    ) => Effect.Effect<UserDetail[], ClerkError, ClerkClientPort>;
+    readonly 文字列で探す: (
+      query: string,
     ) => Effect.Effect<UserDetail[], ClerkError, ClerkClientPort>;
   }
 >()("UserDirectory") {}

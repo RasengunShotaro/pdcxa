@@ -35,6 +35,12 @@ const 本文の候補 = [
   "失敗したリリースの振り返り。チェックリストに『本番の環境変数』を足した。",
 ];
 
+const メンション入りの投稿 = {
+  content:
+    "@haruka 初回訪問の議事録、要点を3行に絞ってから共有したら質問が半分に減った。テンプレにしたいので意見ほしい。",
+  mentions: [{ handle: "haruka", userId: "user_dev_haruka" }],
+};
+
 const 画像の候補 = ["bg-1.webp", "bg-2.webp", "bg-3.webp", "bg-4.webp"];
 
 const 全部の件数 = 60;
@@ -52,7 +58,9 @@ const 開発用のPD = (index: number): FetchPds200ItemsItem => {
     replyCount: (index * 5) % 9,
     likes: [],
     id: `0190d2c0-0000-7000-8000-${String(index + 1).padStart(12, "0")}`,
-    content: 本文の候補[index % 本文の候補.length],
+    ...(index === 0
+      ? メンション入りの投稿
+      : { content: 本文の候補[index % 本文の候補.length], mentions: [] }),
     createdAt: new Date(最新の投稿時刻 - index * 47 * 60_000).toISOString(),
     userId: author.id,
     imageFileName:

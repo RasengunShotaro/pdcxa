@@ -1,4 +1,4 @@
-import { Heart, type LucideIcon, MessageSquare } from "lucide-react";
+import { AtSign, Heart, type LucideIcon, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { avatarInitials } from "@/feature/pd/components/timeline/avatar-initials";
@@ -20,6 +20,7 @@ const KIND_ICON: Record<NotificationKind, LucideIcon> = {
   pdLike: Heart,
   rePdLike: Heart,
   rePd: MessageSquare,
+  mention: AtSign,
 };
 
 interface NotificationItemProps {

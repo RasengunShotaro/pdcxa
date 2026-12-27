@@ -75,6 +75,36 @@ export const pdBookmarks = pgTable(
   ],
 );
 
+export const pdMentions = pgTable(
+  "pd_mentions",
+  {
+    targetPdId: uuid("target_pd_id")
+      .notNull()
+      .references(() => pds.id),
+    userId: varchar("user_id").notNull(),
+    handle: varchar("handle").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.targetPdId, table.userId] }),
+    index("pd_mentions_user_id_idx").on(table.userId),
+  ],
+);
+
+export const rePdMentions = pgTable(
+  "repd_mentions",
+  {
+    targetRePdId: uuid("target_repd_id")
+      .notNull()
+      .references(() => rePds.id),
+    userId: varchar("user_id").notNull(),
+    handle: varchar("handle").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.targetRePdId, table.userId] }),
+    index("repd_mentions_user_id_idx").on(table.userId),
+  ],
+);
+
 export const notificationSeen = pgTable("notification_seen", {
   userId: varchar("user_id").primaryKey(),
   lastSeenAt: timestamp("last_notifications_seen_at").notNull(),

@@ -45,6 +45,17 @@ describe("開発用のタイムラインを1ページ分返す", () => {
     expect(page.items.some((pd) => pd.imageFileName !== null)).toBe(true);
   });
 
+  it("最初のページに、投稿者たちの誰かへのメンション入りの PD がある", () => {
+    const page = 開発用のタイムラインを1ページ分返す({ cursor: null });
+
+    expect(page.items).toContainEqual(
+      expect.objectContaining({
+        content: expect.stringContaining("@haruka"),
+        mentions: [{ handle: "haruka", userId: "user_dev_haruka" }],
+      }),
+    );
+  });
+
   it("人を指定すると、その人の PD だけを返す", () => {
     const page = 開発用のタイムラインを1ページ分返す({
       cursor: null,

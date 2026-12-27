@@ -1,4 +1,5 @@
 import type { FetchBookmarkedPds200ItemsItemLikesItem } from './fetchBookmarkedPds200ItemsItemLikesItem';
+import type { FetchBookmarkedPds200ItemsItemMentionsItem } from './fetchBookmarkedPds200ItemsItemMentionsItem';
 import type { FetchBookmarkedPds200ItemsItemQuotedPd } from './fetchBookmarkedPds200ItemsItemQuotedPd';
 
 export type FetchBookmarkedPds200ItemsItem = {
@@ -16,4 +17,5 @@ export type FetchBookmarkedPds200ItemsItem = {
   userId: string;
   /** @nullable */
   imageFileName: string | null;
+  mentions: FetchBookmarkedPds200ItemsItemMentionsItem[];
 };

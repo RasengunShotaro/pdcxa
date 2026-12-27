@@ -11,6 +11,7 @@ import {
   it,
 } from "vitest";
 import { pdBookmarks, pdLikes, pds, rePds } from "#/db/schema";
+import type { Mention } from "#/domain/mention/mention";
 import { PdRepository } from "#/domain/pd/repository";
 import type { DbClient as DrizzleDb } from "#/lib/db";
 import {
@@ -125,11 +126,16 @@ describe("PdRepositoryLive", () => {
     createdAt: Date;
     imageFileName: string | null;
     quotedPdId?: string | null;
+    mentions?: Mention[];
   }) =>
     Effect.runPromise(
       PdRepository.pipe(
         Effect.flatMap((repo) =>
-          repo.作成する({ ...newPd, quotedPdId: newPd.quotedPdId ?? null }),
+          repo.作成する({
+            ...newPd,
+            quotedPdId: newPd.quotedPdId ?? null,
+            mentions: newPd.mentions ?? [],
+          }),
         ),
         Effect.provide(レイヤー(ctx.db)),
       ),
@@ -294,6 +300,54 @@ describe("PdRepositoryLive", () => {
     });
 
     expect(created.quotedPd).toBeNull();
+  });
+
+  const aNewPd = {
+    content: "@taro 今日暇？",
+    userId: "author",
+    createdAt: new Date("2026-06-26T00:00:00.000Z"),
+    imageFileName: null,
+  };
+
+  it("メンション付きで作成した PD は宛先を持って返る", async () => {
+    const created = await 作成する({
+      ...aNewPd,
+      mentions: [{ handle: "taro", userId: "user_taro" }],
+    });
+
+    expect(created.mentions).toEqual([{ handle: "taro", userId: "user_taro" }]);
+  });
+
+  it("メンションの無い PD は宛先なしで返る", async () => {
+    const created = await 作成する({ ...aNewPd, mentions: [] });
+
+    expect(created.mentions).toEqual([]);
+  });
+
+  it("宛先を保存できなければ PD も残さない", async () => {
+    const 重複した宛先 = [
+      { handle: "taro", userId: "user_taro" },
+      { handle: "taro", userId: "user_taro" },
+    ];
+
+    await expect(
+      作成する({ ...aNewPd, mentions: 重複した宛先 }),
+    ).rejects.toThrow();
+
+    expect(await ctx.db.select().from(pds)).toEqual([]);
+  });
+
+  it("引用した PD は引用元の宛先を持って返る", async () => {
+    const 引用元 = await 作成する({
+      ...aNewPd,
+      mentions: [{ handle: "taro", userId: "user_taro" }],
+    });
+
+    const 引用 = await 作成する({ ...aNewPd, quotedPdId: 引用元.id });
+
+    expect(引用.quotedPd?.mentions).toEqual([
+      { handle: "taro", userId: "user_taro" },
+    ]);
   });
 
   it("引用された PD は引用された回数を持つ", async () => {

@@ -1,11 +1,16 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { Effect } from "effect";
 import { AuthContext } from "#/domain/auth/principal";
+import { ClerkClientPort } from "#/domain/clerk/client";
 import { runtime } from "#/infrastructure/runtime";
 import { RePDを作成する } from "#/services/repd/create-repd";
 import { RePD一覧を取得する } from "#/services/repd/fetch-repds";
 import { RePDのいいね状態を更新する } from "#/services/repd/update-repd-like";
-import { jsonContent, messageSchema } from "../common/openapi";
+import {
+  jsonContent,
+  messageSchema,
+  メンションの宛先を確認できないメッセージ,
+} from "../common/openapi";
 import {
   createRePdSchema,
   fetchRePdQuerySchema,
@@ -34,6 +39,10 @@ const createRePdRoute = createRoute({
   },
   responses: {
     201: jsonContent(messageSchema("RePDが作成されました"), "作成成功"),
+    503: jsonContent(
+      messageSchema(メンションの宛先を確認できないメッセージ),
+      "メンションの宛先を確認できない",
+    ),
   },
 });
 
@@ -80,7 +89,18 @@ export const rePdApp = new OpenAPIHono()
     return runtime.runPromise(
       RePDを作成する({ pdId, content }).pipe(
         Effect.map(() => c.json({ message: "RePDが作成されました" }, 201)),
+        Effect.catchTag("ClerkError", (error) =>
+          Effect.logError(error.message).pipe(
+            Effect.as(
+              c.json(
+                { message: メンションの宛先を確認できないメッセージ },
+                503,
+              ),
+            ),
+          ),
+        ),
         Effect.tapError((error) => Effect.logError(error.message)),
+        Effect.provideService(ClerkClientPort, c.get("clerk")),
         Effect.provideService(AuthContext, { userId: c.get("userId") }),
       ),
     );

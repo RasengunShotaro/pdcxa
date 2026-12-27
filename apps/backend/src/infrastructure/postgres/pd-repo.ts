@@ -1,7 +1,14 @@
 import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { Effect, Layer } from "effect";
-import { pdBookmarks, pdLikes, pds as pdsSchema, rePds } from "#/db/schema";
+import { uuidv7 } from "uuidv7";
+import {
+  pdBookmarks,
+  pdLikes,
+  pdMentions,
+  pds as pdsSchema,
+  rePds,
+} from "#/db/schema";
 import { PdRepository } from "#/domain/pd/repository";
 import type { RawPd } from "#/domain/pd/types";
 import { toDatabaseError } from "../error-mapping";
@@ -10,6 +17,7 @@ import {
   保存一覧の続き位置を読む,
 } from "./bookmark-cursor";
 import { DbClient } from "./client";
+import { PDの宛先を集める } from "./mention-query";
 
 const PAGE_SIZE = 20;
 
@@ -72,6 +80,8 @@ export const PdRepositoryLive = Layer.effect(
           quotedPdContent: quotedPds.content,
           quotedPdCreatedAt: quotedPds.createdAt,
           quotedPdUserId: quotedPds.userId,
+          mentions: PDの宛先を集める(pdsSchema.id),
+          quotedPdMentions: PDの宛先を集める(quotedPds.id),
         })
         .from(pdsSchema)
         .leftJoin(likesCountSubquery, eq(pdsSchema.id, likesCountSubquery.pdId))
@@ -102,6 +112,7 @@ export const PdRepositoryLive = Layer.effect(
         replyCount: Number(row.replyCount ?? 0),
         likes: (row.likes ?? []).map((userId) => ({ userId })),
         quoteCount: Number(row.quoteCount ?? 0),
+        mentions: row.mentions,
         quotedPd:
           row.quotedPdId &&
           row.quotedPdContent !== null &&
@@ -112,6 +123,7 @@ export const PdRepositoryLive = Layer.effect(
                 content: row.quotedPdContent,
                 createdAt: row.quotedPdCreatedAt,
                 userId: row.quotedPdUserId,
+                mentions: row.quotedPdMentions,
               }
             : null,
       }));
@@ -162,15 +174,28 @@ export const PdRepositoryLive = Layer.effect(
           catch: toDatabaseError,
         }),
 
-      作成する: (newPd) =>
+      作成する: ({ mentions, ...newPd }) =>
         Effect.tryPromise({
           try: async () => {
-            const [inserted] = await db
+            const id = uuidv7();
+            const PDの保存 = db
               .insert(pdsSchema)
-              .values(newPd)
+              .values({ ...newPd, id })
               .returning({ id: pdsSchema.id });
+
+            if (mentions.length === 0) {
+              await PDの保存;
+            } else {
+              await db
+                .with(db.$with("created_pd").as(PDの保存))
+                .insert(pdMentions)
+                .values(
+                  mentions.map((mention) => ({ ...mention, targetPdId: id })),
+                );
+            }
+
             const [created] = formatRows(
-              await createBaseQuery().where(eq(pdsSchema.id, inserted.id)),
+              await createBaseQuery().where(eq(pdsSchema.id, id)),
             );
             return created;
           },

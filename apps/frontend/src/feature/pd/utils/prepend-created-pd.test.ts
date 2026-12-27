@@ -21,6 +21,7 @@ const aPd = (id: string): Pd => ({
   likeCount: 0,
   replyCount: 0,
   likes: [],
+  mentions: [],
   isMyPd: false,
   isBookmarked: false,
   imageFileName: null,

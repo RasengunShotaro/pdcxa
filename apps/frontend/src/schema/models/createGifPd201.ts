@@ -1,4 +1,5 @@
 import type { CreateGifPd201LikesItem } from './createGifPd201LikesItem';
+import type { CreateGifPd201MentionsItem } from './createGifPd201MentionsItem';
 import type { CreateGifPd201QuotedPd } from './createGifPd201QuotedPd';
 
 export type CreateGifPd201 = {
@@ -16,4 +17,5 @@ export type CreateGifPd201 = {
   userId: string;
   /** @nullable */
   imageFileName: string | null;
+  mentions: CreateGifPd201MentionsItem[];
 };

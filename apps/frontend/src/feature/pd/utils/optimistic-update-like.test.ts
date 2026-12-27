@@ -17,6 +17,7 @@ const aPd = (overrides: Partial<Pd> = {}): Pd => ({
   likeCount: 1,
   replyCount: 0,
   likes: [{ userId: "other" }],
+  mentions: [],
   isMyPd: false,
   isBookmarked: false,
   imageFileName: null,

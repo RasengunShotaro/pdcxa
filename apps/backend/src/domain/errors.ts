@@ -22,6 +22,12 @@ export class QuotedPdNotFoundError extends Data.TaggedError(
   quotedPdId: string;
 }> {}
 
+export class TooManySearchesError extends Data.TaggedError(
+  "TooManySearchesError",
+)<{
+  userId: string;
+}> {}
+
 export class UserNotFoundError extends Data.TaggedError("UserNotFoundError")<{
   userName: string;
 }> {}

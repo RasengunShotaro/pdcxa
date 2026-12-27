@@ -238,6 +238,131 @@
         }
       }
     },
+    "/user/search": {
+      "get": {
+        "operationId": "searchUsers",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "example": "taro"
+            },
+            "required": true,
+            "name": "q",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "メンション候補の一覧",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "example": "user_2abc"
+                      },
+                      "firstName": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "太郎"
+                      },
+                      "lastName": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "田中"
+                      },
+                      "imageUrl": {
+                        "type": "string",
+                        "example": "https://img.clerk.com/example.png"
+                      },
+                      "userName": {
+                        "type": "string",
+                        "example": "taro"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "firstName",
+                      "lastName",
+                      "imageUrl",
+                      "userName"
+                    ],
+                    "example": {
+                      "id": "user_2abc",
+                      "firstName": "太郎",
+                      "lastName": "田中",
+                      "imageUrl": "https://img.clerk.com/example.png",
+                      "userName": "taro"
+                    }
+                  },
+                  "maxItems": 6,
+                  "example": [
+                    {
+                      "id": "user_2abc",
+                      "firstName": "太郎",
+                      "lastName": "田中",
+                      "imageUrl": "https://img.clerk.com/example.png",
+                      "userName": "taro"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "1 分あたりの検索回数の上限に達した",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "検索の回数が多すぎます。少し待ってから再試行してください"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "検索の回数が多すぎます。少し待ってから再試行してください"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ユーザー情報の取得元に接続できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "ユーザーを検索できませんでした"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "ユーザーを検索できませんでした"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pd": {
       "get": {
         "operationId": "fetchPds",
@@ -314,13 +439,44 @@
                               "userId": {
                                 "type": "string",
                                 "example": "user_2abc"
+                              },
+                              "mentions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "handle": {
+                                      "type": "string",
+                                      "example": "taro"
+                                    },
+                                    "userId": {
+                                      "type": "string",
+                                      "example": "user_2def"
+                                    }
+                                  },
+                                  "required": [
+                                    "handle",
+                                    "userId"
+                                  ],
+                                  "example": {
+                                    "handle": "taro",
+                                    "userId": "user_2def"
+                                  }
+                                },
+                                "example": [
+                                  {
+                                    "handle": "taro",
+                                    "userId": "user_2def"
+                                  }
+                                ]
                               }
                             },
                             "required": [
                               "id",
                               "content",
                               "createdAt",
-                              "userId"
+                              "userId",
+                              "mentions"
                             ],
                             "example": null
                           },
@@ -375,6 +531,36 @@
                             "type": "string",
                             "nullable": true,
                             "example": null
+                          },
+                          "mentions": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "handle": {
+                                  "type": "string",
+                                  "example": "taro"
+                                },
+                                "userId": {
+                                  "type": "string",
+                                  "example": "user_2def"
+                                }
+                              },
+                              "required": [
+                                "handle",
+                                "userId"
+                              ],
+                              "example": {
+                                "handle": "taro",
+                                "userId": "user_2def"
+                              }
+                            },
+                            "example": [
+                              {
+                                "handle": "taro",
+                                "userId": "user_2def"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -389,7 +575,8 @@
                           "content",
                           "createdAt",
                           "userId",
-                          "imageFileName"
+                          "imageFileName",
+                          "mentions"
                         ],
                         "example": {
                           "isMyPd": false,
@@ -407,7 +594,13 @@
                           "content": "今日学んだことを共有します",
                           "createdAt": "2026-06-24T00:00:00.000Z",
                           "userId": "user_2abc",
-                          "imageFileName": null
+                          "imageFileName": null,
+                          "mentions": [
+                            {
+                              "handle": "taro",
+                              "userId": "user_2def"
+                            }
+                          ]
                         }
                       },
                       "example": [
@@ -427,7 +620,13 @@
                           "content": "今日学んだことを共有します",
                           "createdAt": "2026-06-24T00:00:00.000Z",
                           "userId": "user_2abc",
-                          "imageFileName": null
+                          "imageFileName": null,
+                          "mentions": [
+                            {
+                              "handle": "taro",
+                              "userId": "user_2def"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -457,7 +656,13 @@
                         "content": "今日学んだことを共有します",
                         "createdAt": "2026-06-24T00:00:00.000Z",
                         "userId": "user_2abc",
-                        "imageFileName": null
+                        "imageFileName": null,
+                        "mentions": [
+                          {
+                            "handle": "taro",
+                            "userId": "user_2def"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -849,13 +1054,44 @@
                         "userId": {
                           "type": "string",
                           "example": "user_2abc"
+                        },
+                        "mentions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "handle": {
+                                "type": "string",
+                                "example": "taro"
+                              },
+                              "userId": {
+                                "type": "string",
+                                "example": "user_2def"
+                              }
+                            },
+                            "required": [
+                              "handle",
+                              "userId"
+                            ],
+                            "example": {
+                              "handle": "taro",
+                              "userId": "user_2def"
+                            }
+                          },
+                          "example": [
+                            {
+                              "handle": "taro",
+                              "userId": "user_2def"
+                            }
+                          ]
                         }
                       },
                       "required": [
                         "id",
                         "content",
                         "createdAt",
-                        "userId"
+                        "userId",
+                        "mentions"
                       ],
                       "example": null
                     },
@@ -910,6 +1146,36 @@
                       "type": "string",
                       "nullable": true,
                       "example": null
+                    },
+                    "mentions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "handle": {
+                            "type": "string",
+                            "example": "taro"
+                          },
+                          "userId": {
+                            "type": "string",
+                            "example": "user_2def"
+                          }
+                        },
+                        "required": [
+                          "handle",
+                          "userId"
+                        ],
+                        "example": {
+                          "handle": "taro",
+                          "userId": "user_2def"
+                        }
+                      },
+                      "example": [
+                        {
+                          "handle": "taro",
+                          "userId": "user_2def"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -924,7 +1190,8 @@
                     "content",
                     "createdAt",
                     "userId",
-                    "imageFileName"
+                    "imageFileName",
+                    "mentions"
                   ],
                   "example": {
                     "isMyPd": false,
@@ -942,7 +1209,13 @@
                     "content": "今日学んだことを共有します",
                     "createdAt": "2026-06-24T00:00:00.000Z",
                     "userId": "user_2abc",
-                    "imageFileName": null
+                    "imageFileName": null,
+                    "mentions": [
+                      {
+                        "handle": "taro",
+                        "userId": "user_2def"
+                      }
+                    ]
                   }
                 }
               }
@@ -965,6 +1238,28 @@
                   ],
                   "example": {
                     "message": "引用元のPDが見つかりません"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "メンションの宛先を確認できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "メンションの宛先を確認できませんでした"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "メンションの宛先を確認できませんでした"
                   }
                 }
               }
@@ -1045,13 +1340,44 @@
                         "userId": {
                           "type": "string",
                           "example": "user_2abc"
+                        },
+                        "mentions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "handle": {
+                                "type": "string",
+                                "example": "taro"
+                              },
+                              "userId": {
+                                "type": "string",
+                                "example": "user_2def"
+                              }
+                            },
+                            "required": [
+                              "handle",
+                              "userId"
+                            ],
+                            "example": {
+                              "handle": "taro",
+                              "userId": "user_2def"
+                            }
+                          },
+                          "example": [
+                            {
+                              "handle": "taro",
+                              "userId": "user_2def"
+                            }
+                          ]
                         }
                       },
                       "required": [
                         "id",
                         "content",
                         "createdAt",
-                        "userId"
+                        "userId",
+                        "mentions"
                       ],
                       "example": null
                     },
@@ -1106,6 +1432,36 @@
                       "type": "string",
                       "nullable": true,
                       "example": null
+                    },
+                    "mentions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "handle": {
+                            "type": "string",
+                            "example": "taro"
+                          },
+                          "userId": {
+                            "type": "string",
+                            "example": "user_2def"
+                          }
+                        },
+                        "required": [
+                          "handle",
+                          "userId"
+                        ],
+                        "example": {
+                          "handle": "taro",
+                          "userId": "user_2def"
+                        }
+                      },
+                      "example": [
+                        {
+                          "handle": "taro",
+                          "userId": "user_2def"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -1120,7 +1476,8 @@
                     "content",
                     "createdAt",
                     "userId",
-                    "imageFileName"
+                    "imageFileName",
+                    "mentions"
                   ],
                   "example": {
                     "isMyPd": false,
@@ -1138,7 +1495,13 @@
                     "content": "今日学んだことを共有します",
                     "createdAt": "2026-06-24T00:00:00.000Z",
                     "userId": "user_2abc",
-                    "imageFileName": null
+                    "imageFileName": null,
+                    "mentions": [
+                      {
+                        "handle": "taro",
+                        "userId": "user_2def"
+                      }
+                    ]
                   }
                 }
               }
@@ -1161,6 +1524,28 @@
                   ],
                   "example": {
                     "message": "引用元のPDが見つかりません"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "メンションの宛先を確認できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "メンションの宛先を確認できませんでした"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "メンションの宛先を確認できませんでした"
                   }
                 }
               }
@@ -1332,13 +1717,44 @@
                               "userId": {
                                 "type": "string",
                                 "example": "user_2abc"
+                              },
+                              "mentions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "handle": {
+                                      "type": "string",
+                                      "example": "taro"
+                                    },
+                                    "userId": {
+                                      "type": "string",
+                                      "example": "user_2def"
+                                    }
+                                  },
+                                  "required": [
+                                    "handle",
+                                    "userId"
+                                  ],
+                                  "example": {
+                                    "handle": "taro",
+                                    "userId": "user_2def"
+                                  }
+                                },
+                                "example": [
+                                  {
+                                    "handle": "taro",
+                                    "userId": "user_2def"
+                                  }
+                                ]
                               }
                             },
                             "required": [
                               "id",
                               "content",
                               "createdAt",
-                              "userId"
+                              "userId",
+                              "mentions"
                             ],
                             "example": null
                           },
@@ -1393,6 +1809,36 @@
                             "type": "string",
                             "nullable": true,
                             "example": null
+                          },
+                          "mentions": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "handle": {
+                                  "type": "string",
+                                  "example": "taro"
+                                },
+                                "userId": {
+                                  "type": "string",
+                                  "example": "user_2def"
+                                }
+                              },
+                              "required": [
+                                "handle",
+                                "userId"
+                              ],
+                              "example": {
+                                "handle": "taro",
+                                "userId": "user_2def"
+                              }
+                            },
+                            "example": [
+                              {
+                                "handle": "taro",
+                                "userId": "user_2def"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -1407,7 +1853,8 @@
                           "content",
                           "createdAt",
                           "userId",
-                          "imageFileName"
+                          "imageFileName",
+                          "mentions"
                         ],
                         "example": {
                           "isMyPd": false,
@@ -1425,7 +1872,13 @@
                           "content": "今日学んだことを共有します",
                           "createdAt": "2026-06-24T00:00:00.000Z",
                           "userId": "user_2abc",
-                          "imageFileName": null
+                          "imageFileName": null,
+                          "mentions": [
+                            {
+                              "handle": "taro",
+                              "userId": "user_2def"
+                            }
+                          ]
                         }
                       },
                       "example": [
@@ -1445,7 +1898,13 @@
                           "content": "今日学んだことを共有します",
                           "createdAt": "2026-06-24T00:00:00.000Z",
                           "userId": "user_2abc",
-                          "imageFileName": null
+                          "imageFileName": null,
+                          "mentions": [
+                            {
+                              "handle": "taro",
+                              "userId": "user_2def"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -1475,7 +1934,13 @@
                         "content": "今日学んだことを共有します",
                         "createdAt": "2026-06-24T00:00:00.000Z",
                         "userId": "user_2abc",
-                        "imageFileName": null
+                        "imageFileName": null,
+                        "mentions": [
+                          {
+                            "handle": "taro",
+                            "userId": "user_2def"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -1589,6 +2054,36 @@
                       "pdId": {
                         "type": "string",
                         "example": "0190d2c0-0000-7000-8000-000000000001"
+                      },
+                      "mentions": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "handle": {
+                              "type": "string",
+                              "example": "taro"
+                            },
+                            "userId": {
+                              "type": "string",
+                              "example": "user_2def"
+                            }
+                          },
+                          "required": [
+                            "handle",
+                            "userId"
+                          ],
+                          "example": {
+                            "handle": "taro",
+                            "userId": "user_2def"
+                          }
+                        },
+                        "example": [
+                          {
+                            "handle": "taro",
+                            "userId": "user_2def"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -1599,7 +2094,8 @@
                       "content",
                       "createdAt",
                       "userId",
-                      "pdId"
+                      "pdId",
+                      "mentions"
                     ],
                     "example": {
                       "isMyRePd": false,
@@ -1613,7 +2109,13 @@
                       "content": "とても参考になりました",
                       "createdAt": "2026-06-24T00:00:00.000Z",
                       "userId": "user_2abc",
-                      "pdId": "0190d2c0-0000-7000-8000-000000000001"
+                      "pdId": "0190d2c0-0000-7000-8000-000000000001",
+                      "mentions": [
+                        {
+                          "handle": "taro",
+                          "userId": "user_2def"
+                        }
+                      ]
                     }
                   },
                   "example": [
@@ -1629,7 +2131,13 @@
                       "content": "とても参考になりました",
                       "createdAt": "2026-06-24T00:00:00.000Z",
                       "userId": "user_2abc",
-                      "pdId": "0190d2c0-0000-7000-8000-000000000001"
+                      "pdId": "0190d2c0-0000-7000-8000-000000000001",
+                      "mentions": [
+                        {
+                          "handle": "taro",
+                          "userId": "user_2def"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1685,6 +2193,28 @@
                   ],
                   "example": {
                     "message": "RePDが作成されました"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "メンションの宛先を確認できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "メンションの宛先を確認できませんでした"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "メンションの宛先を確認できませんでした"
                   }
                 }
               }
@@ -1801,7 +2331,8 @@
                             "enum": [
                               "pdLike",
                               "rePdLike",
-                              "rePd"
+                              "rePd",
+                              "mention"
                             ],
                             "example": "pdLike"
                           },

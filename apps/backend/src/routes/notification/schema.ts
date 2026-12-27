@@ -40,7 +40,7 @@ const actorSchema = z
   .openapi({ example: actorExample });
 
 const notificationItemExample = {
-  kind: "pdLike" as "pdLike" | "rePdLike" | "rePd",
+  kind: "pdLike" as "pdLike" | "rePdLike" | "rePd" | "mention",
   actor: actorExample,
   pdId: "0190d2c0-0000-7000-8000-000000000001",
   rePdId: null as string | null,
@@ -50,7 +50,7 @@ const notificationItemExample = {
 const notificationItemSchema = z
   .object({
     kind: z
-      .enum(["pdLike", "rePdLike", "rePd"])
+      .enum(["pdLike", "rePdLike", "rePd", "mention"])
       .openapi({ example: notificationItemExample.kind }),
     actor: actorSchema,
     pdId: z.string().openapi({ example: notificationItemExample.pdId }),

@@ -13,6 +13,7 @@ const aPdDetail = (overrides: Partial<PdDetail> = {}): PdDetail => ({
   likes: [],
   quotedPd: null,
   quoteCount: 0,
+  mentions: [],
   isMyPd: false,
   isBookmarked: false,
   ...overrides,
@@ -34,6 +35,7 @@ describe("PDをレスポンス形式にする", () => {
         content: "引用元",
         createdAt: new Date("2026-03-12T00:00:00.000Z"),
         userId: "original",
+        mentions: [],
       },
     });
 
