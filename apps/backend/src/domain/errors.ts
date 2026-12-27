@@ -48,3 +48,23 @@ export class TooManyMailRequestsError extends Data.TaggedError(
 export class UserNotFoundError extends Data.TaggedError("UserNotFoundError")<{
   userName: string;
 }> {}
+
+export class CurrentUserNotFoundError extends Data.TaggedError(
+  "CurrentUserNotFoundError",
+)<{
+  userId: string;
+}> {}
+
+export class InvalidProfileError extends Data.TaggedError(
+  "InvalidProfileError",
+)<{
+  field: "displayName" | "userName";
+}> {}
+
+export class UserNameTakenError extends Data.TaggedError("UserNameTakenError")<{
+  userName: string;
+}> {}
+
+export class InvalidAvatarError extends Data.TaggedError("InvalidAvatarError")<{
+  reason: "too-large" | "unsupported-format";
+}> {}

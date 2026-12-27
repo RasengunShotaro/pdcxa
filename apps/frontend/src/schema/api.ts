@@ -34,6 +34,8 @@ import type {
   FetchBookmarkedPds200,
   FetchBookmarkedPdsParams,
   FetchFootprint200,
+  FetchMe200,
+  FetchMe404,
   FetchNotificationUnreadCount200,
   FetchNotifications200,
   FetchNotificationsParams,
@@ -56,7 +58,16 @@ import type {
   SearchUsers200Item,
   SearchUsers429,
   SearchUsers503,
-  SearchUsersParams
+  SearchUsersParams,
+  UpdateMe200,
+  UpdateMe400,
+  UpdateMe404,
+  UpdateMe409,
+  UpdateMeBody,
+  UpdateMyImage200,
+  UpdateMyImage400,
+  UpdateMyImage404,
+  UpdateMyImageBody
 } from './models';
 
 import { orvalFetch } from '../lib/orval-fetcher';
@@ -179,6 +190,310 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCreateInvitationMutationOptions(options), queryClient);
+    }
+
+export type fetchMeResponse200 = {
+  data: FetchMe200
+  status: 200
+}
+
+export type fetchMeResponse404 = {
+  data: FetchMe404
+  status: 404
+}
+
+export type fetchMeResponseSuccess = (fetchMeResponse200) & {
+  headers: Headers;
+};
+export type fetchMeResponseError = (fetchMeResponse404) & {
+  headers: Headers;
+};
+
+export type fetchMeResponse = (fetchMeResponseSuccess | fetchMeResponseError)
+
+export const getFetchMeUrl = () => {
+
+
+
+
+  return `/user/me`
+}
+
+export const fetchMe = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<fetchMeResponse> => {
+
+  return orvalFetch<fetchMeResponse>(getFetchMeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getFetchMeQueryKey = () => {
+    return [
+    `/user/me`
+    ] as const;
+    }
+
+
+export const getFetchMeQueryOptions = <TData = Awaited<ReturnType<typeof fetchMe>>, TError = FetchMe404>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFetchMeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof fetchMe>>> = ({ signal }) => fetchMe({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FetchMeQueryResult = NonNullable<Awaited<ReturnType<typeof fetchMe>>>
+export type FetchMeQueryError = FetchMe404
+
+
+export function useFetchMe<TData = Awaited<ReturnType<typeof fetchMe>>, TError = FetchMe404>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fetchMe>>,
+          TError,
+          Awaited<ReturnType<typeof fetchMe>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFetchMe<TData = Awaited<ReturnType<typeof fetchMe>>, TError = FetchMe404>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fetchMe>>,
+          TError,
+          Awaited<ReturnType<typeof fetchMe>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFetchMe<TData = Awaited<ReturnType<typeof fetchMe>>, TError = FetchMe404>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFetchMe<TData = Awaited<ReturnType<typeof fetchMe>>, TError = FetchMe404>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchMe>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFetchMeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type updateMeResponse200 = {
+  data: UpdateMe200
+  status: 200
+}
+
+export type updateMeResponse400 = {
+  data: UpdateMe400
+  status: 400
+}
+
+export type updateMeResponse404 = {
+  data: UpdateMe404
+  status: 404
+}
+
+export type updateMeResponse409 = {
+  data: UpdateMe409
+  status: 409
+}
+
+export type updateMeResponseSuccess = (updateMeResponse200) & {
+  headers: Headers;
+};
+export type updateMeResponseError = (updateMeResponse400 | updateMeResponse404 | updateMeResponse409) & {
+  headers: Headers;
+};
+
+export type updateMeResponse = (updateMeResponseSuccess | updateMeResponseError)
+
+export const getUpdateMeUrl = () => {
+
+
+
+
+  return `/user/me`
+}
+
+export const updateMe = async (updateMeBody: UpdateMeBody, options?: Parameters<typeof orvalFetch>[1]): Promise<updateMeResponse> => {
+
+  return orvalFetch<updateMeResponse>(getUpdateMeUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateMeBody)
+  }
+);}
+
+
+
+
+
+export const getUpdateMeMutationKey = () => ['updateMe'] as const;
+
+export const getUpdateMeMutationOptions = <TError = UpdateMe400 | UpdateMe404 | UpdateMe409,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMe>>, UpdateMeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMe(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMeMutationResult = NonNullable<Awaited<ReturnType<typeof updateMe>>>
+    export type UpdateMeMutationBody = UpdateMeBody
+    export type UpdateMeMutationError = UpdateMe400 | UpdateMe404 | UpdateMe409
+    export type UpdateMeMutationVariables = {data: UpdateMeBody}
+
+    export const useUpdateMe = <TError = UpdateMe400 | UpdateMe404 | UpdateMe409,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateMe>>,
+        TError,
+        UpdateMeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMeMutationOptions(options), queryClient);
+    }
+
+export type updateMyImageResponse200 = {
+  data: UpdateMyImage200
+  status: 200
+}
+
+export type updateMyImageResponse400 = {
+  data: UpdateMyImage400
+  status: 400
+}
+
+export type updateMyImageResponse404 = {
+  data: UpdateMyImage404
+  status: 404
+}
+
+export type updateMyImageResponseSuccess = (updateMyImageResponse200) & {
+  headers: Headers;
+};
+export type updateMyImageResponseError = (updateMyImageResponse400 | updateMyImageResponse404) & {
+  headers: Headers;
+};
+
+export type updateMyImageResponse = (updateMyImageResponseSuccess | updateMyImageResponseError)
+
+export const getUpdateMyImageUrl = () => {
+
+
+
+
+  return `/user/me/image`
+}
+
+export const updateMyImage = async (updateMyImageBody: UpdateMyImageBody, options?: Parameters<typeof orvalFetch>[1]): Promise<updateMyImageResponse> => {
+    const formData = new FormData();
+formData.append(`image`, updateMyImageBody.image);
+
+  return orvalFetch<updateMyImageResponse>(getUpdateMyImageUrl(),
+  {
+    ...options,
+    method: 'PUT'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getUpdateMyImageMutationKey = () => ['updateMyImage'] as const;
+
+export const getUpdateMyImageMutationOptions = <TError = UpdateMyImage400 | UpdateMyImage404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyImage>>, TError,UpdateMyImageMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMyImage>>, TError,UpdateMyImageMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMyImageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMyImage>>, UpdateMyImageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMyImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMyImageMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyImage>>>
+    export type UpdateMyImageMutationBody = UpdateMyImageBody
+    export type UpdateMyImageMutationError = UpdateMyImage400 | UpdateMyImage404
+    export type UpdateMyImageMutationVariables = {data: UpdateMyImageBody}
+
+    export const useUpdateMyImage = <TError = UpdateMyImage400 | UpdateMyImage404,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyImage>>, TError,UpdateMyImageMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateMyImage>>,
+        TError,
+        UpdateMyImageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMyImageMutationOptions(options), queryClient);
     }
 
 export type fetchUserDetailResponse200 = {

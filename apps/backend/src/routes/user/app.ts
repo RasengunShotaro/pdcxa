@@ -8,6 +8,7 @@ import { runtime } from "#/infrastructure/runtime";
 import type { Bindings } from "#/lib/bindings";
 import { メンション候補を探す } from "#/services/mention/search-candidates";
 import { jsonContent, messageSchema } from "../common/openapi";
+import { meApp } from "./me";
 import {
   mentionCandidatesSchema,
   searchUsersQuerySchema,
@@ -60,6 +61,7 @@ const searchUsersRoute = createRoute({
 });
 
 export const userApp = new OpenAPIHono<Bindings>()
+  .route("/", meApp)
   .openapi(userDetailRoute, async (c) => {
     const { userName } = c.req.valid("query");
 

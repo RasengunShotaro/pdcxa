@@ -47,6 +47,52 @@ export const userDetailsSchema = z
   .array(userDetailSchema)
   .openapi({ example: [userDetailExample] });
 
+const meExample = {
+  id: "user_2abc",
+  displayName: "太郎 田中",
+  imageUrl: "/api/avatar/0123456789abcdef0123456789abcdef.jpg",
+  userName: "taro" as string | null,
+  email: "taro@example.com",
+};
+
+const imageUrlSchema = z
+  .string()
+  .nullable()
+  .openapi({ example: meExample.imageUrl });
+
+export const meSchema = z
+  .object({
+    id: z.string().openapi({ example: meExample.id }),
+    displayName: z.string().openapi({ example: meExample.displayName }),
+    imageUrl: imageUrlSchema,
+    userName: z.string().nullable().openapi({ example: meExample.userName }),
+    email: z.string().openapi({ example: meExample.email }),
+  })
+  .openapi({ example: meExample });
+
+export const updateMeSchema = z
+  .object({
+    displayName: z
+      .string()
+      .optional()
+      .openapi({ example: meExample.displayName }),
+    userName: z.string().optional().openapi({ example: "taro" }),
+  })
+  .refine(
+    ({ displayName, userName }) =>
+      displayName !== undefined || userName !== undefined,
+    "変更する項目を指定してください",
+  )
+  .openapi({ example: { displayName: meExample.displayName } });
+
+export const updateMyImageFormSchema = z.object({
+  image: z.instanceof(File).openapi({ type: "string", format: "binary" }),
+});
+
+export const myImageSchema = z
+  .object({ imageUrl: imageUrlSchema })
+  .openapi({ example: { imageUrl: meExample.imageUrl } });
+
 export const searchUsersQuerySchema = z.object({
   q: z.string().trim().min(1).max(64).openapi({ example: "taro" }),
 });
