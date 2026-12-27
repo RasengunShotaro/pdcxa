@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { AppShell } from "./app-shell";
+import { SinglePane } from "./feed-layout";
 
 const meta: Meta<typeof AppShell> = {
   title: "共通/AppShell",
@@ -160,5 +161,33 @@ export const Stats: Story = {
     await expect(nav.getByRole("link", { name: "ホーム" })).not.toHaveAttribute(
       "aria-current",
     );
+  },
+};
+
+export const FocusKeepsFrame: Story = {
+  name: "長いページの下にある入力欄へ移っても、画面の枠はずれない",
+  parameters: {
+    nextjs: { navigation: { pathname: "/profile" } },
+  },
+  args: {
+    children: (
+      <SinglePane>
+        <div className="h-[2000px]" />
+        <label className="sr-only" htmlFor="last-field">
+          最後の入力欄
+        </label>
+        <input id="last-field" />
+      </SinglePane>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByLabelText("最後の入力欄");
+    const frame = canvasElement.querySelector("#main-content");
+
+    input.focus();
+
+    await expect(input).toHaveFocus();
+    await expect(frame?.scrollHeight).toBe(frame?.clientHeight);
+    await expect(frame?.scrollTop).toBe(0);
   },
 };
