@@ -6,7 +6,7 @@ import { m } from "motion/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { IconCircle } from "@/components/elements/icon-circle";
-import { SLOW_SECONDS } from "@/components/elements/motion-timing";
+import { EASE_IN_OUT, SLOW_SECONDS } from "@/components/elements/motion-timing";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -76,7 +76,7 @@ export function OneTimeCodeForm({
     if (outcome !== "codeRejected") {
       return;
     }
-    form.setValue("code", "");
+    form.reset();
     setIsRejected(true);
     setIsShaking(true);
     setFocus("code");
@@ -124,13 +124,14 @@ export function OneTimeCodeForm({
                 <m.div
                   animate={{ x: isShaking ? [0, -4, 4, -4, 4, 0] : 0 }}
                   onAnimationComplete={() => setIsShaking(false)}
-                  transition={{ duration: SLOW_SECONDS, ease: "easeInOut" }}
+                  transition={{ duration: SLOW_SECONDS, ease: EASE_IN_OUT }}
                 >
                   <FormControl>
                     <InputOTP
                       aria-invalid={isInvalid}
                       autoComplete="one-time-code"
                       maxLength={6}
+                      pasteTransformer={(pasted) => pasted.replace(/\D/g, "")}
                       {...field}
                       onChange={(code) => {
                         setIsRejected(false);

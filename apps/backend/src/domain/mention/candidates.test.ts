@@ -4,8 +4,7 @@ import { メンション候補を選ぶ } from "./candidates";
 
 const aUser = (overrides: Partial<UserDetail> = {}): UserDetail => ({
   id: "user_default",
-  firstName: null,
-  lastName: null,
+  displayName: null,
   imageUrl: "https://img.clerk.com/example.png",
   userName: "default",
   badges: [],
@@ -19,8 +18,7 @@ describe("メンション候補を選ぶ", () => {
   it("メールアドレスだけに一致した人を返さない", () => {
     const メールだけ一致した人 = aUser({
       userName: "hanako",
-      firstName: "花子",
-      lastName: "高橋",
+      displayName: "花子 高橋",
     });
 
     const result = 選ばれたID({
@@ -34,7 +32,7 @@ describe("メンション候補を選ぶ", () => {
   it("IDの前方一致、名前の前方一致、部分一致の順に並べる", () => {
     const users = [
       aUser({ id: "partial", userName: "mota" }),
-      aUser({ id: "name", userName: "zzz", lastName: "Tanaka" }),
+      aUser({ id: "name", userName: "zzz", displayName: "Tanaka" }),
       aUser({ id: "handle", userName: "taro" }),
     ];
 
@@ -55,7 +53,7 @@ describe("メンション候補を選ぶ", () => {
   });
 
   it("ID を設定していない人を候補に出さない", () => {
-    const users = [aUser({ userName: null, firstName: "taro" })];
+    const users = [aUser({ userName: null, displayName: "taro" })];
 
     const result = 選ばれたID({ users, query: "taro" });
 
@@ -83,9 +81,7 @@ describe("メンション候補を選ぶ", () => {
   it.each(["田中太郎", "太郎田中"])(
     "姓名をつなげた %s でも見つかる",
     (query) => {
-      const users = [
-        aUser({ id: "user_tanaka", firstName: "太郎", lastName: "田中" }),
-      ];
+      const users = [aUser({ id: "user_tanaka", displayName: "太郎 田中" })];
 
       const result = 選ばれたID({ users, query });
 

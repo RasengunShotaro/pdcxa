@@ -21,19 +21,17 @@ export const markSeenSchema = z
 
 const actorExample = {
   id: "user_2abc",
-  firstName: "太郎" as string | null,
-  lastName: "田中" as string | null,
+  displayName: "太郎 田中" as string | null,
   imageUrl: "https://img.clerk.com/example.png",
   userName: "taro" as string | null,
 };
 const actorSchema = z
   .object({
     id: z.string().openapi({ example: actorExample.id }),
-    firstName: z
+    displayName: z
       .string()
       .nullable()
-      .openapi({ example: actorExample.firstName }),
-    lastName: z.string().nullable().openapi({ example: actorExample.lastName }),
+      .openapi({ example: actorExample.displayName }),
     imageUrl: z.string().openapi({ example: actorExample.imageUrl }),
     userName: z.string().nullable().openapi({ example: actorExample.userName }),
   })

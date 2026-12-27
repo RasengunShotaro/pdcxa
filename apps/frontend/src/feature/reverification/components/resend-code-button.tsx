@@ -1,9 +1,8 @@
 "use client";
 
 import { Loader2, RotateCw } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { 再送までの残り秒数 } from "../reverification";
+import { useResendWait } from "@/lib/auth/use-resend-wait";
 
 interface ResendCodeButtonProps {
   sentAt: number;
@@ -18,20 +17,8 @@ export function ResendCodeButton({
   disabled,
   onResend,
 }: ResendCodeButtonProps) {
-  const [now, setNow] = useState(() => Date.now());
-  const waitSeconds = 再送までの残り秒数({
-    送った時刻: sentAt,
-    今: Math.max(now, sentAt),
-  });
+  const waitSeconds = useResendWait(sentAt);
   const isWaiting = waitSeconds > 0;
-
-  useEffect(() => {
-    if (!isWaiting) {
-      return;
-    }
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [isWaiting]);
 
   return (
     <Button

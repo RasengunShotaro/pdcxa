@@ -2,13 +2,8 @@
 
 import { AUTH_MOCKING } from "./mocking";
 
-export interface UpdateProfileNameInput {
-  readonly firstName: string;
-  readonly lastName: string;
-}
-
 export interface UpdateProfileName {
-  readonly updateProfileName: (input: UpdateProfileNameInput) => Promise<void>;
+  readonly updateProfileName: (displayName: string) => Promise<void>;
 }
 
 export interface UpdateProfilePicture {

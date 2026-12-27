@@ -3,8 +3,7 @@ import { describe, expect, it } from "vitest";
 import { signupFormSchema } from "./signup-form";
 
 const aProfile = (overrides: Partial<Record<string, string>> = {}) => ({
-  firstName: "花子",
-  lastName: "山田",
+  displayName: "山田 花子",
   userName: "hanako",
   ...overrides,
 });
@@ -14,18 +13,20 @@ const firstMessage = (input: unknown) =>
 
 describe("signupFormSchema", () => {
   it("表示名とIDの前後の空白を取り除く", () => {
-    const input = aProfile({ firstName: " 花子 ", userName: " hanako " });
+    const input = aProfile({
+      displayName: " 山田 花子 ",
+      userName: " hanako ",
+    });
 
     expect(v.parse(signupFormSchema, input)).toEqual({
-      firstName: "花子",
-      lastName: "山田",
+      displayName: "山田 花子",
       userName: "hanako",
     });
   });
 
   it("空白だけの表示名は、入力を求める", () => {
-    expect(firstMessage(aProfile({ firstName: "  " }))).toBe(
-      "表示名（前）を入力してください",
+    expect(firstMessage(aProfile({ displayName: "  " }))).toBe(
+      "表示名を入力してください",
     );
   });
 

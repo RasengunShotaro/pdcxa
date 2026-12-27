@@ -56,7 +56,7 @@ export function RePdComposer({
   const remaining = remainingChars(content);
   const overLimit = isContentOverLimit(content);
   const canSubmit = canSubmitContent(content) && !isPending;
-  const displayName = user?.fullName ?? "ユーザー";
+  const displayName = user?.displayName ?? "ユーザー";
 
   const onSubmit = async (values: RePdComposerSchema) => {
     setSubmitError(null);

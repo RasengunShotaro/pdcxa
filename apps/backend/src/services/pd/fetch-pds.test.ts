@@ -121,8 +121,7 @@ describe("PD一覧を取得する", () => {
     const layer = テスト環境({
       ユーザー詳細: {
         id: "u2",
-        firstName: null,
-        lastName: null,
+        displayName: null,
         imageUrl: "https://img/x.png",
         userName: "taro",
         badges: [],

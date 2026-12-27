@@ -7,6 +7,11 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { IconCircle } from "@/components/elements/icon-circle";
+import {
+  EASE_OUT,
+  NORMAL_SECONDS,
+  SLOW_SECONDS,
+} from "@/components/elements/motion-timing";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -64,7 +69,7 @@ function SubmitLabel({ isSubmitting, isAccepted }: SubmitLabelProps) {
           animate={{ opacity: 1, scale: 1 }}
           className="inline-flex"
           initial={{ opacity: 0, scale: 0.8 }}
-          transition={{ duration: 0.3, ease: [0, 0, 0.2, 1] }}
+          transition={{ duration: SLOW_SECONDS, ease: EASE_OUT }}
         >
           <Check aria-hidden="true" className="size-4" />
         </m.span>
@@ -94,13 +99,13 @@ export function SignupForm({ email, onSubmit }: SignupFormProps) {
 
   const form = useForm<SignupFormSchema>({
     resolver: standardSchemaResolver(signupFormSchema),
-    defaultValues: { firstName: "", lastName: "", userName: "" },
+    defaultValues: { displayName: "", userName: "" },
   });
   const { isSubmitting } = form.formState;
   const { setFocus } = form;
 
   useEffect(() => {
-    setFocus("firstName");
+    setFocus("displayName");
   }, [setFocus]);
 
   const showUserNameError = (message: string) =>
@@ -147,48 +152,24 @@ export function SignupForm({ email, onSubmit }: SignupFormProps) {
           </div>
         </dl>
 
-        <div className="grid grid-cols-2 items-start gap-3">
-          <FormField
-            control={form.control}
-            name="firstName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className={LOGIN_LABEL_CLASS}>
-                  表示名（前）
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    autoComplete="given-name"
-                    className={LOGIN_FIELD_CLASS}
-                    placeholder="太郎"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="lastName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className={LOGIN_LABEL_CLASS}>
-                  表示名（後）
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    autoComplete="family-name"
-                    className={LOGIN_FIELD_CLASS}
-                    placeholder="山田"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name="displayName"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className={LOGIN_LABEL_CLASS}>表示名</FormLabel>
+              <FormControl>
+                <Input
+                  autoComplete="name"
+                  className={LOGIN_FIELD_CLASS}
+                  placeholder="山田 太郎"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
         <FormField
           control={form.control}
@@ -224,7 +205,7 @@ export function SignupForm({ email, onSubmit }: SignupFormProps) {
           <m.div
             animate={{ opacity: 1 }}
             initial={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: [0, 0, 0.2, 1] }}
+            transition={{ duration: NORMAL_SECONDS, ease: EASE_OUT }}
           >
             <Alert className={LOGIN_ALERT_CLASS} variant="destructive">
               <TriangleAlert />

@@ -22,9 +22,7 @@ const aCreatedPd = (overrides: Partial<RawPd> = {}): RawPd => ({
 
 const aUser = (overrides: Partial<AuthUser> = {}): AuthUser => ({
   id: "me",
-  firstName: "Dev",
-  lastName: "User",
-  fullName: "Dev User",
+  displayName: "Dev User",
   imageUrl: "https://example.com/me.png",
   userName: "taro",
   email: "me@example.com",
@@ -36,7 +34,7 @@ describe("作成したPDを詳細化する", () => {
     const result = 作成したPDを詳細化する({
       created: aCreatedPd(),
       user: aUser({
-        fullName: "森 太郎",
+        displayName: "森 太郎",
         imageUrl: "https://example.com/a.png",
       }),
     });
@@ -57,13 +55,13 @@ describe("作成したPDを詳細化する", () => {
     expect(result.userDetail.userName).toBe("morimori");
   });
 
-  test("フルネームが無いときは姓名を結合した表示名にする", () => {
+  test("表示名が無いときは空にする", () => {
     const result = 作成したPDを詳細化する({
       created: aCreatedPd(),
-      user: aUser({ fullName: null, firstName: "Taro", lastName: "Mori" }),
+      user: aUser({ displayName: null }),
     });
 
-    expect(result.userDetail.userFullName).toBe("Taro Mori");
+    expect(result.userDetail.userFullName).toBe("");
   });
 
   test("作成直後はいいねが付いていない状態で詳細化する", () => {

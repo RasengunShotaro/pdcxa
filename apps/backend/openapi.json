@@ -82,15 +82,10 @@
                       "type": "string",
                       "example": "user_2abc"
                     },
-                    "firstName": {
+                    "displayName": {
                       "type": "string",
                       "nullable": true,
-                      "example": "太郎"
-                    },
-                    "lastName": {
-                      "type": "string",
-                      "nullable": true,
-                      "example": "田中"
+                      "example": "太郎 田中"
                     },
                     "imageUrl": {
                       "type": "string",
@@ -113,16 +108,14 @@
                   },
                   "required": [
                     "id",
-                    "firstName",
-                    "lastName",
+                    "displayName",
                     "imageUrl",
                     "userName",
                     "badges"
                   ],
                   "example": {
                     "id": "user_2abc",
-                    "firstName": "太郎",
-                    "lastName": "田中",
+                    "displayName": "太郎 田中",
                     "imageUrl": "https://img.clerk.com/example.png",
                     "userName": "taro",
                     "badges": [
@@ -171,15 +164,10 @@
                         "type": "string",
                         "example": "user_2abc"
                       },
-                      "firstName": {
+                      "displayName": {
                         "type": "string",
                         "nullable": true,
-                        "example": "太郎"
-                      },
-                      "lastName": {
-                        "type": "string",
-                        "nullable": true,
-                        "example": "田中"
+                        "example": "太郎 田中"
                       },
                       "imageUrl": {
                         "type": "string",
@@ -202,16 +190,14 @@
                     },
                     "required": [
                       "id",
-                      "firstName",
-                      "lastName",
+                      "displayName",
                       "imageUrl",
                       "userName",
                       "badges"
                     ],
                     "example": {
                       "id": "user_2abc",
-                      "firstName": "太郎",
-                      "lastName": "田中",
+                      "displayName": "太郎 田中",
                       "imageUrl": "https://img.clerk.com/example.png",
                       "userName": "taro",
                       "badges": [
@@ -222,8 +208,7 @@
                   "example": [
                     {
                       "id": "user_2abc",
-                      "firstName": "太郎",
-                      "lastName": "田中",
+                      "displayName": "太郎 田中",
                       "imageUrl": "https://img.clerk.com/example.png",
                       "userName": "taro",
                       "badges": [
@@ -268,15 +253,10 @@
                         "type": "string",
                         "example": "user_2abc"
                       },
-                      "firstName": {
+                      "displayName": {
                         "type": "string",
                         "nullable": true,
-                        "example": "太郎"
-                      },
-                      "lastName": {
-                        "type": "string",
-                        "nullable": true,
-                        "example": "田中"
+                        "example": "太郎 田中"
                       },
                       "imageUrl": {
                         "type": "string",
@@ -289,15 +269,13 @@
                     },
                     "required": [
                       "id",
-                      "firstName",
-                      "lastName",
+                      "displayName",
                       "imageUrl",
                       "userName"
                     ],
                     "example": {
                       "id": "user_2abc",
-                      "firstName": "太郎",
-                      "lastName": "田中",
+                      "displayName": "太郎 田中",
                       "imageUrl": "https://img.clerk.com/example.png",
                       "userName": "taro"
                     }
@@ -306,8 +284,7 @@
                   "example": [
                     {
                       "id": "user_2abc",
-                      "firstName": "太郎",
-                      "lastName": "田中",
+                      "displayName": "太郎 田中",
                       "imageUrl": "https://img.clerk.com/example.png",
                       "userName": "taro"
                     }
@@ -2343,15 +2320,10 @@
                                 "type": "string",
                                 "example": "user_2abc"
                               },
-                              "firstName": {
+                              "displayName": {
                                 "type": "string",
                                 "nullable": true,
-                                "example": "太郎"
-                              },
-                              "lastName": {
-                                "type": "string",
-                                "nullable": true,
-                                "example": "田中"
+                                "example": "太郎 田中"
                               },
                               "imageUrl": {
                                 "type": "string",
@@ -2365,15 +2337,13 @@
                             },
                             "required": [
                               "id",
-                              "firstName",
-                              "lastName",
+                              "displayName",
                               "imageUrl",
                               "userName"
                             ],
                             "example": {
                               "id": "user_2abc",
-                              "firstName": "太郎",
-                              "lastName": "田中",
+                              "displayName": "太郎 田中",
                               "imageUrl": "https://img.clerk.com/example.png",
                               "userName": "taro"
                             }
@@ -2408,8 +2378,7 @@
                           "kind": "pdLike",
                           "actor": {
                             "id": "user_2abc",
-                            "firstName": "太郎",
-                            "lastName": "田中",
+                            "displayName": "太郎 田中",
                             "imageUrl": "https://img.clerk.com/example.png",
                             "userName": "taro"
                           },
@@ -2424,8 +2393,7 @@
                           "kind": "pdLike",
                           "actor": {
                             "id": "user_2abc",
-                            "firstName": "太郎",
-                            "lastName": "田中",
+                            "displayName": "太郎 田中",
                             "imageUrl": "https://img.clerk.com/example.png",
                             "userName": "taro"
                           },
@@ -2450,8 +2418,7 @@
                         "kind": "pdLike",
                         "actor": {
                           "id": "user_2abc",
-                          "firstName": "太郎",
-                          "lastName": "田中",
+                          "displayName": "太郎 田中",
                           "imageUrl": "https://img.clerk.com/example.png",
                           "userName": "taro"
                         },

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { パスキーの印 } from "@/lib/auth/passkey-mark";
+import { isPasskeySupported } from "@/lib/auth/use-passkey-support";
 import type { AddPasskeyResult } from "../add-passkey";
 import { アプリへ入る演出が終わったら呼ぶ } from "../after-enter-transition";
 import { 端末の名前を作る } from "../device-name";
@@ -13,7 +14,7 @@ import { PasskeyPrompt } from "./passkey-prompt";
 
 const この端末に案内を出すか = (): boolean =>
   案内を出すか({
-    対応: "PublicKeyCredential" in window,
+    対応: isPasskeySupported(),
     印がある: パスキーの印.ある(),
     後でを選んだ日時: 案内を後にした日時.読む(),
     now: new Date(),

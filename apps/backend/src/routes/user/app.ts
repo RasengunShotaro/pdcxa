@@ -96,15 +96,12 @@ export const userApp = new OpenAPIHono<Bindings>()
       メンション候補を探す(q).pipe(
         Effect.map((candidates) =>
           c.json(
-            candidates.map(
-              ({ id, firstName, lastName, imageUrl, userName }) => ({
-                id,
-                firstName,
-                lastName,
-                imageUrl,
-                userName,
-              }),
-            ),
+            candidates.map(({ id, displayName, imageUrl, userName }) => ({
+              id,
+              displayName,
+              imageUrl,
+              userName,
+            })),
             200,
           ),
         ),

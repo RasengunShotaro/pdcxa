@@ -11,8 +11,7 @@ import { type UserDetail, UserDirectory } from "#/domain/user/service";
 
 const 不明な行為者 = (userId: string): UserDetail => ({
   id: userId,
-  firstName: null,
-  lastName: null,
+  displayName: null,
   imageUrl: "",
   userName: null,
   badges: [],

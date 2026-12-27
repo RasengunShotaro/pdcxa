@@ -1,5 +1,5 @@
 {
-  "id": "da11e1cf-fbfb-41c7-a409-7e6b6fa86e38",
+  "id": "2a093ced-70f4-4ebe-98c8-52184289b2c5",
   "prevId": "5c52ac06-cec9-4724-b7bc-b0e47fbc1131",
   "version": "7",
   "dialect": "postgresql",
@@ -981,18 +981,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "first_name": {
-          "name": "first_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "last_name": {
-          "name": "last_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_name": {
           "name": "user_name",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { 再送までの残り秒数を求める } from "../resend-wait";
+import { 再送までの残り秒数を求める } from "./resend-wait";
 
 export const useResendWait = (sentAt: number): number => {
   const [now, setNow] = useState(() => Date.now());

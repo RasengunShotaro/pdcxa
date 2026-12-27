@@ -120,7 +120,7 @@ export function SettingsSheet({
     backdrop: settings.backdrop,
     available: 選べる背景,
   });
-  const displayName = user?.fullName ?? "ユーザー";
+  const displayName = user?.displayName ?? "ユーザー";
 
   return (
     <GlassSheet

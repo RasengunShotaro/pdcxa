@@ -12,8 +12,7 @@ const 未使用 = () => Effect.die(new Error("このテストでは呼ばれな�
 
 const aUser = (overrides: Partial<UserDetail>): UserDetail => ({
   id: "user_default",
-  firstName: null,
-  lastName: null,
+  displayName: null,
   imageUrl: "https://img.clerk.com/example.png",
   userName: "default",
   badges: [],
@@ -87,8 +86,8 @@ describe("メンション候補を探す", () => {
   it("空白なしでつなげた姓名でも、同じ文字で始まる別の人を除いて見つける", async () => {
     const { layer } = createDirectory({
       users: [
-        aUser({ id: "tanaka", firstName: "太郎", lastName: "田中" }),
-        aUser({ id: "tamura", firstName: "花子", lastName: "田村" }),
+        aUser({ id: "tanaka", displayName: "太郎 田中" }),
+        aUser({ id: "tamura", displayName: "花子 田村" }),
       ],
       閲覧者: "viewer",
       当たる検索語: "田",

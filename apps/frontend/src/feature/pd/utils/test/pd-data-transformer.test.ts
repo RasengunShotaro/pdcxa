@@ -195,8 +195,7 @@ describe("PDを詳細化する（引用）", () => {
     const userDetails = [
       UserDetailMother({
         id: "user-9",
-        firstName: "陽",
-        lastName: "佐藤",
+        displayName: "陽 佐藤",
         imageUrl: "https://example.com/hinata.jpg",
         userName: "hinata",
       }),
@@ -265,22 +264,19 @@ describe("PDを詳細化する", () => {
     const userDetails = [
       UserDetailMother({
         id: "user-1",
-        firstName: "田中1",
-        lastName: "太郎1",
+        displayName: "田中1 太郎1",
         imageUrl: "https://example.com/avatar1.jpg",
         userName: "user1",
       }),
       UserDetailMother({
         id: "user-2",
-        firstName: "田中2",
-        lastName: "太郎2",
+        displayName: "田中2 太郎2",
         imageUrl: "https://example.com/avatar2.jpg",
         userName: "user2",
       }),
       UserDetailMother({
         id: "user-3",
-        firstName: "田中3",
-        lastName: "太郎3",
+        displayName: "田中3 太郎3",
         imageUrl: "https://example.com/avatar3.jpg",
         userName: "user3",
       }),
@@ -364,7 +360,7 @@ describe("PDを詳細化する", () => {
     ]);
   });
 
-  test("firstNameまたはlastNameがない場合、空文字として扱われる", () => {
+  test("表示名がない場合、空文字として扱われる", () => {
     const rawPds = [
       RawPdMother({
         userId: "user-2",
@@ -374,26 +370,22 @@ describe("PDを詳細化する", () => {
     const userDetails = [
       UserDetailMother({
         id: "user-1",
-        firstName: "田中",
-        lastName: "太郎",
+        displayName: "田中 太郎",
         userName: "user1",
       }),
       UserDetailMother({
         id: "user-2",
-        firstName: null,
-        lastName: "次郎",
+        displayName: "次郎",
         userName: "user2",
       }),
       UserDetailMother({
         id: "user-3",
-        firstName: "三郎",
-        lastName: null,
+        displayName: "三郎",
         userName: "user3",
       }),
       UserDetailMother({
         id: "user-4",
-        firstName: null,
-        lastName: null,
+        displayName: null,
         userName: null,
       }),
     ];
@@ -445,20 +437,17 @@ describe("PDを詳細化する", () => {
     const userDetails = [
       UserDetailMother({
         id: "user-1",
-        firstName: "田中1",
-        lastName: "太郎1",
+        displayName: "田中1 太郎1",
         userName: "user1",
       }),
       UserDetailMother({
         id: "user-2",
-        firstName: "田中2",
-        lastName: "太郎2",
+        displayName: "田中2 太郎2",
         userName: "user2",
       }),
       UserDetailMother({
         id: "user-3",
-        firstName: "田中3",
-        lastName: "太郎3",
+        displayName: "田中3 太郎3",
         userName: "user3",
       }),
     ];
@@ -512,14 +501,12 @@ describe("PDを詳細化する", () => {
     const userDetails = [
       UserDetailMother({
         id: "user-1",
-        firstName: "田中1",
-        lastName: "太郎1",
+        displayName: "田中1 太郎1",
         userName: "user1",
       }),
       UserDetailMother({
         id: "user-2",
-        firstName: "田中2",
-        lastName: "太郎2",
+        displayName: "田中2 太郎2",
         userName: "user2",
       }),
     ];
@@ -577,20 +564,17 @@ describe("内部関数の振る舞い", () => {
     const userDetails = [
       UserDetailMother({
         id: "user-2",
-        firstName: null,
-        lastName: "次郎",
+        displayName: "次郎",
         userName: "user2",
       }),
       UserDetailMother({
         id: "user-3",
-        firstName: "三郎",
-        lastName: null,
+        displayName: "三郎",
         userName: "user3",
       }),
       UserDetailMother({
         id: "user-4",
-        firstName: null,
-        lastName: null,
+        displayName: null,
         userName: null,
       }),
     ];
@@ -610,8 +594,7 @@ describe("内部関数の振る舞い", () => {
     const userDetails = [
       UserDetailMother({
         id: "user-2",
-        firstName: "花子",
-        lastName: "鈴木",
+        displayName: "花子 鈴木",
         imageUrl: "https://example.com/hanako.jpg",
         userName: "hanako",
       }),

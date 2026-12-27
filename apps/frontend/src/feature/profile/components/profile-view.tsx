@@ -1,16 +1,15 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PasskeySection } from "@/feature/passkey/components/passkey-section";
 import { usePasskeys } from "@/feature/passkey/hooks/use-passkeys";
 import { ReverificationDialog } from "@/feature/reverification/components/reverification-dialog";
-import { usePasskeySupport } from "@/feature/reverification/hooks/use-passkey-support";
 import { useReverification } from "@/feature/reverification/hooks/use-reverification";
 import { useSignedInUserId } from "@/feature/reverification/hooks/use-signed-in-user-id";
 import type { AuthUser } from "@/lib/auth/types";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { usePasskeySupport } from "@/lib/auth/use-passkey-support";
 import { useSignInFlow } from "@/lib/auth/use-sign-in-flow";
 import { useChangeProfileEmail } from "../hooks/use-change-profile-email";
 import { useProfilePasskeys } from "../hooks/use-profile-passkeys";
@@ -32,22 +31,18 @@ function ProfileSkeleton() {
       <Skeleton className="size-24 rounded-full" />
       <Skeleton className="h-10 w-40" />
       <Separator />
-      <div className="grid w-full gap-4 sm:grid-cols-2">
-        <Skeleton className="h-16" />
-        <Skeleton className="h-16" />
-      </div>
+      <Skeleton className="h-16 w-full" />
+      <Skeleton className="h-16 w-full" />
     </output>
   );
 }
 
 export function ProfileView() {
   return (
-    <Card>
-      <CardContent className="space-y-4">
-        <h1 className="sr-only">プロフィール</h1>
-        <ProfileEditor />
-      </CardContent>
-    </Card>
+    <>
+      <h1 className="sr-only">プロフィール</h1>
+      <ProfileEditor />
+    </>
   );
 }
 
@@ -97,7 +92,7 @@ function ProfileSections({ user }: ProfileSectionsProps) {
           プロフィール画像
         </h2>
         <ProfilePictureField
-          displayName={user.fullName ?? "ユーザー"}
+          displayName={user.displayName ?? "ユーザー"}
           imageUrl={user.imageUrl}
           onUpload={updateProfilePicture}
         />
@@ -111,11 +106,8 @@ function ProfileSections({ user }: ProfileSectionsProps) {
           表示名
         </h2>
         <ProfileNameField
-          defaultValues={{
-            firstName: user.firstName ?? "",
-            lastName: user.lastName ?? "",
-          }}
-          onSubmit={updateProfileName}
+          defaultValues={{ displayName: user.displayName ?? "" }}
+          onSubmit={({ displayName }) => updateProfileName(displayName)}
         />
       </section>
       <Separator />

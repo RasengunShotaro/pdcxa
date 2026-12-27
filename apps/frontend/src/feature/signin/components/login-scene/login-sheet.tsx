@@ -8,12 +8,14 @@ import {
 } from "@/components/elements/step-transition";
 import { cn } from "@/lib/utils";
 import styles from "./login-scene.module.css";
+import { WelcomeMark } from "./welcome-mark";
 
 interface LoginSheetProps {
   title: string;
   description?: string;
   icon?: LucideIcon;
   popsIcon?: boolean;
+  isWelcome?: boolean;
   step?: string;
   direction?: StepDirection;
   children: ReactNode;
@@ -25,6 +27,7 @@ export function LoginSheet({
   description,
   icon,
   popsIcon = false,
+  isWelcome = false,
   step = "single",
   direction = "forward",
   children,
@@ -51,13 +54,25 @@ export function LoginSheet({
           direction={direction}
           step={step}
         >
-          <header className="grid gap-1 px-1 pt-1">
+          <header
+            className={cn(
+              "grid gap-1 px-1 pt-1",
+              isWelcome && "gap-2 pt-6 pb-2 text-center",
+            )}
+          >
             {icon ? (
               <div className="pb-2">
-                <IconCircle icon={icon} pops={popsIcon} />
+                {isWelcome ? (
+                  <WelcomeMark icon={icon} />
+                ) : (
+                  <IconCircle icon={icon} pops={popsIcon} />
+                )}
               </div>
             ) : null}
-            <h1 className="text-xl font-medium" id={titleId}>
+            <h1
+              className={cn("font-medium", isWelcome ? "text-2xl" : "text-xl")}
+              id={titleId}
+            >
               {title}
             </h1>
             {description ? (

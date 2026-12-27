@@ -66,8 +66,6 @@ CREATE TABLE "users" (
 	"email" text NOT NULL,
 	"email_verified" boolean DEFAULT false NOT NULL,
 	"name" text NOT NULL,
-	"first_name" text,
-	"last_name" text,
 	"user_name" text,
 	"image" text,
 	"badges" text[] DEFAULT '{}' NOT NULL,

@@ -62,34 +62,19 @@ export function ProfileNameField({
   return (
     <Form {...form}>
       <form className="space-y-4" onSubmit={form.handleSubmit(handleSubmit)}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="firstName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>表示名（前）</FormLabel>
-                <FormControl>
-                  <Input placeholder="太郎" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="lastName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>表示名（後）</FormLabel>
-                <FormControl>
-                  <Input placeholder="山田" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name="displayName"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="sr-only">表示名</FormLabel>
+              <FormControl>
+                <Input autoComplete="name" placeholder="山田 太郎" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
         <ActionFeedback feedback={feedback} />
 

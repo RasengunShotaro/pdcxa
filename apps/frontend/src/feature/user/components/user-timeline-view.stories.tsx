@@ -29,8 +29,7 @@ const rawPd = (overrides: {
 const USERS = [
   {
     id: "u-taro",
-    firstName: "太郎",
-    lastName: "山田",
+    displayName: "太郎 山田",
     imageUrl: "",
     userName: "taro",
     badges: ["originator"],

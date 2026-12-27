@@ -1,15 +1,13 @@
 import * as v from "valibot";
 
+const MAX_LENGTH = 30;
+
 export const nameFormSchema = v.object({
-  firstName: v.pipe(
+  displayName: v.pipe(
     v.string(),
-    v.maxLength(10, "表示名（前）は10文字以内で入力してください"),
-    v.minLength(1, "表示名（前）を入力してください"),
-  ),
-  lastName: v.pipe(
-    v.string(),
-    v.maxLength(10, "表示名（後）は10文字以内で入力してください"),
-    v.minLength(1, "表示名（後）を入力してください"),
+    v.trim(),
+    v.minLength(1, "表示名を入力してください"),
+    v.maxLength(MAX_LENGTH, `表示名は${MAX_LENGTH}文字以内で入力してください`),
   ),
 });
 

@@ -5,9 +5,8 @@ import type {
 } from "../types";
 
 export const 行為者の表示名 = (actor: NotificationActor): string => {
-  const fullName = `${actor.firstName ?? ""} ${actor.lastName ?? ""}`.trim();
-  if (fullName) {
-    return fullName;
+  if (actor.displayName) {
+    return actor.displayName;
   }
   if (actor.userName) {
     return `@${actor.userName}`;

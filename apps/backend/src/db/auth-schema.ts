@@ -18,8 +18,6 @@ export const users = pgTable(
     email: text("email").notNull().unique(),
     emailVerified: boolean("email_verified").notNull().default(false),
     name: text("name").notNull(),
-    firstName: text("first_name"),
-    lastName: text("last_name"),
     userName: text("user_name"),
     image: text("image"),
     badges: text("badges").array().notNull().default([]),

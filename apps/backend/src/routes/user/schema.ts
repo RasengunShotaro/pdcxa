@@ -18,8 +18,7 @@ export const userDetailsQuerySchema = z.object({
 
 const userDetailExample = {
   id: "user_2abc",
-  firstName: "太郎" as string | null,
-  lastName: "田中" as string | null,
+  displayName: "太郎 田中" as string | null,
   imageUrl: "https://img.clerk.com/example.png",
   userName: "taro" as string | null,
   badges: ["originator"],
@@ -28,14 +27,10 @@ const userDetailExample = {
 export const userDetailSchema = z
   .object({
     id: z.string().openapi({ example: userDetailExample.id }),
-    firstName: z
+    displayName: z
       .string()
       .nullable()
-      .openapi({ example: userDetailExample.firstName }),
-    lastName: z
-      .string()
-      .nullable()
-      .openapi({ example: userDetailExample.lastName }),
+      .openapi({ example: userDetailExample.displayName }),
     imageUrl: z.string().openapi({ example: userDetailExample.imageUrl }),
     userName: z
       .string()
@@ -55,8 +50,7 @@ export const searchUsersQuerySchema = z.object({
 
 const mentionCandidateExample = {
   id: "user_2abc",
-  firstName: "太郎" as string | null,
-  lastName: "田中" as string | null,
+  displayName: "太郎 田中" as string | null,
   imageUrl: "https://img.clerk.com/example.png",
   userName: "taro",
 };
@@ -64,14 +58,10 @@ const mentionCandidateExample = {
 const mentionCandidateSchema = z
   .object({
     id: z.string().openapi({ example: mentionCandidateExample.id }),
-    firstName: z
+    displayName: z
       .string()
       .nullable()
-      .openapi({ example: mentionCandidateExample.firstName }),
-    lastName: z
-      .string()
-      .nullable()
-      .openapi({ example: mentionCandidateExample.lastName }),
+      .openapi({ example: mentionCandidateExample.displayName }),
     imageUrl: z.string().openapi({ example: mentionCandidateExample.imageUrl }),
     userName: z.string().openapi({ example: mentionCandidateExample.userName }),
   })

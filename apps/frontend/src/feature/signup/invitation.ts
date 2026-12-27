@@ -3,8 +3,7 @@ export type CheckInvitationResult =
   | { ok: false; reason: "invalidInvitation" | "offline" | "unknown" };
 
 export interface SignupProfile {
-  readonly firstName: string;
-  readonly lastName: string;
+  readonly displayName: string;
   readonly userName: string;
 }
 

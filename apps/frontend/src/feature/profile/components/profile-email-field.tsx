@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { StepTransition } from "@/components/elements/step-transition";
+import {
+  type StepDirection,
+  StepTransition,
+} from "@/components/elements/step-transition";
 import {
   ActionFeedback,
   type ActionFeedbackState,
@@ -20,9 +23,16 @@ interface ProfileEmailFieldProps extends ChangeEmail {
   currentEmail: string | null;
 }
 
-type Step =
-  | { name: "address"; defaultEmail: string; visit: number }
-  | { name: "code"; email: string; sentAt: number; visit: number };
+type StepContent =
+  | { name: "summary" }
+  | { name: "address"; defaultEmail: string }
+  | { name: "code"; email: string; sentAt: number };
+
+interface Step {
+  content: StepContent;
+  direction: StepDirection;
+  visit: number;
+}
 
 type ErrorReason = Exclude<
   EmailChangeFailureReason,
@@ -63,10 +73,20 @@ export function ProfileEmailField({
   confirmChange,
 }: ProfileEmailFieldProps) {
   const [step, setStep] = useState<Step>({
-    name: "address",
-    defaultEmail: "",
+    content: { name: "summary" },
+    direction: "forward",
     visit: 0,
   });
+  const changeRef = useRef<HTMLButtonElement>(null);
+  const { content, direction, visit } = step;
+  const returnsToSummary = content.name === "summary" && visit > 0;
+
+  useEffect(() => {
+    if (returnsToSummary) {
+      changeRef.current?.focus();
+    }
+  }, [returnsToSummary]);
+
   const [feedback, setFeedback] = useState<ActionFeedbackState>({
     kind: "none",
   });
@@ -87,12 +107,11 @@ export function ProfileEmailField({
     toast.error(message);
   };
 
-  const openAddress = (defaultEmail: string) =>
-    setStep((current) => ({
-      name: "address",
-      defaultEmail,
-      visit: current.visit + 1,
-    }));
+  const openStep = (next: Omit<Step, "visit">) =>
+    setStep((current) => ({ ...next, visit: current.visit + 1 }));
+
+  const closeForm = () =>
+    openStep({ content: { name: "summary" }, direction: "back" });
 
   const sendCode = async (email: string) => {
     setFeedback({ kind: "none" });
@@ -102,10 +121,10 @@ export function ProfileEmailField({
       return;
     }
     setStep((current) => ({
-      name: "code",
-      email,
-      sentAt: Date.now(),
-      visit: current.name === "code" ? current.visit : current.visit + 1,
+      content: { name: "code", email, sentAt: Date.now() },
+      direction: "forward",
+      visit:
+        current.content.name === "code" ? current.visit : current.visit + 1,
     }));
     setFeedback({ kind: "status", message: "確認コードを送信しました" });
   };
@@ -122,50 +141,69 @@ export function ProfileEmailField({
         ? "codeRejected"
         : "failed";
     }
-    openAddress("");
+    closeForm();
     setFeedback({ kind: "success", message: CHANGED_MESSAGE });
     toast.success(CHANGED_MESSAGE);
     return "accepted";
   };
 
+  const startEntry = () => {
+    setFeedback({ kind: "none" });
+    openStep({
+      content: { name: "address", defaultEmail: "" },
+      direction: "forward",
+    });
+  };
+
   const changeAddress = (email: string) => {
     setFeedback({ kind: "none" });
-    openAddress(email);
+    openStep({
+      content: { name: "address", defaultEmail: email },
+      direction: "back",
+    });
+  };
+
+  const cancel = () => {
+    setFeedback({ kind: "none" });
+    closeForm();
   };
 
   const feedbackSlot = <ActionFeedback feedback={feedback} />;
 
   return (
-    <StepTransition
-      direction={step.name === "code" ? "forward" : "back"}
-      step={String(step.visit)}
-    >
-      {step.name === "code" ? (
+    <StepTransition direction={direction} step={String(visit)}>
+      {content.name === "summary" ? (
+        <div className="space-y-4">
+          <EmailSummary
+            changeRef={changeRef}
+            email={currentEmail}
+            onChange={startEntry}
+          />
+          {feedbackSlot}
+        </div>
+      ) : null}
+      {content.name === "address" ? (
+        <EmailAddressForm
+          currentEmail={currentEmail}
+          defaultEmail={content.defaultEmail}
+          feedback={feedbackSlot}
+          onCancel={cancel}
+          onSubmit={sendCode}
+        />
+      ) : null}
+      {content.name === "code" ? (
         <OneTimeCodeForm
           backLabel="メールアドレスを変更"
           busyLabel="変更しています"
-          email={step.email}
+          email={content.email}
           feedback={feedbackSlot}
-          onBack={() => changeAddress(step.email)}
-          onResend={() => sendCode(step.email)}
-          onSubmit={(code) => confirmCode({ email: step.email, code })}
-          sentAt={step.sentAt}
+          onBack={() => changeAddress(content.email)}
+          onResend={() => sendCode(content.email)}
+          onSubmit={(code) => confirmCode({ email: content.email, code })}
+          sentAt={content.sentAt}
           submitLabel="変更する"
         />
-      ) : (
-        <div className="space-y-4">
-          <EmailSummary
-            email={currentEmail ?? "未設定"}
-            label="現在のメールアドレス"
-          />
-          <EmailAddressForm
-            defaultEmail={step.defaultEmail}
-            feedback={feedbackSlot}
-            key={currentEmail}
-            onSubmit={sendCode}
-          />
-        </div>
-      )}
+      ) : null}
     </StepTransition>
   );
 }

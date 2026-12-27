@@ -27,7 +27,9 @@ export const Populated: Story = {
     await expect(
       canvas.getByRole("heading", { name: "プロフィール画像" }),
     ).toBeInTheDocument();
-    await expect(canvas.getByLabelText("表示名（前）")).toHaveValue("Dev");
+    await expect(canvas.getByRole("textbox", { name: "表示名" })).toHaveValue(
+      "Dev User",
+    );
     await expect(
       canvas.getByRole("button", { name: "画像を変更する" }),
     ).toBeVisible();
@@ -51,20 +53,18 @@ export const SaveDisabledUntilChanged: Story = {
 };
 
 export const NameValidationError: Story = {
-  name: "表示名（前）を空にして保存するとエラーを表示する",
+  name: "表示名を空にして保存するとエラーを表示する",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const nameSection = within(canvas.getByRole("region", { name: "表示名" }));
 
-    await userEvent.clear(canvas.getByLabelText("表示名（前）"));
+    await userEvent.clear(canvas.getByRole("textbox", { name: "表示名" }));
     await userEvent.click(
       nameSection.getByRole("button", { name: "保存する" }),
     );
 
     await waitFor(() =>
-      expect(
-        canvas.getByText("表示名（前）を入力してください"),
-      ).toBeInTheDocument(),
+      expect(canvas.getByText("表示名を入力してください")).toBeInTheDocument(),
     );
   },
 };
@@ -75,7 +75,7 @@ export const NameSubmitSuccess: Story = {
     const canvas = within(canvasElement);
     const nameSection = within(canvas.getByRole("region", { name: "表示名" }));
 
-    await userEvent.type(canvas.getByLabelText("表示名（前）"), "x");
+    await userEvent.type(canvas.getByRole("textbox", { name: "表示名" }), "x");
     await userEvent.click(
       nameSection.getByRole("button", { name: "保存する" }),
     );

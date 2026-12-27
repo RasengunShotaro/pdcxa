@@ -9,8 +9,7 @@ const 未使用 = () => Effect.die(new Error("このテストでは呼ばれな�
 
 const aUser = (overrides: Partial<UserDetail> = {}): UserDetail => ({
   id: "user_default",
-  firstName: "太郎",
-  lastName: "田中",
+  displayName: "太郎 田中",
   imageUrl: "",
   userName: "default",
   badges: [],

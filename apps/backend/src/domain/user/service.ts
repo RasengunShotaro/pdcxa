@@ -4,8 +4,7 @@ import type { ClerkError, UserNotFoundError } from "../errors";
 
 export type UserDetail = {
   readonly id: string;
-  readonly firstName: string | null;
-  readonly lastName: string | null;
+  readonly displayName: string | null;
   readonly imageUrl: string;
   readonly userName: string | null;
   readonly badges: string[];

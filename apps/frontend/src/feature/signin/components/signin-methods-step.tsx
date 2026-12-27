@@ -3,6 +3,7 @@
 import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { EASE_OUT, NORMAL_SECONDS } from "@/components/elements/motion-timing";
 import { Separator } from "@/components/ui/separator";
 import type {
   PasskeySignInResult,
@@ -71,7 +72,7 @@ export function SignInMethodsStep({
             className="grid gap-4"
             initial={{ opacity: 0 }}
             key="email"
-            transition={{ duration: 0.2, ease: [0, 0, 0.2, 1] }}
+            transition={{ duration: NORMAL_SECONDS, ease: EASE_OUT }}
           >
             {methods.パスキー ? (
               <div className="flex items-center gap-3 text-xs">

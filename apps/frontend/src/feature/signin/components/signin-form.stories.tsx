@@ -78,6 +78,30 @@ const コードを送る = async (canvasElement: HTMLElement) => {
 const ログインの完了を待つ = () =>
   waitFor(() => expect(getRouter().push).toHaveBeenCalledWith("/"));
 
+export const SupportLockedWhileSending: Story = {
+  name: "コードを送っている間は、メールが使えない方の画面へ移れない",
+  args: {
+    flow: { ...okFlow, sendCode: () => new Promise<never>(() => undefined) },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.type(
+      await canvas.findByLabelText("メールアドレス"),
+      "user@example.com",
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "確認コードを受け取る" }),
+    );
+
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "メールが使えない方" }),
+      ).toBeDisabled(),
+    );
+  },
+};
+
 export const FirstVisit: Story = {
   name: "パスキーを使ったことがない端末では、両方の手段を出す",
   play: async ({ canvasElement }) => {
@@ -98,6 +122,9 @@ export const PasskeyUsedBefore: Story = {
 
     await expect(
       await canvas.findByRole("button", { name: "パスキーでログイン" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { name: "おかえりなさい" }),
     ).toBeVisible();
     await expect(
       canvas.queryByLabelText("メールアドレス"),

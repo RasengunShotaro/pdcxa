@@ -41,22 +41,16 @@ const rawPd = (overrides: {
   quoteCount: overrides.quoteCount ?? 0,
 });
 
-const userDetail = (
-  id: string,
-  firstName: string,
-  lastName: string,
-  userName: string,
-) => ({
+const userDetail = (id: string, displayName: string, userName: string) => ({
   id,
-  firstName,
-  lastName,
+  displayName,
   imageUrl: "",
   userName,
 });
 
 const USERS = [
-  userDetail("u-taro", "太郎", "山田", "taro"),
-  userDetail("u-hanako", "花子", "鈴木", "hanako"),
+  userDetail("u-taro", "太郎 山田", "taro"),
+  userDetail("u-hanako", "花子 鈴木", "hanako"),
 ];
 
 const userDetailsHandler = () =>
@@ -426,8 +420,7 @@ export const WithImage: Story = {
 const LONG_NAME_USERS = [
   userDetail(
     "u-long",
-    "とてもながいなまえのてすとゆーざー名前名前名前名前名前",
-    "苗字苗字苗字苗字苗字苗字苗字苗字苗字苗字苗字苗字",
+    "とてもながいなまえのてすとゆーざー名前名前名前名前名前 苗字苗字苗字苗字苗字苗字苗字苗字苗字苗字苗字苗字",
     "very_long_user_name_that_should_be_truncated_in_the_layout_somewhere",
   ),
 ];

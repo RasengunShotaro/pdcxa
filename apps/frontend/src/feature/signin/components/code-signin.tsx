@@ -6,6 +6,7 @@ import { m, useAnimationControls, useReducedMotionConfig } from "motion/react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { EASE_IN_OUT, SLOW_SECONDS } from "@/components/elements/motion-timing";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -22,7 +23,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import type { CodeSignInResult, SendCodeResult } from "@/lib/auth/sign-in-flow";
-import { useResendWait } from "../hooks/use-resend-wait";
+import { useResendWait } from "@/lib/auth/use-resend-wait";
 import {
   CODE_SENT_MESSAGE,
   SIGNIN_FAILURE,
@@ -90,7 +91,7 @@ export function CodeSignIn({
     if (shouldReduceMotion) return;
     shake.start({
       x: [0, -4, 4, 0],
-      transition: { duration: 0.3, ease: "easeInOut" },
+      transition: { duration: SLOW_SECONDS, ease: EASE_IN_OUT },
     });
   };
 
@@ -202,7 +203,7 @@ export function CodeSignIn({
                 ? `再送する（あと${resendWait}秒）`
                 : "再送する"}
           </Button>
-          <SupportLink onClick={onOpenSupport} />
+          <SupportLink disabled={isBusy} onClick={onOpenSupport} />
         </div>
       </form>
     </Form>

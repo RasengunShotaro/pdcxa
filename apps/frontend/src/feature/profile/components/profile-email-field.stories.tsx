@@ -17,12 +17,17 @@ export default meta;
 
 type Story = StoryObj<typeof ProfileEmailField>;
 
+const openForm = async (canvasElement: HTMLElement) => {
+  const canvas = within(canvasElement);
+  await userEvent.click(
+    canvas.getByRole("button", { name: "メールアドレスを変更する" }),
+  );
+  return canvas.findByLabelText("新しいメールアドレス");
+};
+
 const requestCode = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
-  await userEvent.type(
-    canvas.getByLabelText("新しいメールアドレス"),
-    "new@example.com",
-  );
+  await userEvent.type(await openForm(canvasElement), "new@example.com");
   await userEvent.click(
     canvas.getByRole("button", { name: "確認コードを送信する" }),
   );
@@ -34,11 +39,48 @@ const enterCode = async (canvasElement: HTMLElement) => {
 };
 
 export const Initial: Story = {
-  name: "現在のメールアドレスを表示する",
+  name: "普段は、現在のメールアドレスと変更ボタンだけを見せる",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText("old@example.com")).toBeVisible();
+    await expect(
+      canvas.queryByLabelText("新しいメールアドレス"),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const OpenForm: Story = {
+  name: "変更を始めると、現在のアドレスを残したまま入力欄にカーソルを置く",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const input = await openForm(canvasElement);
+
+    await waitFor(() => expect(input).toHaveFocus());
+    await waitFor(() => expect(canvas.getByText("現在")).toBeVisible());
+  },
+};
+
+export const CancelEntry: Story = {
+  name: "キャンセルすると、入力欄を閉じて変更ボタンに戻る",
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await openForm(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "キャンセル" }));
+
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "メールアドレスを変更する" }),
+      ).toHaveFocus(),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.queryByLabelText("新しいメールアドレス"),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(args.startChange).not.toHaveBeenCalled();
   },
 };
 
@@ -56,7 +98,9 @@ export const ChangeSuccess: Story = {
       ),
     );
     await waitFor(() =>
-      expect(canvas.getByLabelText("新しいメールアドレス")).toHaveValue(""),
+      expect(
+        canvas.getByRole("button", { name: "メールアドレスを変更する" }),
+      ).toBeVisible(),
     );
     await expect(args.confirmChange).toHaveBeenCalledWith({
       email: "new@example.com",
@@ -70,7 +114,7 @@ export const InvalidEmail: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("新しいメールアドレス"), "new@");
+    await userEvent.type(await openForm(canvasElement), "new@");
     await userEvent.click(
       canvas.getByRole("button", { name: "確認コードを送信する" }),
     );

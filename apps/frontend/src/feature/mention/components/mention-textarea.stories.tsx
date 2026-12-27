@@ -12,37 +12,28 @@ import {
 import type { MentionCandidate } from "../types";
 import { MentionTextarea } from "./mention-textarea";
 
-const 候補の人 = (
-  userName: string,
-  firstName: string,
-  lastName: string,
-): MentionCandidate => ({
+const 候補の人 = (userName: string, displayName: string): MentionCandidate => ({
   id: `user_${userName}`,
-  userFullName: `${firstName} ${lastName}`,
+  userFullName: displayName,
   userName,
   imageUrl: "",
 });
 
 const 手元の人たち = [
-  候補の人("haruka", "遥", "佐藤"),
-  候補の人("ren", "蓮", "高橋"),
-  候補の人("misaki", "美咲", "中村"),
+  候補の人("haruka", "遥 佐藤"),
+  候補の人("ren", "蓮 高橋"),
+  候補の人("misaki", "美咲 中村"),
 ];
 
-const 検索結果の人 = (
-  userName: string,
-  firstName: string,
-  lastName: string,
-) => ({
+const 検索結果の人 = (userName: string, displayName: string) => ({
   id: `user_${userName}`,
-  firstName,
-  lastName,
+  displayName,
   imageUrl: "",
   userName,
 });
 
-const 田中 = 検索結果の人("tanaka", "太郎", "田中");
-const 高田 = 検索結果の人("takada", "健", "高田");
+const 田中 = 検索結果の人("tanaka", "太郎 田中");
+const 高田 = 検索結果の人("takada", "健 高田");
 
 const 検索された = fn();
 const 遅い応答を返した = fn();

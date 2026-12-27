@@ -2,6 +2,7 @@
 
 import { TriangleAlert } from "lucide-react";
 import { m } from "motion/react";
+import { EASE_OUT, NORMAL_SECONDS } from "@/components/elements/motion-timing";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { SigninFailure } from "../signin-messages";
 import { LOGIN_ALERT_CLASS } from "./login-scene/login-field";
@@ -16,7 +17,7 @@ export function LoginFeedback({ failure }: LoginFeedbackProps) {
     <m.div
       animate={{ opacity: 1 }}
       initial={{ opacity: 0 }}
-      transition={{ duration: 0.2, ease: [0, 0, 0.2, 1] }}
+      transition={{ duration: NORMAL_SECONDS, ease: EASE_OUT }}
     >
       <Alert
         className={LOGIN_ALERT_CLASS}

@@ -42,8 +42,7 @@ type Story = StoryObj<typeof SignupPanel>;
 
 const fillAndSubmit = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
-  await userEvent.type(await canvas.findByLabelText("表示名（前）"), "花子");
-  await userEvent.type(canvas.getByLabelText("表示名（後）"), "山田");
+  await userEvent.type(await canvas.findByLabelText("表示名"), "山田 花子");
   await userEvent.type(canvas.getByLabelText("ID"), "hanako");
   await userEvent.click(canvas.getByRole("button", { name: "登録する" }));
 };
@@ -56,9 +55,7 @@ export const Ready: Story = {
     await waitFor(() =>
       expect(canvas.getByText("hanako@example.com")).toBeVisible(),
     );
-    await waitFor(() =>
-      expect(canvas.getByLabelText("表示名（前）")).toHaveFocus(),
-    );
+    await waitFor(() => expect(canvas.getByLabelText("表示名")).toHaveFocus());
   },
 };
 
@@ -176,8 +173,7 @@ export const Registered: Story = {
     await expect(メールでログインした直後の印.ある()).toBe(true);
     await expect(args.flow?.acceptInvitation).toHaveBeenCalledWith({
       token: "invitation-token",
-      firstName: "花子",
-      lastName: "山田",
+      displayName: "山田 花子",
       userName: "hanako",
     });
   },

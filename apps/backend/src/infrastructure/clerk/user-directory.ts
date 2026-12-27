@@ -2,14 +2,14 @@ import type { User } from "@clerk/backend";
 import { Array as Arr, Effect, Layer } from "effect";
 import { ClerkClientPort } from "#/domain/clerk/client";
 import { UserNotFoundError } from "#/domain/errors";
+import { 表示名にまとめる } from "#/domain/user/display-name";
 import { type UserDetail, UserDirectory } from "#/domain/user/service";
 import { toClerkError } from "../error-mapping";
 import { 公開メタデータからバッジを取り出す } from "./user-badges";
 
 const toUserDetail = (user: User): UserDetail => ({
   id: user.id,
-  firstName: user.firstName,
-  lastName: user.lastName,
+  displayName: 表示名にまとめる(user),
   imageUrl: user.imageUrl,
   userName: user.username,
   badges: 公開メタデータからバッジを取り出す(user.publicMetadata),

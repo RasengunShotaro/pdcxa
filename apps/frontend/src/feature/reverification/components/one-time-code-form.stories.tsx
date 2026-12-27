@@ -56,6 +56,35 @@ export const PasteCode: Story = {
   },
 };
 
+export const PasteWithSpace: Story = {
+  name: "空白で区切られたコードを貼り付けても、6桁として受け取る",
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByLabelText("確認コード"));
+    await userEvent.paste("123 456");
+
+    await waitFor(() => expect(args.onSubmit).toHaveBeenCalledWith("123456"));
+  },
+};
+
+export const RetypeAfterRejected: Story = {
+  name: "間違えた後に入れ直し始めても、6桁そろう前に断らない",
+  args: { onSubmit: fn(async () => "codeRejected" as const) },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText("確認コード");
+
+    await userEvent.type(input, "123456");
+    await waitFor(() => expect(args.onSubmit).toHaveBeenCalledOnce());
+    await waitFor(() => expect(input).toHaveValue(""));
+    await userEvent.type(input, "1");
+
+    await expect(input).toHaveValue("1");
+    await expect(canvas.queryByText(/6桁の数字で/)).not.toBeInTheDocument();
+  },
+};
+
 export const RejectedCode: Story = {
   name: "コードが違うと入力を消して1桁目に戻し、枠の下で理由を伝える",
   args: {

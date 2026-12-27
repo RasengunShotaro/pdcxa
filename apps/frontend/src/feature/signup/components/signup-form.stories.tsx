@@ -34,8 +34,7 @@ const fillAndSubmit = async ({
   userName = "hanako",
 }: FillInput) => {
   const canvas = within(canvasElement);
-  await userEvent.type(canvas.getByLabelText("表示名（前）"), "花子");
-  await userEvent.type(canvas.getByLabelText("表示名（後）"), "山田");
+  await userEvent.type(canvas.getByLabelText("表示名"), "山田 花子");
   await userEvent.type(canvas.getByLabelText("ID"), userName);
   await userEvent.click(canvas.getByRole("button", { name: "登録する" }));
 };
@@ -49,7 +48,7 @@ export const Initial: Story = {
     await expect(
       canvas.queryByDisplayValue("hanako@example.com"),
     ).not.toBeInTheDocument();
-    await expect(canvas.getAllByRole("textbox")).toHaveLength(3);
+    await expect(canvas.getAllByRole("textbox")).toHaveLength(2);
   },
 };
 
@@ -64,8 +63,7 @@ export const SubmitSuccess: Story = {
       await canvas.findByRole("button", { name: "登録しました" }),
     ).toBeDisabled();
     await expect(args.onSubmit).toHaveBeenCalledWith({
-      firstName: "花子",
-      lastName: "山田",
+      displayName: "山田 花子",
       userName: "hanako",
     });
   },

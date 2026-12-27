@@ -1,3 +1,9 @@
+import {
+  USER_NAME_CHARACTERS,
+  USER_NAME_MAX_LENGTH,
+  USER_NAME_MIN_LENGTH,
+} from "@/feature/profile/types/profile-handle";
+
 export type RuleStatus = "waiting" | "met" | "broken";
 
 export interface UserNameRuleStatuses {
@@ -5,22 +11,18 @@ export interface UserNameRuleStatuses {
   readonly length: RuleStatus;
 }
 
-const MIN_LENGTH = 4;
-const MAX_LENGTH = 64;
-const USABLE_CHARACTERS = /^[A-Za-z0-9_-]+$/;
-
 const charactersStatus = (userName: string): RuleStatus => {
   if (userName === "") {
     return "waiting";
   }
-  return USABLE_CHARACTERS.test(userName) ? "met" : "broken";
+  return USER_NAME_CHARACTERS.test(userName) ? "met" : "broken";
 };
 
 const lengthStatus = (userName: string): RuleStatus => {
-  if (userName.length < MIN_LENGTH) {
+  if (userName.length < USER_NAME_MIN_LENGTH) {
     return "waiting";
   }
-  return userName.length <= MAX_LENGTH ? "met" : "broken";
+  return userName.length <= USER_NAME_MAX_LENGTH ? "met" : "broken";
 };
 
 export const IDの規則に合うか確かめる = (

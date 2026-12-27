@@ -39,11 +39,11 @@ import type {
 
 export const getCreateInvitationResponseMock = (): CreateInvitation200 => ({"message":"招待を作成しました"})
 
-export const getFetchUserDetailResponseMock = (): FetchUserDetail200 => ({"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro","badges":["originator"]})
+export const getFetchUserDetailResponseMock = (): FetchUserDetail200 => ({"id":"user_2abc","displayName":"太郎 田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro","badges":["originator"]})
 
-export const getFetchUserDetailsResponseMock = (): FetchUserDetails200Item[] => ([{"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro","badges":["originator"]}])
+export const getFetchUserDetailsResponseMock = (): FetchUserDetails200Item[] => ([{"id":"user_2abc","displayName":"太郎 田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro","badges":["originator"]}])
 
-export const getSearchUsersResponseMock = (): SearchUsers200Item[] => ([{"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro"}])
+export const getSearchUsersResponseMock = (): SearchUsers200Item[] => ([{"id":"user_2abc","displayName":"太郎 田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro"}])
 
 export const getFetchPdsResponseMock = (): FetchPds200 => ({"items":[{"isMyPd":false,"isBookmarked":false,"quoteCount":0,"quotedPd":null,"likeCount":3,"replyCount":1,"likes":[{"userId":"user_2abc"}],"id":"0190d2c0-0000-7000-8000-000000000001","content":"今日学んだことを共有します","createdAt":"2026-06-24T00:00:00.000Z","userId":"user_2abc","imageFileName":null,"mentions":[{"handle":"taro","userId":"user_2def"}]}]})
 
@@ -77,7 +77,7 @@ export const getMutateRePdLikeResponseMock = (): MutateRePdLike201 => ({"message
 
 export const getFetchNotificationUnreadCountResponseMock = (): FetchNotificationUnreadCount200 => ({"count":3})
 
-export const getFetchNotificationsResponseMock = (): FetchNotifications200 => ({"items":[{"kind":"pdLike","actor":{"id":"user_2abc","firstName":"太郎","lastName":"田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro"},"pdId":"0190d2c0-0000-7000-8000-000000000001","rePdId":null,"excerpt":"今日学んだことを共有します","createdAt":"2026-06-24T00:00:00.000Z"}]})
+export const getFetchNotificationsResponseMock = (): FetchNotifications200 => ({"items":[{"kind":"pdLike","actor":{"id":"user_2abc","displayName":"太郎 田中","imageUrl":"https://img.clerk.com/example.png","userName":"taro"},"pdId":"0190d2c0-0000-7000-8000-000000000001","rePdId":null,"excerpt":"今日学んだことを共有します","createdAt":"2026-06-24T00:00:00.000Z"}]})
 
 export const getMarkNotificationsSeenResponseMock = (): MarkNotificationsSeen200 => ({"ok":true})
 

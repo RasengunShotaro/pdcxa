@@ -22,7 +22,7 @@ export function NavUser() {
   const { signOut } = useSignOut();
   const { openSheet } = useAppSheets();
 
-  const displayName = user?.fullName ?? "ユーザー";
+  const displayName = user?.displayName ?? "ユーザー";
   const avatar = (
     <Avatar className="size-8 shrink-0">
       <AvatarImage alt="" src={user?.imageUrl ?? undefined} />

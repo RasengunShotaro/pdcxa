@@ -34,7 +34,7 @@ interface AppShellProps {
 function MobileSettingsButton() {
   const { user } = useCurrentUser();
   const { openSheet } = useAppSheets();
-  const displayName = user?.fullName ?? "ユーザー";
+  const displayName = user?.displayName ?? "ユーザー";
 
   return (
     <button

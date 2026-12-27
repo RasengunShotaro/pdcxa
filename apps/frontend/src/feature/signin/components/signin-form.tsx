@@ -39,6 +39,7 @@ interface Step {
   readonly description?: string;
   readonly icon?: LucideIcon;
   readonly popsIcon?: boolean;
+  readonly isWelcome?: boolean;
   readonly body: ReactNode;
 }
 
@@ -68,6 +69,8 @@ export function SignInForm({ flow, sendSupportRequest }: SignInFormProps) {
     ...device,
     パスキーに失敗した: hasPasskeyFailed,
   });
+
+  const isWelcome = methods.パスキー && !methods.メール;
 
   const moveTo = (next: { step: StepName; direction: StepDirection }) =>
     setProgress((current) => ({ ...current, ...next, hasMoved: true }));
@@ -127,7 +130,8 @@ export function SignInForm({ flow, sendSupportRequest }: SignInFormProps) {
 
   const steps: Record<StepName, Step> = {
     methods: {
-      title: "ログイン",
+      title: isWelcome ? "おかえりなさい" : "ログイン",
+      isWelcome,
       description: methods.パスキー
         ? "指紋や顔、画面ロックでログインできます"
         : "メールに届く確認コードでログインできます",

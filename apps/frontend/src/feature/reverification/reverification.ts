@@ -1,5 +1,3 @@
-const RESEND_WAIT_MS = 30_000;
-
 export type 再確認の結果 = "done" | "cancelled" | "different-user";
 
 export type 中断した再確認 = Exclude<再確認の結果, "done">;
@@ -66,14 +64,3 @@ export const 再確認した人を見分ける = ({
   }
   return 再確認した人のID === 操作を始めた人のID ? "same" : "different";
 };
-
-interface 再送までの残り秒数Input {
-  readonly 送った時刻: number;
-  readonly 今: number;
-}
-
-export const 再送までの残り秒数 = ({
-  送った時刻,
-  今,
-}: 再送までの残り秒数Input): number =>
-  Math.max(0, Math.ceil((送った時刻 + RESEND_WAIT_MS - 今) / 1000));

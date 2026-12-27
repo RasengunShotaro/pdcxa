@@ -112,7 +112,10 @@ export function EmailSignIn({
           )}
           {isSubmitting ? "送信しています" : "確認コードを受け取る"}
         </Button>
-        <SupportLink onClick={() => onOpenSupport(form.getValues("email"))} />
+        <SupportLink
+          disabled={isSubmitting}
+          onClick={() => onOpenSupport(form.getValues("email"))}
+        />
       </form>
     </Form>
   );
