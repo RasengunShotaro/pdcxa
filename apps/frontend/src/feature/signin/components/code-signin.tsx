@@ -100,8 +100,7 @@ export function CodeSignIn({
     setFailure(null);
     setIsResending(true);
     form.reset();
-    const result = await onResend();
-    setIsResending(false);
+    const result = await onResend().finally(() => setIsResending(false));
     if (result.ok) {
       toast.message(CODE_SENT_MESSAGE);
       setFocus("code");
