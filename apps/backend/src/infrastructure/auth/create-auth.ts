@@ -1,6 +1,7 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { uuidv7 } from "uuidv7";
 import {
@@ -67,6 +68,18 @@ export const 認証を作る = ({
     }
   };
 
+  const 失敗を応答で伝えて送る = async (mail: メール): Promise<void> => {
+    try {
+      await メールを送る(mail);
+    } catch (error) {
+      メールの失敗を記録する({ mail, error });
+      throw new APIError("BAD_GATEWAY", {
+        code: "MAIL_SEND_FAILED",
+        message: "Failed to send mail",
+      });
+    }
+  };
+
   const 旧アドレスに知らせる = async ({
     address,
     source,
@@ -91,8 +104,11 @@ export const 認証を作る = ({
     storeOTP: "hashed",
     changeEmail: { enabled: true },
     sendVerificationOTP: async ({ email, otp, type }) => {
-      if (type === "sign-in" || type === "change-email") {
+      if (type === "sign-in") {
         await 失敗を応答に出さずに送る({ kind: type, to: email, code: otp });
+      }
+      if (type === "change-email") {
+        await 失敗を応答で伝えて送る({ kind: type, to: email, code: otp });
       }
     },
   });
@@ -150,7 +166,7 @@ export const 認証を作る = ({
       再確認を求める(),
       メールのコード,
       メールアドレスの変更を守る({
-        元の変更の処理: メールのコード.endpoints.changeEmailEmailOTP,
+        元の処理: メールのコード.endpoints,
         旧アドレスに知らせる,
       }),
       送りすぎを止める({ 要求を受け付ける }),

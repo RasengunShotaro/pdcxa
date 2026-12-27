@@ -13,9 +13,10 @@ import { 重複した制約の名前 } from "#/infrastructure/postgres/unique-vi
 import { 入力のアドレスを読む } from "./request-address";
 import { 接続元を決める } from "./request-source";
 
-type 元の変更の処理 = ReturnType<
-  typeof emailOTP
->["endpoints"]["changeEmailEmailOTP"];
+type 元の処理 = Pick<
+  ReturnType<typeof emailOTP>["endpoints"],
+  "requestEmailChangeEmailOTP" | "changeEmailEmailOTP"
+>;
 
 const 要求の経路 = "/email-otp/request-email-change";
 const 変更の経路 = "/email-otp/change-email";
@@ -31,10 +32,13 @@ const 使われているという応答か = (error: unknown): boolean =>
   isAPIError(error) && error.body?.message === "Email already in use";
 
 export const メールアドレスの変更を守る = ({
-  元の変更の処理,
+  元の処理: {
+    requestEmailChangeEmailOTP: 元の要求の処理,
+    changeEmailEmailOTP: 元の変更の処理,
+  },
   旧アドレスに知らせる,
 }: {
-  元の変更の処理: 元の変更の処理;
+  元の処理: 元の処理;
   旧アドレスに知らせる: (p: {
     address: string;
     source: string;
@@ -70,6 +74,28 @@ export const メールアドレスの変更を守る = ({
       ],
     },
     endpoints: {
+      requestEmailChangeEmailOTP: createAuthEndpoint(
+        要求の経路,
+        元の要求の処理.options,
+        async (ctx) => {
+          const { headers, response } = await 元の要求の処理({
+            ...ctx,
+            // 既定の runInBackgroundOrAwait は、待つときも送信の失敗を握りつぶす
+            context: {
+              ...ctx.context,
+              runInBackgroundOrAwait: async (送信: unknown) => {
+                await 送信;
+              },
+            },
+            asResponse: false,
+            returnHeaders: true,
+          });
+          headers.forEach((value, key) => {
+            ctx.responseHeaders.append(key, value);
+          });
+          return ctx.json(response);
+        },
+      ),
       changeEmailEmailOTP: createAuthEndpoint(
         変更の経路,
         {

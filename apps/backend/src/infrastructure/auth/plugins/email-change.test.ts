@@ -28,7 +28,7 @@ import {
   テストDBを削除する,
   テストDBを起動する,
 } from "#/utils/test/setup-db";
-import { 認証を作る } from "../create-auth";
+import { type 認証の依存, 認証を作る } from "../create-auth";
 
 const 今 = new Date("2027-01-10T10:00:00Z");
 
@@ -151,6 +151,86 @@ describe("メールアドレスの変更を守る", () => {
         429,
         expect.objectContaining({ code: "TOO_MANY_MAIL_REQUESTS" }),
       ]);
+    });
+
+    const 最初の送信だけ失敗する認証 = (
+      応答の後に行う?: 認証の依存["応答の後に行う"],
+    ) => {
+      const { 依存, 送られたメール } = テスト用の認証の依存(テストDB());
+      const 送れなかったコード: string[] = [];
+      const auth = 認証を作る({
+        ...依存,
+        応答の後に行う,
+        メールを送る: (mail) => {
+          if (mail.kind === "change-email" && 送れなかったコード.length === 0) {
+            送れなかったコード.push(mail.code);
+            return Promise.reject(
+              new Error(`${mail.to}に${mail.code}を送れない`),
+            );
+          }
+          return 依存.メールを送る(mail);
+        },
+      });
+      return { auth, 送られたメール, 送れなかったコード };
+    };
+
+    it.each([
+      ["応答の後に回す先がある", (_: Promise<unknown>) => {}],
+      ["応答の後に回す先がない", undefined],
+    ])(
+      "%sとき、コードを送れなかったことを、詳細を出さずに伝える",
+      async (_, 応答の後に行う) => {
+        const 出力 = 出力を集める();
+        await 利用者を登録する("taro");
+        const { auth, 送れなかったコード } = 最初の送信だけ失敗する認証(
+          応答の後に行う,
+        );
+        const { ログインする } = テスト用の認証(テストDB());
+
+        const { status, body } = await 呼ぶ({
+          auth,
+          path: "/email-otp/request-email-change",
+          headers: await ログインする("taro@example.com"),
+          body: { newEmail: "new@example.com" },
+        });
+
+        expect([status, body]).toEqual([
+          502,
+          { code: "MAIL_SEND_FAILED", message: "Failed to send mail" },
+        ]);
+        const ログ = 出力.join("\n");
+        expect(ログ).toContain("change-email");
+        expect(ログ).not.toContain("new@example.com");
+        expect(ログ).not.toContain(送れなかったコード[0]);
+      },
+    );
+
+    it("コードを送れなかった後にもう一度要求すると、新しく届いたコードで変更できる", async () => {
+      出力を集める();
+      await 利用者を登録する("taro");
+      const { auth, 送られたメール } = 最初の送信だけ失敗する認証();
+      const { ログインする } = テスト用の認証(テストDB());
+      const headers = await ログインする("taro@example.com");
+      const newEmail = "new@example.com";
+      const 要求する = () =>
+        呼ぶ({
+          auth,
+          path: "/email-otp/request-email-change",
+          headers,
+          body: { newEmail },
+        });
+      const 最初 = await 要求する();
+      const 次 = await 要求する();
+
+      const { status } = await 呼ぶ({
+        auth,
+        path: "/email-otp/change-email",
+        headers,
+        body: { newEmail, otp: 届いたコード({ 送られたメール, to: newEmail }) },
+      });
+
+      expect([最初.status, 次.status, status]).toEqual([502, 200, 200]);
+      expect(await 利用者のアドレス()).toEqual(["new@example.com"]);
     });
 
     it("変更すると、旧アドレスへ 1 通知らせ、今のセッションだけを残す", async () => {
