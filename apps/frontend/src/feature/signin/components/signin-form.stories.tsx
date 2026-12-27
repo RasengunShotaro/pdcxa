@@ -10,6 +10,8 @@ import { SignInForm } from "./signin-form";
 
 const CODE_SENT = "登録済みのメールアドレスの場合は、確認コードを送信しました";
 
+const NOTICE = "パスワードログインは廃止しました";
+
 const windowの値を差し替える = ({
   name,
   descriptor,
@@ -53,6 +55,7 @@ const meta: Meta<typeof SignInForm> = {
     },
     sendSupportRequest: fn(async () => ({ ok: true }) as const),
     loadPage: fn(),
+    now: () => new Date("2027-01-10T12:00:00+09:00"),
   },
 };
 
@@ -116,6 +119,66 @@ export const FirstVisit: Story = {
       await canvas.findByRole("button", { name: "パスキーでログイン" }),
     ).toBeVisible();
     await expect(canvas.getByLabelText("メールアドレス")).toBeVisible();
+  },
+};
+
+export const MethodChangeNotice: Story = {
+  name: "パスキーを使ったことがない端末では、初回はメール、次回からパスキーと知らせる",
+  play: async ({ canvasElement }) => {
+    const notice = within(
+      await within(canvasElement).findByRole("note", { name: NOTICE }),
+    );
+
+    const steps = notice.getAllByRole("listitem");
+    await expect(steps).toHaveLength(2);
+    await expect(steps[0]).toHaveTextContent(
+      "初回はメールでログインしてください",
+    );
+    await expect(steps[1]).toHaveTextContent(
+      "次回からはパスキーでログインできます",
+    );
+  },
+};
+
+export const MethodChangeNoticeWithoutPasskey: Story = {
+  name: "パスキーに対応していないブラウザでは、メールでのログインだけを知らせる",
+  beforeEach: () =>
+    windowの値を差し替える({
+      name: "PublicKeyCredential",
+      descriptor: { value: undefined, writable: true },
+    }),
+  play: async ({ canvasElement }) => {
+    const notice = within(
+      await within(canvasElement).findByRole("note", { name: NOTICE }),
+    );
+
+    const steps = notice.getAllByRole("listitem");
+    await expect(steps).toHaveLength(1);
+    await expect(steps[0]).toHaveTextContent(
+      "これからはメールでログインしてください",
+    );
+  },
+};
+
+export const MethodChangeNoticeEnded: Story = {
+  name: "1月31日になると、ログイン方法の変更を知らせない",
+  args: { now: () => new Date("2027-01-31T00:00:00+09:00") },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByLabelText("メールアドレス");
+
+    await expect(canvas.queryByRole("note")).not.toBeInTheDocument();
+  },
+};
+
+export const MethodChangeNoticeHidden: Story = {
+  name: "パスキーを使ったことがある端末では、ログイン方法の変更を知らせない",
+  beforeEach: パスキーを使ったことがある端末,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("heading", { name: "おかえりなさい" });
+
+    await expect(canvas.queryByRole("note")).not.toBeInTheDocument();
   },
 };
 
@@ -316,6 +379,7 @@ export const PasskeyFailure: Story = {
     await expect(canvas.getByRole("alert")).toHaveTextContent(
       "パスキーでログインできませんでした。もう一度試すか、メールの確認コードでログインしてください。",
     );
+    await expect(canvas.queryByRole("note")).not.toBeInTheDocument();
     await expect(パスキーの印.ある()).toBe(false);
   },
 };
