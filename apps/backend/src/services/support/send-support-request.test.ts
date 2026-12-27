@@ -1,6 +1,14 @@
 import { Effect, Layer, Logger, Result } from "effect";
 import { TestClock } from "effect/testing";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { mailRequests, users } from "#/db/schema";
 import { MailSendError } from "#/domain/errors";
 import { MailLedger } from "#/domain/mail/ledger";
@@ -234,6 +242,51 @@ describe("お問い合わせを運営に知らせる", () => {
     }
 
     expect(届いたメール).toHaveLength(3);
+  });
+
+  it("同じアドレスから同時に 10 件届いても、3 通だけ知らせる", async () => {
+    await 利用者を登録する();
+    const { 届いたメール, 問い合わせる } = 窓口を用意する();
+
+    await Promise.all(
+      Array.from({ length: 10 }, (_, index) =>
+        問い合わせる({ source: `192.0.2.${index}` }),
+      ),
+    );
+
+    expect(届いたメール).toHaveLength(3);
+    expect(
+      (await 保存された要求()).filter(({ sentAt }) => sentAt !== null),
+    ).toHaveLength(3);
+  });
+
+  it("未登録のアドレスから 20 件届いた後も、登録済みの人の分は知らせる", async () => {
+    await 利用者を登録する({ email: "taro@example.com" });
+    const { 届いたメール, 問い合わせる } = 窓口を用意する();
+    for (const [index] of Array.from({ length: 20 }).entries()) {
+      await 問い合わせる({ address: `nobody${index}@example.com` });
+    }
+
+    await 問い合わせる({ address: "taro@example.com" });
+
+    expect(届いたメール).toMatchObject([{ 登録アドレス: "taro@example.com" }]);
+  });
+
+  it("知らせた後の記録に失敗したら、処理の失敗とは分けて、アドレスを出さずにログに残す", async () => {
+    await 利用者を登録する({ email: "taro@example.com" });
+    const { 届いたメール, ログ, 問い合わせる } = 窓口を用意する();
+    vi.spyOn(テストDB(), "update").mockImplementation(() => {
+      throw new Error("Failed query: update taro@example.com");
+    });
+
+    const result = await 問い合わせる();
+    vi.restoreAllMocks();
+
+    expect(result).toEqual(Result.succeed(undefined));
+    expect(届いたメール).toHaveLength(1);
+    expect(ログ).toEqual([
+      "送ったメールを台帳に記録できない: support-request Failed query: update [伏せた値]",
+    ]);
   });
 
   it("上限に達した翌日（UTC）は、また知らせる", async () => {

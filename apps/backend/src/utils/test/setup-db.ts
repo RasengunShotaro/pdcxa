@@ -2,6 +2,7 @@ import { getTableName, is, sql } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { 同じ鍵の処理の終わりを待つ } from "#/lib/advisory-lock";
 import type { DbClient } from "#/lib/db";
 import * as schema from "../../db/schema";
 import { テスト用データベースURL } from "./database-url";
@@ -21,11 +22,18 @@ const テストDBを作成する = ({
     logger: 呼び出しを知らせる && { logQuery: 呼び出しを知らせる },
   });
 
+  const 鍵ごとに順番に行う: DbClient["鍵ごとに順番に行う"] = ({ 鍵, 作る }) =>
+    baseDb.transaction(async (tx) => {
+      await tx.execute(同じ鍵の処理の終わりを待つ(鍵));
+      return await 作る(tx);
+    });
+
   return Object.assign(baseDb, {
     $withAuth: () => baseDb,
     batch: async () => {
       throw new Error("バッチ処理は非対応だよ");
     },
+    鍵ごとに順番に行う,
   });
 };
 

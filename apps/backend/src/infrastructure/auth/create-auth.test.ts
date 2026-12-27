@@ -469,6 +469,41 @@ describe("認証を作る", () => {
       expect(ログイン.status).toBe(200);
     });
 
+    it("同時に 30 件届いても、上限の 5 件だけを受け付けて送り、残りを断る", async () => {
+      await 利用者を登録する("taro");
+      const { auth, 送られたメール } = テスト用の認証(テストDB());
+
+      const 結果 = await Promise.all(
+        Array.from({ length: 30 }, () =>
+          コードを要求する({ auth, email: "taro@example.com" }),
+        ),
+      );
+
+      const 件数 = (期待: number) =>
+        結果.filter(({ status }) => status === 期待).length;
+      expect({ 受け付けた: 件数(200), 断った: 件数(429) }).toEqual({
+        受け付けた: 5,
+        断った: 25,
+      });
+      expect(送られたメール).toHaveLength(5);
+    });
+
+    it("ほかの接続元から同時に大量の要求が来ても、本人の要求は受け付ける", async () => {
+      await 利用者を登録する("taro");
+      const { auth } = テスト用の認証(テストDB());
+      const 要求する = (source: string) =>
+        コードを要求する({ auth, email: "taro@example.com", source });
+
+      const [, 本人] = await Promise.all([
+        Promise.all(
+          Array.from({ length: 30 }, () => 要求する("198.51.100.66")),
+        ),
+        要求する("203.0.113.1"),
+      ]);
+
+      expect(本人.status).toBe(200);
+    });
+
     it("未登録のアドレスへの 6 回目の要求も断る", async () => {
       const { auth } = テスト用の認証(テストDB());
       await 五回要求する({ auth, email: "nobody@example.com" });

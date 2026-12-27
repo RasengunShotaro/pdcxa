@@ -48,22 +48,23 @@ describe("メール台帳を作る", () => {
     }
   };
 
-  const 数える = (
-    overrides: Partial<{
-      address: string;
-      source: string;
-      since: Date;
-      kinds: readonly メールの種類[];
-    }> = {},
-  ) =>
+  type 上限つきの要求 = Parameters<
+    ReturnType<typeof 台帳>["上限の内なら要求を記録する"]
+  >[0];
+
+  const aLimitedRequest = (
+    overrides: Partial<上限つきの要求> = {},
+  ): 上限つきの要求 => ({
+    ...aRequest(),
+    since: 時刻("09:00:00"),
+    数える種類: ["sign-in"],
+    上限: { 同じ組: 100, 同じ宛先: 100 },
+    ...overrides,
+  });
+
+  const 上限の内なら記録する = (overrides: Partial<上限つきの要求> = {}) =>
     Effect.runPromise(
-      台帳().要求を数える({
-        address: "taro@example.com",
-        source: "203.0.113.1",
-        since: 時刻("09:00:00"),
-        kinds: ["sign-in"],
-        ...overrides,
-      }),
+      台帳().上限の内なら要求を記録する(aLimitedRequest(overrides)),
     );
 
   const 保存された要求 = () =>
@@ -121,8 +122,33 @@ describe("メール台帳を作る", () => {
     });
   });
 
-  describe("要求を数える", () => {
-    it("接続元も同じ数と、接続元を問わない数を分ける", async () => {
+  describe("上限の内なら要求を記録する", () => {
+    it("記録がまだ無くても、種類と時刻を未送信として残す", async () => {
+      const 受け付けた = await 上限の内なら記録する({
+        kind: "invitation",
+        now: 時刻("10:00:00.123"),
+      });
+
+      expect(受け付けた).toBe(true);
+      expect(await 保存された要求()).toMatchObject([
+        { kind: "invitation", sentAt: null, createdAt: 時刻("10:00:00.123") },
+      ]);
+    });
+
+    it.each([
+      [
+        "接続元も同じ要求が 2 件で上限が 3 件",
+        { 同じ組: 3, 同じ宛先: 9 },
+        true,
+      ],
+      [
+        "接続元も同じ要求が 2 件で上限が 2 件",
+        { 同じ組: 2, 同じ宛先: 9 },
+        false,
+      ],
+      ["同じ宛先の要求が 3 件で上限が 4 件", { 同じ組: 9, 同じ宛先: 4 }, true],
+      ["同じ宛先の要求が 3 件で上限が 3 件", { 同じ組: 9, 同じ宛先: 3 }, false],
+    ])("%sなら、受け付けるかは %o・%s", async (_, 上限, 期待) => {
       await 記録する(
         aRequest({ source: "203.0.113.1" }),
         aRequest({ source: "203.0.113.1" }),
@@ -130,41 +156,72 @@ describe("メール台帳を作る", () => {
         aRequest({ address: "hanako@example.com", source: "203.0.113.1" }),
       );
 
-      expect(await 数える()).toEqual({ 同じ組: 2, 同じ宛先: 3 });
+      const 受け付けた = await 上限の内なら記録する({
+        source: "203.0.113.1",
+        上限,
+      });
+
+      expect(受け付けた).toBe(期待);
     });
+
+    it("断った要求は残さない", async () => {
+      await 記録する(aRequest());
+
+      await 上限の内なら記録する({ 上限: { 同じ組: 1, 同じ宛先: 9 } });
+
+      expect(await 保存された要求()).toHaveLength(1);
+    });
+
+    const 一件まで = { 同じ組: 1, 同じ宛先: 1 };
 
     it("表記が違うだけのメールアドレスを、同じ宛先として数える", async () => {
       await 記録する(aRequest({ address: " Taro@Example.COM " }));
 
-      expect(await 数える({ address: "taro@EXAMPLE.com" })).toEqual({
-        同じ組: 1,
-        同じ宛先: 1,
-      });
+      expect(
+        await 上限の内なら記録する({
+          address: "taro@EXAMPLE.com",
+          上限: 一件まで,
+        }),
+      ).toBe(false);
     });
 
-    it("指定した時刻より前の要求は数えず、ちょうどの要求は数える", async () => {
-      await 記録する(
-        aRequest({ now: 時刻("08:59:59.999") }),
-        aRequest({ now: 時刻("09:00:00") }),
-      );
+    it.each([
+      ["08:59:59.999", true],
+      ["09:00:00", false],
+    ])(
+      "9 時から数えるとき、%s の要求が 1 件あっても受け付けるかは %s",
+      async (time, 期待) => {
+        await 記録する(aRequest({ now: 時刻(time) }));
 
-      expect(await 数える({ since: 時刻("09:00:00") })).toEqual({
-        同じ組: 1,
-        同じ宛先: 1,
-      });
+        expect(
+          await 上限の内なら記録する({
+            since: 時刻("09:00:00"),
+            上限: 一件まで,
+          }),
+        ).toBe(期待);
+      },
+    );
+
+    it("数える種類に入っていない要求は、上限に含めない", async () => {
+      await 記録する(aRequest({ kind: "support-request" }));
+
+      expect(
+        await 上限の内なら記録する({
+          数える種類: ["sign-in", "change-email"],
+          上限: 一件まで,
+        }),
+      ).toBe(true);
     });
 
-    it("指定した種類だけを数える", async () => {
-      await 記録する(
-        aRequest({ kind: "sign-in" }),
-        aRequest({ kind: "change-email" }),
-        aRequest({ kind: "support-request" }),
+    it("同時に 30 件届いても、ちょうど上限の数だけを受け付ける", async () => {
+      const 結果 = await Promise.all(
+        Array.from({ length: 30 }, () =>
+          上限の内なら記録する({ 上限: { 同じ組: 5, 同じ宛先: 20 } }),
+        ),
       );
 
-      expect(await 数える({ kinds: ["sign-in", "change-email"] })).toEqual({
-        同じ組: 2,
-        同じ宛先: 2,
-      });
+      expect(結果.filter((受け付けた) => 受け付けた)).toHaveLength(5);
+      expect(await 保存された要求()).toHaveLength(5);
     });
   });
 
@@ -195,6 +252,26 @@ describe("メール台帳を作る", () => {
         時刻("10:04:00"),
         時刻("10:03:00"),
       ]);
+    });
+
+    it("同時に 5 通送り終えても、5 件とも送信済みになる", async () => {
+      await 記録する(...Array.from({ length: 5 }, () => aRequest()));
+
+      await Promise.all(
+        Array.from({ length: 5 }, () =>
+          Effect.runPromise(
+            台帳().送信済みにする({
+              address: "taro@example.com",
+              kind: "sign-in",
+              now: 時刻("10:03:00"),
+            }),
+          ),
+        ),
+      );
+
+      expect(await 送信時刻()).toEqual(
+        Array.from({ length: 5 }, () => 時刻("10:03:00")),
+      );
     });
 
     it("宛先や種類が違う要求は、未送信のままにする", async () => {
@@ -257,15 +334,13 @@ describe("メール台帳を作る", () => {
       },
     );
 
-    it("鍵が渡されなければ、数えるときに足りない設定の名前を伝える", async () => {
+    it("鍵が渡されなければ、上限を確かめるときに足りない設定の名前を伝える", async () => {
       const result = await Effect.runPromise(
         Effect.result(
-          メール台帳を作る({ db: テストDB(), secret: undefined }).要求を数える({
-            address: "taro@example.com",
-            source: "203.0.113.1",
-            since: 時刻("09:00:00"),
-            kinds: ["sign-in"],
-          }),
+          メール台帳を作る({
+            db: テストDB(),
+            secret: undefined,
+          }).上限の内なら要求を記録する(aLimitedRequest()),
         ),
       );
 

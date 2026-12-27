@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { and, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { Effect, Layer } from "effect";
+import { uuidv7 } from "uuidv7";
 import { mailRequests } from "#/db/schema";
 import { DatabaseError } from "#/domain/errors";
 import { メールアドレスをそろえる } from "#/domain/mail/address";
@@ -54,31 +55,56 @@ export const メール台帳を作る = ({
     );
 
   return {
-    要求を数える: ({ address, source, since, kinds }) =>
+    上限の内なら要求を記録する: ({
+      address,
+      source,
+      kind,
+      now,
+      since,
+      数える種類,
+      上限,
+    }) =>
       Effect.gen(function* () {
         const addressHash = yield* 宛先のハッシュ(address);
         const sourceHash = yield* 接続元のハッシュ(source);
-        const [counts] = yield* Effect.tryPromise({
+        const 数える範囲 = and(
+          eq(mailRequests.addressHash, addressHash),
+          gte(mailRequests.createdAt, since),
+          inArray(mailRequests.kind, [...数える種類]),
+        );
+        const recorded = yield* Effect.tryPromise({
           try: () =>
-            db
-              .select({
-                同じ組:
-                  sql`count(*) filter (where ${eq(mailRequests.sourceHash, sourceHash)})`.mapWith(
-                    Number,
-                  ),
-                同じ宛先: count(),
-              })
-              .from(mailRequests)
-              .where(
-                and(
-                  eq(mailRequests.addressHash, addressHash),
-                  gte(mailRequests.createdAt, since),
-                  inArray(mailRequests.kind, [...kinds]),
-                ),
-              ),
+            db.鍵ごとに順番に行う({
+              鍵: `mail-requests:${addressHash}`,
+              作る: (tx) =>
+                tx
+                  .insert(mailRequests)
+                  .select(
+                    tx
+                      .select({
+                        id: sql`${uuidv7()}::uuid`.as("id"),
+                        addressHash: sql`${addressHash}`.as("address_hash"),
+                        sourceHash: sql`${sourceHash}`.as("source_hash"),
+                        kind: sql`${kind}`.as("kind"),
+                        sentAt: sql`null::timestamptz`.as("sent_at"),
+                        createdAt: sql`${now.toISOString()}::timestamptz`.as(
+                          "created_at",
+                        ),
+                      })
+                      .from(mailRequests)
+                      .where(数える範囲)
+                      .having(
+                        and(
+                          sql`count(*) < ${上限.同じ宛先}`,
+                          sql`count(*) filter (where ${eq(mailRequests.sourceHash, sourceHash)}) < ${上限.同じ組}`,
+                        ),
+                      ),
+                  )
+                  .returning({ id: mailRequests.id }),
+            }),
           catch: toDatabaseError,
         });
-        return counts;
+        return recorded.length > 0;
       }),
 
     要求を記録する: ({ address, source, kind, now }) =>
@@ -108,13 +134,14 @@ export const メール台帳を作る = ({
             ),
           )
           .orderBy(desc(mailRequests.createdAt), desc(mailRequests.id))
-          .limit(1);
+          .limit(1)
+          .for("update", { skipLocked: true });
         yield* Effect.tryPromise({
           try: () =>
             db
               .update(mailRequests)
               .set({ sentAt: now })
-              .where(inArray(mailRequests.id, 最も新しい未送信の要求)),
+              .where(sql`${mailRequests.id} = (${最も新しい未送信の要求})`),
           catch: toDatabaseError,
         });
       }),

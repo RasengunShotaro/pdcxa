@@ -1,20 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  今日の始まり,
-  招待を送ってよいか,
-  送信の要求を受けてよいか,
-} from "./quota";
-
-describe("送信の要求を受けてよいか", () => {
-  it.each([
-    [{ 同じ組: 4, 同じ宛先: 4 }, true],
-    [{ 同じ組: 5, 同じ宛先: 5 }, false],
-    [{ 同じ組: 0, 同じ宛先: 19 }, true],
-    [{ 同じ組: 0, 同じ宛先: 20 }, false],
-  ])("%o のとき受けてよいかは %s", (counts, expected) => {
-    expect(送信の要求を受けてよいか(counts)).toBe(expected);
-  });
-});
+import { 今日の始まり, 招待を送ってよいか } from "./quota";
 
 describe("招待を送ってよいか", () => {
   it.each([
