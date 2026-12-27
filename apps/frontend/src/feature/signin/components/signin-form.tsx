@@ -4,6 +4,7 @@ import { Check, Fingerprint, type LucideIcon, MailCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { メールでログインした直後の印 } from "@/feature/passkey/just-signed-in";
 import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import type { SignInFlow } from "@/lib/auth/sign-in-flow";
 import { useSignInFlow } from "@/lib/auth/use-sign-in-flow";
@@ -101,7 +102,10 @@ export function SignInForm({ flow, sendSupportRequest }: SignInFormProps) {
 
   const signInWithCode = async (code: string) => {
     const result = await signIn.signInWithCode({ email, code });
-    if (result.ok) enterApp();
+    if (result.ok) {
+      メールでログインした直後の印.付ける();
+      enterApp();
+    }
     return result;
   };
 

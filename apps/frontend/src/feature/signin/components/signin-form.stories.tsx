@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { メールでログインした直後の印 } from "@/feature/passkey/just-signed-in";
 import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import { SignInForm } from "./signin-form";
 
@@ -312,6 +313,22 @@ export const CodeSuccess: Story = {
       email: "user@example.com",
       code: "123456",
     });
+  },
+};
+
+export const CodeSuccessLeadsToPasskeyPrompt: Story = {
+  name: "コードでログインすると、次の画面でパスキーの追加を案内できる",
+  beforeEach: () => {
+    メールでログインした直後の印.消す();
+    return () => メールでログインした直後の印.消す();
+  },
+  play: async ({ canvasElement }) => {
+    const code = await コードを送る(canvasElement);
+
+    await userEvent.type(code, "123456");
+
+    await ログインの完了を待つ();
+    await expect(メールでログインした直後の印.ある()).toBe(true);
   },
 };
 
