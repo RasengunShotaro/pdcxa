@@ -1,6 +1,6 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { Cause, Effect } from "effect";
-import { 秘密を伏せる } from "#/infrastructure/auth/auth-log";
+import { 秘密を伏せる } from "#/domain/redaction";
 import { 接続元を決める } from "#/infrastructure/auth/plugins/request-source";
 import { runtime } from "#/infrastructure/runtime";
 import { 応答の後の預け先 } from "#/lib/execution-context";
