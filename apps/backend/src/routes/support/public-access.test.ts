@@ -21,6 +21,8 @@ describe("ログインしていない人の要求", () => {
       "BETTER_AUTH_SECRET",
       "test-only-secret-0123456789-abcdefghijklmnop",
     );
+    vi.stubEnv("RESEND_API_KEY", "test-only-api-key");
+    vi.stubEnv("SUPPORT_NOTIFY_ADDRESS", "staff@example.com");
   });
 
   afterEach(() => {

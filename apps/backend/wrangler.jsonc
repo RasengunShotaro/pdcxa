@@ -4,9 +4,15 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-05-26",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "APP_URL": "https://pdcxa.com"
+  },
   "env": {
     "dev": {
       "name": "backend-dev",
+      "vars": {
+        "APP_URL": "https://pdcxa-dev.pdcxa-dev.workers.dev"
+      },
       "r2_buckets": [
         {
           "binding": "R2",
