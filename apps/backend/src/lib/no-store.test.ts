@@ -28,4 +28,19 @@ describe("キャッシュ無効化Middleware", () => {
       "private, max-age=31536000, immutable",
     );
   });
+
+  it("cookie を配る応答は、長く保存する指定があっても、保存させない", async () => {
+    const app = new Hono();
+    app.use("*", キャッシュ無効化Middleware);
+    app.get("/image", (c) =>
+      c.body("x", 200, {
+        "Cache-Control": "private, max-age=31536000, immutable",
+        "Set-Cookie": "session=secret",
+      }),
+    );
+
+    const res = await app.request("/image");
+
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
 });

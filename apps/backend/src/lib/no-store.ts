@@ -5,7 +5,8 @@ export const キャッシュ無効化Middleware: MiddlewareHandler = async (
   next,
 ) => {
   await next();
-  if (!c.res.headers.has("Cache-Control")) {
+  const { headers } = c.res;
+  if (headers.has("Set-Cookie") || !headers.has("Cache-Control")) {
     c.res.headers.set("Cache-Control", "no-store");
   }
 };
