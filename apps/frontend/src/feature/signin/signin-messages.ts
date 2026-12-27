@@ -41,7 +41,7 @@ export const SIGNIN_FAILURE: Readonly<
 };
 
 export const CODE_SENT_MESSAGE =
-  "登録済みのメールアドレスの場合は、確認コードを送信しました。届かないときは、迷惑メールフォルダを確認するか、時間をおいて再送してください。";
+  "登録済みのメールアドレスの場合は、確認コードを送信しました";
 
 export const SUPPORT_ACCEPTED_MESSAGE =
   "お問い合わせを受け付けました。登録済みのメールアドレスの場合は、運営に届きます。お急ぎの場合は、運営に直接ご連絡ください。";

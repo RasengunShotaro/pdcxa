@@ -15,7 +15,7 @@ export function InvitationView() {
         <CardDescription>
           入力したアドレス宛に登録リンクを送ります。
           <br />
-          迷惑メールに振り分けられることがあります。
+          迷惑メールや「プロモーション」に振り分けられることがあります。
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-4">

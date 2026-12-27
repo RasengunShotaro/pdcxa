@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn } from "lucide-react";
+import { ArrowLeft, LogIn } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FailureAlert } from "@/components/elements/action-feedback";
@@ -12,6 +12,7 @@ import {
   FormField,
   FormItem,
 } from "@/components/ui/form";
+import { Separator } from "@/components/ui/separator";
 import { OneTimeCodeInput } from "@/feature/one-time-code/components/one-time-code-input";
 import { ResendCodeButton } from "@/feature/one-time-code/components/resend-code-button";
 import {
@@ -24,6 +25,7 @@ import {
   SIGNIN_FAILURE,
   type SigninFailure,
 } from "../signin-messages";
+import { CodeNotReceivedHelp } from "./code-not-received-help";
 import {
   LOGIN_ALERT_CLASS,
   LOGIN_LABEL_CLASS,
@@ -87,7 +89,7 @@ export function CodeSignIn({
     <Form {...form}>
       <form
         aria-busy={isBusy}
-        className="grid grid-cols-1 gap-4"
+        className="grid grid-cols-1 gap-4 max-sm:gap-3"
         noValidate
         onSubmit={submit}
       >
@@ -95,22 +97,28 @@ export function CodeSignIn({
           control={form.control}
           name="code"
           render={({ field }) => (
-            <FormItem className="grid-cols-1 gap-4">
-              <FormDescription className="px-1 text-foreground" role="status">
+            <FormItem className="grid-cols-1 gap-4 max-sm:gap-3">
+              <FormDescription
+                className="px-1 text-foreground [word-break:auto-phrase]"
+                role="status"
+              >
                 {CODE_SENT_MESSAGE}
               </FormDescription>
-              <div className="flex flex-wrap items-center justify-between gap-x-2 px-1">
-                <p className="text-sm font-medium break-all">{email}</p>
+              <CodeNotReceivedHelp />
+              <Separator className="bg-foreground/30" />
+              <div className="grid justify-items-start gap-2 max-sm:gap-1">
                 <Button
-                  className="shrink-0 px-0 text-foreground underline decoration-foreground/40"
+                  className="-ml-2 hover:bg-foreground/10 dark:hover:bg-foreground/10"
                   disabled={isBusy}
                   onClick={onChangeEmail}
                   size="sm"
                   type="button"
-                  variant="link"
+                  variant="ghost"
                 >
-                  メールアドレスを変更
+                  <ArrowLeft aria-hidden="true" />
+                  戻る
                 </Button>
+                <p className="px-1 text-sm font-medium break-all">{email}</p>
               </div>
               <div className="grid gap-2">
                 <OneTimeCodeInput
@@ -133,9 +141,9 @@ export function CodeSignIn({
           label="ログイン"
           type="submit"
         />
-        <div className="grid">
+        <div className="grid max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:justify-center">
           <ResendCodeButton
-            className="h-10 justify-self-center hover:bg-foreground/10 dark:hover:bg-foreground/10"
+            className="h-10 justify-self-center hover:bg-foreground/10 max-sm:px-2 max-sm:text-xs dark:hover:bg-foreground/10"
             disabled={isBusy}
             isResending={isResending}
             onResend={resend}

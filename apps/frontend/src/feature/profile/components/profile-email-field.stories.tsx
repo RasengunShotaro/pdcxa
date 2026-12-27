@@ -271,14 +271,12 @@ export const ReverificationCancelled: Story = {
 };
 
 export const CancelCodeEntry: Story = {
-  name: "アドレスを変えるために戻ると、入力したメールアドレスが残っている",
+  name: "確認コードの入力から戻ると、入力したメールアドレスが残っている",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await requestCode(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole("button", { name: "メールアドレスを変更" }),
-    );
+    await userEvent.click(await canvas.findByRole("button", { name: "戻る" }));
 
     await expect(
       await canvas.findByLabelText("新しいメールアドレス"),

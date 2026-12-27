@@ -45,6 +45,7 @@ interface Step {
   readonly description?: string;
   readonly icon?: LucideIcon;
   readonly popsIcon?: boolean;
+  readonly hidesIconOnPhone?: boolean;
   readonly isWelcome?: boolean;
   readonly body: ReactNode;
 }
@@ -76,10 +77,12 @@ export function SignInForm({
   const [email, setEmail] = useState("");
   const [sentAt, setSentAt] = useState(0);
   const [hasPasskeyFailed, setHasPasskeyFailed] = useState(false);
+  const [hasChosenEmail, setHasChosenEmail] = useState(false);
 
   const methods = ログイン手段を決める({
     ...device,
     パスキーに失敗した: hasPasskeyFailed,
+    メールを選んだ: hasChosenEmail,
   });
 
   const isWelcome = methods.パスキー && !methods.メール;
@@ -154,16 +157,18 @@ export function SignInForm({
           defaultEmail={email}
           isLeaving={isLeaving}
           methods={methods}
+          onChooseEmail={() => setHasChosenEmail(true)}
           onOpenSupport={openSupport}
           onPasskey={signInWithPasskey}
           onSendCode={sendCode}
-          shouldFocusEmail={progress.hasMoved}
+          shouldFocusEmail={progress.hasMoved || hasChosenEmail}
         />
       ),
     },
     code: {
       title: "確認コードを入力",
       icon: MailCheck,
+      hidesIconOnPhone: true,
       body: (
         <CodeSignIn
           email={email}

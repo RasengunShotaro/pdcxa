@@ -15,6 +15,7 @@ interface LoginSheetProps {
   description?: string;
   icon?: LucideIcon;
   popsIcon?: boolean;
+  hidesIconOnPhone?: boolean;
   isWelcome?: boolean;
   step?: string;
   direction?: StepDirection;
@@ -27,6 +28,7 @@ export function LoginSheet({
   description,
   icon,
   popsIcon = false,
+  hidesIconOnPhone = false,
   isWelcome = false,
   step = "single",
   direction = "forward",
@@ -61,7 +63,7 @@ export function LoginSheet({
             )}
           >
             {icon ? (
-              <div className="pb-2">
+              <div className={cn("pb-2", hidesIconOnPhone && "max-sm:hidden")}>
                 {isWelcome ? (
                   <WelcomeMark icon={icon} />
                 ) : (

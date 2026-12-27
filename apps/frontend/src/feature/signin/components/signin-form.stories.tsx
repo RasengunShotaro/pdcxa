@@ -8,8 +8,7 @@ import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import { stayAt } from "@/lib/navigation/stay-at";
 import { SignInForm } from "./signin-form";
 
-const CODE_SENT =
-  "登録済みのメールアドレスの場合は、確認コードを送信しました。届かないときは、迷惑メールフォルダを確認するか、時間をおいて再送してください。";
+const CODE_SENT = "登録済みのメールアドレスの場合は、確認コードを送信しました";
 
 const windowの値を差し替える = ({
   name,
@@ -138,6 +137,47 @@ export const PasskeyUsedBefore: Story = {
     await expect(
       canvas.queryByRole("button", { name: "メールが使えない方" }),
     ).not.toBeInTheDocument();
+  },
+};
+
+export const ChooseEmail: Story = {
+  name: "パスキーを使ったことがある端末でも、メールでログインを選ぶとすぐアドレスを入力できる",
+  beforeEach: パスキーを使ったことがある端末,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "メールでログイン" }),
+    );
+
+    const email = await canvas.findByLabelText("メールアドレス");
+    await waitFor(() => expect(email).toHaveFocus());
+    await expect(
+      canvas.queryByRole("button", { name: "メールでログイン" }),
+    ).not.toBeInTheDocument();
+    await expect(args.flow?.signInWithPasskey).not.toHaveBeenCalled();
+    await expect(パスキーの印.ある()).toBe(true);
+  },
+};
+
+export const ChooseEmailLockedWhilePending: Story = {
+  name: "パスキーの確認を待つ間は、メールでログインに切り替えられない",
+  beforeEach: パスキーを使ったことがある端末,
+  args: {
+    flow: { ...okFlow, signInWithPasskey: () => new Promise(() => {}) },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "パスキーでログイン" }),
+    );
+
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "メールでログイン" }),
+      ).toBeDisabled(),
+    );
   },
 };
 
@@ -329,6 +369,9 @@ export const CodeSent: Story = {
     const code = await コードを送る(canvasElement);
 
     await expect(canvas.getByRole("status")).toHaveTextContent(CODE_SENT);
+    await waitFor(() =>
+      expect(canvas.getByText("「プロモーション」を確認")).toBeVisible(),
+    );
     await expect(canvas.getByText("user@example.com")).toBeInTheDocument();
     await waitFor(() => expect(code).toHaveFocus());
   },
@@ -451,14 +494,12 @@ export const IncorrectCode: Story = {
 };
 
 export const ChangeAddress: Story = {
-  name: "アドレスを変えるを押すと、入力したアドレスを残して戻る",
+  name: "戻るを押すと、入力したアドレスを残して最初の画面に戻る",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await コードを送る(canvasElement);
 
-    await userEvent.click(
-      canvas.getByRole("button", { name: "メールアドレスを変更" }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: "戻る" }));
 
     const email = await canvas.findByLabelText("メールアドレス");
     await expect(email).toHaveValue("user@example.com");

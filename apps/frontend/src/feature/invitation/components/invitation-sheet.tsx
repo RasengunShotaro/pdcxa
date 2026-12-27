@@ -20,7 +20,7 @@ export function InvitationSheet({ open, onOpenChange }: InvitationSheetProps) {
         <p className="text-[0.875rem] leading-[1.7] text-ink-3">
           入力したアドレス宛に登録リンクを送ります。
           <br />
-          迷惑メールに振り分けられることがあります。
+          迷惑メールや「プロモーション」に振り分けられることがあります。
         </p>
         <InvitationForm />
       </div>

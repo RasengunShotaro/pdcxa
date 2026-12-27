@@ -1,9 +1,11 @@
 "use client";
 
+import { Mail } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EASE_OUT, NORMAL_SECONDS } from "@/components/elements/motion-timing";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import type {
   PasskeySignInResult,
@@ -19,6 +21,7 @@ interface SignInMethodsStepProps {
   defaultEmail: string;
   isLeaving: boolean;
   shouldFocusEmail: boolean;
+  onChooseEmail: () => void;
   onPasskey: () => Promise<PasskeySignInResult>;
   onSendCode: (email: string) => Promise<SendCodeResult>;
   onOpenSupport: (email: string) => void;
@@ -31,6 +34,7 @@ export function SignInMethodsStep({
   defaultEmail,
   isLeaving,
   shouldFocusEmail,
+  onChooseEmail,
   onPasskey,
   onSendCode,
   onOpenSupport,
@@ -65,6 +69,18 @@ export function SignInMethodsStep({
           onSignIn={signInWithPasskey}
         />
       ) : null}
+      {methods.メール ? null : (
+        <Button
+          className="h-10 justify-self-center px-3 text-sm font-normal text-foreground/80 hover:translate-y-0 hover:text-foreground"
+          disabled={working !== "none" || isLeaving}
+          onClick={onChooseEmail}
+          type="button"
+          variant="link"
+        >
+          <Mail />
+          メールでログイン
+        </Button>
+      )}
       <AnimatePresence initial={false}>
         {methods.メール ? (
           <m.div

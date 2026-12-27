@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, MailCheck } from "lucide-react";
+import { ArrowLeft, Check, MailCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { BusyButton } from "@/components/elements/busy-button";
 import { IconCircle } from "@/components/elements/icon-circle";
@@ -82,13 +82,14 @@ export function OneTimeCodeForm({
             </FormItem>
           )}
         />
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between sm:gap-3">
           <Button
             disabled={isBusy}
             onClick={onBack}
             type="button"
             variant="ghost"
           >
+            <ArrowLeft aria-hidden="true" />
             {backLabel}
           </Button>
           <BusyButton

@@ -34,7 +34,9 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     expect(canvas.getByText("PDCXAに招待する")).toBeInTheDocument();
-    expect(canvas.getByText(/迷惑メールに振り分けられる/)).toBeInTheDocument();
+    expect(
+      canvas.getByText(/迷惑メールや「プロモーション」に振り分けられる/),
+    ).toBeInTheDocument();
   },
 };
 

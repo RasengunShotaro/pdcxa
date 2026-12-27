@@ -191,7 +191,7 @@ export function ProfileEmailField({
       ) : null}
       {content.name === "code" ? (
         <OneTimeCodeForm
-          backLabel="メールアドレスを変更"
+          backLabel="戻る"
           busyLabel="変更しています"
           email={content.email}
           feedback={feedbackSlot}
