@@ -22,6 +22,7 @@ const rawPd = (overrides: {
     content: string;
     createdAt: string;
     userId: string;
+    mentions: { handle: string; userId: string }[];
   } | null;
   quoteCount?: number;
 }) => ({
@@ -33,6 +34,7 @@ const rawPd = (overrides: {
   likeCount: overrides.likes?.length ?? 0,
   replyCount: overrides.replyCount ?? 0,
   likes: overrides.likes ?? [],
+  mentions: [],
   isMyPd: overrides.isMyPd ?? false,
   isBookmarked: overrides.isBookmarked ?? false,
   quotedPd: overrides.quotedPd ?? null,
@@ -200,6 +202,7 @@ const quotingHandlers = [
             content: "テストは後から書けば十分だと思う",
             createdAt: "2026-03-12T00:00:00.000Z",
             userId: "u-taro",
+            mentions: [],
           },
         }),
         rawPd({

@@ -8,6 +8,7 @@ interface RawQuotedPd {
   content: string;
   createdAt: string;
   userId: string;
+  mentions: { handle: string; userId: string }[];
 }
 
 const rawPd = (id: string, content: string, quotedPd?: RawQuotedPd) => ({
@@ -19,6 +20,7 @@ const rawPd = (id: string, content: string, quotedPd?: RawQuotedPd) => ({
   likeCount: 0,
   replyCount: 0,
   likes: [],
+  mentions: [],
   isMyPd: false,
   isBookmarked: true,
   quotedPd: quotedPd ?? null,
@@ -80,6 +82,7 @@ export const WithQuote: Story = {
           content: "テストは後から書けば十分だと思う",
           createdAt: "2026-03-12T00:00:00.000Z",
           userId: "u-taro",
+          mentions: [],
         }),
       ]),
     },

@@ -4,7 +4,19 @@ import {
   いいねユーザーの詳細リストを作成する,
   ユーザーのフルネームをフォーマットする,
   ユーザー詳細情報のMapを作成する,
+  宛先に今のIDを付ける,
 } from "./pd-data-transformer";
+
+export const RePdのユーザーIDリストを抽出する = (
+  rePds: RawRePd[],
+): string[] => {
+  const allUserIds = rePds.flatMap((rePd) => [
+    rePd.userId,
+    ...rePd.likes.map((like) => like.userId),
+    ...rePd.mentions.map((mention) => mention.userId),
+  ]);
+  return [...new Set(allUserIds)];
+};
 
 export const RePdを詳細化する = (
   rawRePds: RawRePd[],
@@ -24,6 +36,10 @@ export const RePdを詳細化する = (
     );
     return {
       ...rePd,
+      mentions: 宛先に今のIDを付ける({
+        mentions: rePd.mentions,
+        userDetailsMap,
+      }),
       userDetail: {
         id: userDetail?.id ?? "",
         userFullName,

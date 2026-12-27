@@ -17,7 +17,9 @@ function ComposerHarness({ initialOpen = true }: { initialOpen?: boolean }) {
 }
 
 const createPdOk = () =>
-  http.post("*/pd/create", () => HttpResponse.json({}, { status: 201 }));
+  http.post("*/pd/create", () =>
+    HttpResponse.json({ mentions: [] }, { status: 201 }),
+  );
 
 const createPdFail = () =>
   http.post("*/pd/create", () => new HttpResponse(null, { status: 500 }));
@@ -182,6 +184,7 @@ export const QuoteWithLongAuthor: Story = {
         content: "あ".repeat(200),
         createdAt: "2026-06-24T00:00:00.000Z",
         userId: "user_long",
+        mentions: [],
         userDetail: {
           userFullName:
             "寿限無寿限無五劫の擦り切れ海砂利水魚の水行末雲来末風来末食う寝る処に住む処やぶら小路の藪柑子",

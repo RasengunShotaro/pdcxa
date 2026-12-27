@@ -10,6 +10,7 @@ const RePdMother = (override: Partial<RePd>): RePd => ({
   userId: "author",
   likeCount: 0,
   likes: [],
+  mentions: [],
   isMyRePd: false,
   userDetail: {
     id: "author",

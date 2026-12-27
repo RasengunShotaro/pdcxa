@@ -25,7 +25,7 @@ type Story = StoryObj<typeof PdBody>;
 
 export const LongBody: Story = {
   name: "長い本文も折りたたまずに全文を出す",
-  args: { content: MANY_LINES },
+  args: { content: MANY_LINES, mentions: [] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -37,10 +37,52 @@ export const LongBody: Story = {
 
 export const ShortBody: Story = {
   name: "短い本文をそのまま出す",
-  args: { content: "今日学んだことを共有します" },
+  args: { content: "今日学んだことを共有します", mentions: [] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText("今日学んだことを共有します")).toBeVisible();
+  },
+};
+
+export const MentionLinksToProfile: Story = {
+  name: "メンションは今の ID でプロフィールにつながる",
+  args: {
+    content: "ねえ@old さん、https://example.com/report を見て",
+    mentions: [{ handle: "old", userId: "u-taro", userName: "new" }],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByRole("link", { name: "@new" })).toHaveAttribute(
+      "href",
+      "/user/new",
+    );
+  },
+};
+
+export const UrlBesideMentionStaysLinked: Story = {
+  name: "メンションのある本文でも URL はそのままリンクになる",
+  args: {
+    content: "@taro https://example.com/@taro を見て",
+    mentions: [{ handle: "taro", userId: "u-taro", userName: "taro" }],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getByRole("link", { name: "https://example.com/@taro" }),
+    ).toHaveAttribute("href", "https://example.com/@taro");
+  },
+};
+
+export const UnknownMentionStaysText: Story = {
+  name: "相手が分からない @ID はただの文字のまま出す",
+  args: { content: "@ghost さん、いますか", mentions: [] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText("@ghost さん、いますか")).toBeVisible();
+    await expect(canvas.queryByRole("link")).not.toBeInTheDocument();
   },
 };

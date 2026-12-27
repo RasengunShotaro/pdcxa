@@ -1,7 +1,9 @@
 import type {
   LikeUser,
+  Mention,
   Pd,
   QuotedPd,
+  RawMention,
   RawPd,
   RawQuotedPd,
   UserDetail,
@@ -10,11 +12,29 @@ import type {
 export const ユーザーIDリストを抽出する = (pds: RawPd[]): string[] => {
   const allUserIds = pds.flatMap((pd) => {
     const likeUserIds = pd.likes.map((like) => like.userId);
-    const quotedAuthorIds = pd.quotedPd ? [pd.quotedPd.userId] : [];
-    return [pd.userId, ...likeUserIds, ...quotedAuthorIds];
+    const mentionedUserIds = pd.mentions.map((mention) => mention.userId);
+    const quotedUserIds = pd.quotedPd
+      ? [
+          pd.quotedPd.userId,
+          ...pd.quotedPd.mentions.map((mention) => mention.userId),
+        ]
+      : [];
+    return [pd.userId, ...likeUserIds, ...mentionedUserIds, ...quotedUserIds];
   });
   return [...new Set(allUserIds)];
 };
+
+export const 宛先に今のIDを付ける = ({
+  mentions,
+  userDetailsMap,
+}: {
+  mentions: RawMention[];
+  userDetailsMap: Map<string, UserDetail>;
+}): Mention[] =>
+  mentions.flatMap((mention) => {
+    const userName = userDetailsMap.get(mention.userId)?.userName;
+    return userName ? [{ ...mention, userName }] : [];
+  });
 
 const 引用元を詳細化する = (
   quotedPd: RawQuotedPd | null,
@@ -26,6 +46,10 @@ const 引用元を詳細化する = (
   const author = userDetailsMap.get(quotedPd.userId);
   return {
     ...quotedPd,
+    mentions: 宛先に今のIDを付ける({
+      mentions: quotedPd.mentions,
+      userDetailsMap,
+    }),
     userDetail: {
       userFullName: ユーザーのフルネームをフォーマットする(author),
       imageUrl: author?.imageUrl ?? "",
@@ -90,6 +114,10 @@ export const PDを詳細化する = (
     );
     return {
       ...pd,
+      mentions: 宛先に今のIDを付ける({
+        mentions: pd.mentions,
+        userDetailsMap,
+      }),
       quotedPd: 引用元を詳細化する(pd.quotedPd, userDetailsMap),
       userDetail: {
         id: userDetail?.id ?? "",

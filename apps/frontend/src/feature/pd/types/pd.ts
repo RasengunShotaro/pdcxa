@@ -7,11 +7,19 @@ export type UserDetail = {
   badges: string[];
 };
 
+export type RawMention = {
+  handle: string;
+  userId: string;
+};
+
+export type Mention = RawMention & { userName: string };
+
 export type RawQuotedPd = {
   id: string;
   content: string;
   createdAt: string;
   userId: string;
+  mentions: RawMention[];
 };
 
 export type RawPd = {
@@ -22,6 +30,7 @@ export type RawPd = {
   likeCount: number;
   replyCount: number;
   likes: { userId: string }[];
+  mentions: RawMention[];
   isMyPd: boolean;
   isBookmarked: boolean;
   imageFileName: string | null;
@@ -29,7 +38,8 @@ export type RawPd = {
   quoteCount: number;
 };
 
-export type QuotedPd = RawQuotedPd & {
+export type QuotedPd = Omit<RawQuotedPd, "mentions"> & {
+  mentions: Mention[];
   userDetail: {
     userFullName: string;
     imageUrl: string;
@@ -45,7 +55,8 @@ export type LikeUser = {
   userName: string;
 };
 
-export type Pd = Omit<RawPd, "quotedPd"> & {
+export type Pd = Omit<RawPd, "quotedPd" | "mentions"> & {
+  mentions: Mention[];
   quotedPd: QuotedPd | null;
   userDetail: {
     id: string;
@@ -66,10 +77,12 @@ export type RawRePd = {
   userId: string;
   likeCount: number;
   likes: { userId: string }[];
+  mentions: RawMention[];
   isMyRePd: boolean;
 };
 
-export type RePd = RawRePd & {
+export type RePd = Omit<RawRePd, "mentions"> & {
+  mentions: Mention[];
   userDetail: {
     id: string;
     userFullName: string;

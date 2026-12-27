@@ -26,6 +26,7 @@ const rawPd = (overrides: {
   likeCount: overrides.likes?.length ?? 0,
   replyCount: overrides.replyCount ?? 0,
   likes: overrides.likes ?? [],
+  mentions: [],
   isMyPd: false,
 });
 
@@ -42,6 +43,7 @@ const rawRePd = (overrides: {
   createdAt: "2026-06-24T01:00:00.000Z",
   likeCount: overrides.likes?.length ?? 0,
   likes: overrides.likes ?? [],
+  mentions: [],
   isMyRePd: false,
 });
 
@@ -132,6 +134,7 @@ const listedPd: Pd = {
   likeCount: 0,
   replyCount: 0,
   likes: [],
+  mentions: [],
   isMyPd: false,
   isBookmarked: false,
   imageFileName: null,

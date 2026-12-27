@@ -26,7 +26,11 @@ export function RePdCard({ rePd }: RePdCardProps) {
           userName={rePd.userDetail.userName}
         />
 
-        <PdBody className="mt-0.5" content={rePd.content} />
+        <PdBody
+          className="mt-0.5"
+          content={rePd.content}
+          mentions={rePd.mentions}
+        />
 
         <div className="-ml-2.5 mt-0.5 flex items-center text-ink-3">
           <div className="inline-flex items-center rounded-[18px] transition-colors hover:bg-fill">
