@@ -33,9 +33,13 @@ export function ForcedSignOutGate({
     本人と確認できない人のログアウト.read,
     サーバーでの状態,
   );
-  const resumeUnfinished = useEffectEvent(() =>
-    resume(fetchSignedInUserId ?? connected.fetchSignedInUserId),
-  );
+  const resumeUnfinished = useEffectEvent(() => {
+    if (本人と確認できない人のログアウト.releaseIfDoneElsewhere()) {
+      reloadPage();
+      return;
+    }
+    resume(fetchSignedInUserId ?? connected.fetchSignedInUserId);
+  });
   const followOtherTabs = useEffectEvent((event: StorageEvent) => {
     if (
       event.key === ログアウトの途中の印のキー &&

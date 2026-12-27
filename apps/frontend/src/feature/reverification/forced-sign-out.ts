@@ -1,6 +1,11 @@
 import { createStoredValue, type StoredValue } from "@/lib/browser-storage";
 
-export type ForcedSignOutStatus = "none" | "signingOut" | "failed";
+export type ForcedSignOutStatus =
+  | "none"
+  | "signingOut"
+  | "failed"
+  | "needsSignOut"
+  | "unconfirmed";
 
 export type ForcedSignOutOutcome =
   | "signedOut"
@@ -31,6 +36,7 @@ export interface ForcedSignOut {
   readonly needsResume: () => boolean;
   readonly resume: (input: ResumeInput) => Promise<ForcedSignOutOutcome>;
   readonly syncWithOtherTabs: () => OtherTabsChange;
+  readonly releaseIfDoneElsewhere: () => boolean;
   readonly reset: () => void;
 }
 
@@ -40,6 +46,13 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
   const listeners = new Set<() => void>();
   let status: ForcedSignOutStatus = "none";
   let releaseCount = 0;
+  let wasStored = false;
+
+  const readUnfinished = (): string | null => {
+    const userId = unfinished.read();
+    wasStored ||= userId !== null;
+    return userId;
+  };
 
   const moveTo = (next: ForcedSignOutStatus): void => {
     status = next;
@@ -50,6 +63,7 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
 
   const release = (): void => {
     releaseCount += 1;
+    wasStored = false;
     moveTo("none");
   };
 
@@ -86,7 +100,7 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
   };
 
   const needsResume = (): boolean =>
-    status === "none" && unfinished.read() !== null;
+    status === "none" && readUnfinished() !== null;
 
   return {
     read: () => status,
@@ -101,6 +115,7 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
         return "skipped";
       }
       unfinished.write(userId ?? UNKNOWN_USER);
+      readUnfinished();
       return retry(signOut);
     },
     retry,
@@ -111,7 +126,7 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
       }
       const unverifiedUserId = unfinished.read();
       if (unverifiedUserId === UNKNOWN_USER) {
-        moveTo("failed");
+        moveTo("needsSignOut");
         return "stopped";
       }
       const startedAt = releaseCount;
@@ -124,7 +139,7 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
         return "released";
       }
       if (!current.isKnown) {
-        moveTo("failed");
+        moveTo("unconfirmed");
         return "stopped";
       }
       if (current.userId !== null && current.userId !== unverifiedUserId) {
@@ -135,7 +150,7 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
     },
     syncWithOtherTabs: () => {
       if (needsResume()) {
-        moveTo("failed");
+        moveTo("needsSignOut");
         return "stopped";
       }
       if (status !== "none" && unfinished.read() === null) {
@@ -143,6 +158,13 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
         return "released";
       }
       return "unchanged";
+    },
+    releaseIfDoneElsewhere: () => {
+      if (status === "none" || !wasStored || readUnfinished() !== null) {
+        return false;
+      }
+      release();
+      return true;
     },
     reset,
   };

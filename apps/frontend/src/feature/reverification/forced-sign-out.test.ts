@@ -182,7 +182,7 @@ describe("本人と確認できない人のログアウト", () => {
 
       expect(outcome).toBe("stopped");
       expect(signOut).not.toHaveBeenCalled();
-      expect(forced.read()).toBe("failed");
+      expect(forced.read()).toBe("unconfirmed");
       expect(storage.read()).toBe("user_b");
     });
 
@@ -198,7 +198,7 @@ describe("本人と確認できない人のログアウト", () => {
 
       expect(outcome).toBe("stopped");
       expect(signOut).not.toHaveBeenCalled();
-      expect(forced.read()).toBe("failed");
+      expect(forced.read()).toBe("needsSignOut");
       expect(createForcedSignOut(storage).needsResume()).toBe(true);
     });
   });
@@ -215,7 +215,7 @@ describe("本人と確認できない人のログアウト", () => {
       const change = here.syncWithOtherTabs();
 
       expect(change).toBe("stopped");
-      expect(here.read()).toBe("failed");
+      expect(here.read()).toBe("needsSignOut");
     });
 
     it("ほかのタブでログインし直すと、このタブの操作を止めるのをやめる", async () => {
@@ -228,6 +228,42 @@ describe("本人と確認できない人のログアウト", () => {
 
       expect(change).toBe("released");
       expect(here.read()).toBe("none");
+    });
+
+    it("ログイン画面にいる間にほかのタブでログインし直していたら、アプリに戻ったときに解除する", async () => {
+      const storage = createStorage();
+      const here = createForcedSignOut(storage);
+      await here.start({ userId: "user_b", signOut: fail });
+      createForcedSignOut(storage).reset();
+
+      const isReleased = here.releaseIfDoneElsewhere();
+
+      expect(isReleased).toBe(true);
+      expect(here.read()).toBe("none");
+    });
+
+    it("まだ誰もログインし直していなければ、アプリに戻っても止めたままにする", async () => {
+      const here = createForcedSignOut(createStorage());
+      await here.start({ userId: "user_b", signOut: fail });
+
+      const isReleased = here.releaseIfDoneElsewhere();
+
+      expect(isReleased).toBe(false);
+      expect(here.read()).toBe("failed");
+    });
+
+    it("端末に保存できないなら、アプリに戻っても止めたままにする", async () => {
+      const here = createForcedSignOut({
+        read: () => null,
+        write: () => undefined,
+        remove: () => undefined,
+      });
+      await here.start({ userId: "user_b", signOut: fail });
+
+      const isReleased = here.releaseIfDoneElsewhere();
+
+      expect(isReleased).toBe(false);
+      expect(here.read()).toBe("failed");
     });
 
     it("このタブの状況と食い違わなければ、何も変えない", () => {

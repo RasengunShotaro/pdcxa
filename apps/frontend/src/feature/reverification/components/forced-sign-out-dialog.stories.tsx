@@ -41,6 +41,41 @@ export const Failed: Story = {
   },
 };
 
+export const NeedsSignOut: Story = {
+  name: "まだログアウトしていないなら、失敗とは伝えずにログアウトを求める",
+  args: { status: "needsSignOut" },
+  play: async ({ args }) => {
+    await expect(
+      await screen.findByText("ログアウトして、もう一度ログインしてください。"),
+    ).toBeVisible();
+    await expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "ログアウトする" }),
+    );
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  },
+};
+
+export const Unconfirmed: Story = {
+  name: "今の利用者を確認できないだけなら、再読み込みでも抜けられると伝える",
+  args: { status: "unconfirmed" },
+  play: async () => {
+    await expect(
+      await screen.findByRole("heading", {
+        name: "ログイン中のアカウントを確認できませんでした",
+      }),
+    ).toBeVisible();
+    await expect(
+      screen.getByText(/インターネットの接続を確認して、ページを再読み込み/),
+    ).toBeVisible();
+    await expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await expect(
+      screen.getByRole("button", { name: "ログアウトする" }),
+    ).toBeEnabled();
+  },
+};
+
 export const SigningOut: Story = {
   name: "ログアウトの間は、待ちを伝えて重ねて押せなくする",
   args: { status: "signingOut" },
@@ -132,12 +167,32 @@ export const FollowsOtherTabs: Story = {
   play: async () => {
     ほかのタブで印が変わる("user_b");
     await expect(
-      await screen.findByRole("button", { name: "もう一度ログアウトする" }),
+      await screen.findByRole("button", { name: "ログアウトする" }),
     ).toBeEnabled();
     await expect(reloadPage).not.toHaveBeenCalled();
 
     ほかのタブで印が変わる(null);
     await waitFor(() => expect(reloadPage).toHaveBeenCalledOnce());
+  },
+};
+
+export const ReleasedWhileAway: Story = {
+  name: "ログイン画面にいる間に別のタブでログインし直されたら、アプリに戻ったときに解除する",
+  beforeEach: async () => {
+    reloadPage.mockClear();
+    await 本人と確認できない人のログアウト.start({
+      userId: "user_b",
+      signOut: () => Promise.reject(new Error("offline")),
+    });
+    ログアウトの途中の印.remove();
+    return () => 本人と確認できない人のログアウト.reset();
+  },
+  render: () => <ForcedSignOutGate reloadPage={reloadPage} />,
+  play: async () => {
+    await waitFor(() => expect(reloadPage).toHaveBeenCalledOnce());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
   },
 };
 
