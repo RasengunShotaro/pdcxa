@@ -1,6 +1,7 @@
 import { DateTime, Effect } from "effect";
 import { MailLedger } from "#/domain/mail/ledger";
 import { MailSender, type メール } from "#/domain/mail/sender";
+import { 秘密を伏せる } from "#/domain/redaction";
 
 export const メールを送って記録する = (mail: メール) =>
   Effect.gen(function* () {
@@ -15,7 +16,7 @@ export const メールを送って記録する = (mail: メール) =>
       .pipe(
         Effect.catchTag("DatabaseError", (error) =>
           Effect.logError(
-            `送ったメールを台帳に記録できない: ${mail.kind} ${error.message}`,
+            `送ったメールを台帳に記録できない: ${mail.kind} ${秘密を伏せる(error.message)}`,
           ),
         ),
       );

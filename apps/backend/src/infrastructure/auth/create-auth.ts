@@ -18,8 +18,8 @@ import { 使う経路だけを通す } from "./plugins/closed-paths";
 import { メールアドレスの変更を守る } from "./plugins/email-change";
 import { 再確認を求める } from "./plugins/fresh-session";
 import { 送りすぎを止める } from "./plugins/mail-guard";
-import { コードの間違いの応答をそろえる } from "./plugins/uniform-sign-in";
-import { 使わない経路, 認証の入口 } from "./sensitive-paths";
+import { 登録の有無を応答に出さない } from "./plugins/uniform-sign-in";
+import { ログインの経路, 使わない経路, 認証の入口 } from "./sensitive-paths";
 
 export type 認証の依存 = {
   readonly db: DbClient;
@@ -31,8 +31,11 @@ export type 認証の依存 = {
     readonly source: string;
     readonly kind: 送信の要求の種類;
   }) => Promise<"ok" | "too-many">;
+  readonly 待つ: (ミリ秒: number) => Promise<void>;
   readonly 応答の後に行う?: (処理: Promise<unknown>) => void;
 };
+
+const ログインの失敗を返すまでの最低時間 = 1000;
 
 const メールの失敗を記録する = ({
   mail,
@@ -56,6 +59,7 @@ export const 認証を作る = ({
   secret,
   メールを送る,
   要求を受け付ける,
+  待つ,
   応答の後に行う,
 }: 認証の依存) => {
   const { origin, hostname } = new URL(appUrl);
@@ -170,7 +174,7 @@ export const 認証を作る = ({
         旧アドレスに知らせる,
       }),
       送りすぎを止める({ 要求を受け付ける }),
-      コードの間違いの応答をそろえる(メールのコード),
+      登録の有無を応答に出さない(メールのコード),
       passkey({
         rpID: hostname,
         rpName: "PDCXA",
@@ -183,7 +187,7 @@ export const 認証を作る = ({
     ],
   });
 
-  const handler = async (request: Request): Promise<Response> => {
+  const 応答を作る = async (request: Request): Promise<Response> => {
     try {
       return await auth.handler(request);
     } catch (error) {
@@ -192,6 +196,19 @@ export const 認証を作る = ({
       );
       return new Response(null, { status: 500 });
     }
+  };
+
+  const handler = async (request: Request): Promise<Response> => {
+    const ログインの要求か =
+      new URL(request.url).pathname === `${認証の入口}${ログインの経路}`;
+    const 最低時間 = ログインの要求か
+      ? 待つ(ログインの失敗を返すまでの最低時間)
+      : Promise.resolve();
+    const response = await 応答を作る(request);
+    if (!response.ok) {
+      await 最低時間;
+    }
+    return response;
   };
 
   return { ...auth, handler, fetch: handler };
