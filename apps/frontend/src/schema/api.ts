@@ -54,6 +54,7 @@ import type {
   MutateRePdLike201,
   MutateRePdLikeBody,
   SearchUsers200Item,
+  SearchUsers429,
   SearchUsers503,
   SearchUsersParams
 } from './models';
@@ -411,6 +412,11 @@ export type searchUsersResponse200 = {
   status: 200
 }
 
+export type searchUsersResponse429 = {
+  data: SearchUsers429
+  status: 429
+}
+
 export type searchUsersResponse503 = {
   data: SearchUsers503
   status: 503
@@ -419,7 +425,7 @@ export type searchUsersResponse503 = {
 export type searchUsersResponseSuccess = (searchUsersResponse200) & {
   headers: Headers;
 };
-export type searchUsersResponseError = (searchUsersResponse503) & {
+export type searchUsersResponseError = (searchUsersResponse429 | searchUsersResponse503) & {
   headers: Headers;
 };
 
@@ -462,7 +468,7 @@ export const getSearchUsersQueryKey = (params?: SearchUsersParams,) => {
     }
 
 
-export const getSearchUsersQueryOptions = <TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers503>(params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+export const getSearchUsersQueryOptions = <TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers429 | SearchUsers503>(params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -481,10 +487,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type SearchUsersQueryResult = NonNullable<Awaited<ReturnType<typeof searchUsers>>>
-export type SearchUsersQueryError = SearchUsers503
+export type SearchUsersQueryError = SearchUsers429 | SearchUsers503
 
 
-export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers503>(
+export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers429 | SearchUsers503>(
  params: SearchUsersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchUsers>>,
@@ -494,7 +500,7 @@ export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, 
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers503>(
+export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers429 | SearchUsers503>(
  params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchUsers>>,
@@ -504,11 +510,11 @@ export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, 
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers503>(
+export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers429 | SearchUsers503>(
  params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers503>(
+export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = SearchUsers429 | SearchUsers503>(
  params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {

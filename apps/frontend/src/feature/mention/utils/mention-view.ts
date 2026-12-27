@@ -1,4 +1,5 @@
 import type { MentionCandidate } from "../types";
+import { 今の入力に合う人に絞る } from "./narrow-candidates";
 
 export type 候補の表示 =
   | { kind: "hint" }
@@ -32,8 +33,17 @@ export const 候補の表示を決める = ({
   if (query === "") {
     return 手元の人を出す(suggestions);
   }
-  if (results && results.length > 0) {
+  if (isSettled && results && results.length > 0) {
     return { kind: "candidates", candidates: results };
+  }
+  if (!isSettled && !isError) {
+    const 残せる人 = 今の入力に合う人に絞る({
+      candidates: results ?? suggestions,
+      query,
+    });
+    if (残せる人.length > 0) {
+      return { kind: "candidates", candidates: 残せる人 };
+    }
   }
   if (!isSettled && isSlow) {
     return { kind: "loading" };
@@ -41,7 +51,12 @@ export const 候補の表示を決める = ({
   if (isError) {
     return { kind: "error" };
   }
-  return results ? { kind: "empty" } : 手元の人を出す(suggestions);
+  if (results?.length === 0) {
+    return { kind: "empty" };
+  }
+  return !results && suggestions.length === 0
+    ? { kind: "hint" }
+    : { kind: "loading" };
 };
 
 export const 候補の行のID = ({

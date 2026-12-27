@@ -8,7 +8,7 @@ import {
 
 const aState = (overrides: Partial<候補の状態> = {}): 候補の状態 => ({
   activeIndex: 0,
-  dismissedStart: null,
+  dismissedStarts: [],
   noMatchQuery: null,
   ...overrides,
 });
@@ -46,13 +46,41 @@ describe("候補の状態を進める", () => {
     expect(next.activeIndex).toBe(0);
   });
 
-  it("メンションの入力が終わったら最初の状態に戻る", () => {
+  it("メンションの入力が終わったら選択と一致なしの記録を忘れる", () => {
     const next = 候補の状態を進める(
-      aState({ activeIndex: 2, dismissedStart: 0, noMatchQuery: "xx" }),
+      aState({ activeIndex: 2, noMatchQuery: "xx" }),
       { type: "mentionEnded" },
     );
 
     expect(next).toEqual(候補の初期状態);
+  });
+
+  it("カーソルが離れても、閉じた @ を覚えておく", () => {
+    const next = 候補の状態を進める(aState({ dismissedStarts: [0] }), {
+      type: "mentionEnded",
+    });
+
+    expect(next.dismissedStarts).toEqual([0]);
+  });
+
+  it("閉じた @ の前に文字を足しても、同じ @ を覚えておく", () => {
+    const next = 候補の状態を進める(aState({ dismissedStarts: [0] }), {
+      type: "textEdited",
+      before: "@ta",
+      after: "ねえ@ta",
+    });
+
+    expect(next.dismissedStarts).toEqual([2]);
+  });
+
+  it("閉じた @ を消したら忘れる", () => {
+    const next = 候補の状態を進める(aState({ dismissedStarts: [0] }), {
+      type: "textEdited",
+      before: "@",
+      after: "",
+    });
+
+    expect(next.dismissedStarts).toEqual([]);
   });
 });
 

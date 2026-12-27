@@ -241,6 +241,35 @@ export const NoMatch: Story = {
   },
 };
 
+export const FastEnterKeepsTypedId: Story = {
+  name: "検索を待つ間の Enter で入力と違う人を選ばない",
+  parameters: {
+    msw: {
+      handlers: [
+        http.get("*/user/search", async () => {
+          await delay("infinite");
+          return HttpResponse.json([]);
+        }),
+      ],
+    },
+  },
+  play: async () => {
+    await userEvent.type(入力欄(), "@tanaka{Enter}");
+
+    expect(入力欄()).toHaveValue("@tanaka\n");
+  },
+};
+
+export const FastEnterSelectsMatching: Story = {
+  name: "検索を待つ間の Enter では入力に合う人を選ぶ",
+  parameters: FastEnterKeepsTypedId.parameters,
+  play: async () => {
+    await userEvent.type(入力欄(), "@mi{Enter}");
+
+    expect(入力欄()).toHaveValue("@misaki ");
+  },
+};
+
 export const FailureAndRetry: Story = {
   name: "失敗して再試行",
   parameters: {
@@ -374,5 +403,30 @@ export const EscapeKeepsClosedForSameMention: Story = {
 
     expect(入力欄()).toHaveValue("@ta");
     expect(() => 候補の枠()).toThrow("候補が開いていない");
+  },
+};
+
+export const StaysDismissedAfterCaretReturns: Story = {
+  name: "Esc で閉じた @ にカーソルを戻しても開き直さない",
+  play: async () => {
+    await userEvent.type(入力欄(), "@");
+    await 名前が出るのを待つ(/遥 佐藤/);
+
+    await userEvent.keyboard("{Escape}{ArrowLeft}{ArrowRight}");
+
+    expect(候補の一覧()).not.toBeInTheDocument();
+  },
+};
+
+export const OpensAgainAfterRetype: Story = {
+  name: "Esc で閉じた @ を消して打ち直すと候補を出す",
+  play: async () => {
+    await userEvent.type(入力欄(), "@");
+    await 名前が出るのを待つ(/遥 佐藤/);
+
+    await userEvent.keyboard("{Escape}{Backspace}@");
+
+    await 名前が出るのを待つ(/遥 佐藤/);
+    expect(入力欄()).toHaveValue("@");
   },
 };

@@ -1,8 +1,10 @@
 import { createClerkClient } from "@clerk/backend";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { AuthContext } from "#/domain/auth/principal";
 import { ClerkClientPort } from "#/domain/clerk/client";
+import { TooManySearchesError } from "#/domain/errors";
+import { MentionSearchLimiter } from "#/domain/mention/search-limiter";
 import { type UserDetail, UserDirectory } from "#/domain/user/service";
 import { メンション候補を探す } from "./search-candidates";
 
@@ -22,6 +24,7 @@ const createDirectory = (params: {
   users: UserDetail[];
   閲覧者: string;
   当たる検索語?: string;
+  上限に達している?: boolean;
 }) => {
   const 検索された文字列: string[] = [];
   const layer = Layer.mergeAll(
@@ -35,6 +38,12 @@ const createDirectory = (params: {
           params.当たる検索語 === undefined || query === params.当たる検索語;
         return Effect.succeed(当たるか ? params.users : []);
       },
+    }),
+    Layer.succeed(MentionSearchLimiter, {
+      候補の検索を1回分使う: (userId) =>
+        params.上限に達している
+          ? Effect.fail(new TooManySearchesError({ userId }))
+          : Effect.void,
     }),
     Layer.succeed(AuthContext, { userId: params.閲覧者 }),
     Layer.succeed(
@@ -90,6 +99,23 @@ describe("メンション候補を探す", () => {
     );
 
     expect(result.map(({ id }) => id)).toEqual(["tanaka"]);
+  });
+
+  it("検索の上限に達した人にはユーザー情報を取りに行かずに断る", async () => {
+    const { layer, 検索された文字列 } = createDirectory({
+      users: [aUser({ id: "other", userName: "taro" })],
+      閲覧者: "viewer",
+      上限に達している: true,
+    });
+
+    const result = await Effect.runPromise(
+      Effect.result(メンション候補を探す("taro")).pipe(Effect.provide(layer)),
+    );
+
+    expect(result).toEqual(
+      Result.fail(new TooManySearchesError({ userId: "viewer" })),
+    );
+    expect(検索された文字列).toEqual([]);
   });
 
   it("英数字だけの検索語では、見つからなくても取り直さない", async () => {

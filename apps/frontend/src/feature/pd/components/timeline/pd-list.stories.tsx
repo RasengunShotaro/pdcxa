@@ -57,6 +57,28 @@ export default meta;
 
 type Story = StoryObj<typeof PdList>;
 
+export const UrlIsClickable: Story = {
+  name: "本文の URL を押すと PD の詳細ではなく URL を開く",
+  args: {
+    pds: [
+      aPd({ id: "pd-1", content: "資料 https://example.com/report を見て" }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const url = await within(canvasElement).findByRole("link", {
+      name: "https://example.com/report",
+    });
+
+    const { left, top, width, height } = url.getBoundingClientRect();
+    const 押される所 = document.elementFromPoint(
+      left + width / 2,
+      top + height / 2,
+    );
+
+    await expect(押される所).toBe(url);
+  },
+};
+
 export const PrependPd: Story = {
   name: "投稿を追加すると先頭に新しい PD が現れる",
   decorators: [

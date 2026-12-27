@@ -86,6 +86,9 @@ export const useMentionAutocomplete = ({
   }) => {
     const next =
       caret === null ? null : 入力中のメンションを見つける({ text, caret });
+    if (text !== value) {
+      dispatch({ type: "textEdited", before: value, after: text });
+    }
     const isSameStart = next?.start === mention?.start;
 
     if (!next) {

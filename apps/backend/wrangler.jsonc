@@ -12,6 +12,13 @@
           "binding": "R2",
           "bucket_name": "dev"
         }
+      ],
+      "ratelimits": [
+        {
+          "name": "MENTION_SEARCH_LIMIT",
+          "namespace_id": "20261228",
+          "simple": { "limit": 60, "period": 60 }
+        }
       ]
     }
   },
@@ -19,6 +26,13 @@
     {
       "binding": "R2",
       "bucket_name": "prod"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "MENTION_SEARCH_LIMIT",
+      "namespace_id": "20261227",
+      "simple": { "limit": 60, "period": 60 }
     }
   ]
 }

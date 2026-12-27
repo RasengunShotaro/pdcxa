@@ -316,6 +316,28 @@
               }
             }
           },
+          "429": {
+            "description": "1 分あたりの検索回数の上限に達した",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "検索の回数が多すぎます。少し待ってから再試行してください"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "検索の回数が多すぎます。少し待ってから再試行してください"
+                  }
+                }
+              }
+            }
+          },
           "503": {
             "description": "ユーザー情報の取得元に接続できない",
             "content": {

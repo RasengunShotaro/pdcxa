@@ -54,14 +54,29 @@ describe("候補の表示を決める", () => {
       { kind: "error" },
     ],
     [
-      "次の結果を待つ間は前の結果を残す",
-      { results: [太郎], isSlow: true },
+      "次の結果を待つ間は前の結果のうち入力に合う人を残す",
+      { results: [花子, 太郎], isSlow: true },
       { kind: "candidates", candidates: [太郎] },
     ],
     [
-      "最初の検索を待ち始めた直後は手元の人を残す",
+      "最初の検索を待つ間は手元の人のうち入力に合う人だけを残す",
+      { suggestions: [花子, 太郎] },
+      { kind: "candidates", candidates: [太郎] },
+    ],
+    [
+      "最初の検索を待つ間に手元の誰も入力に合わなければ読み込み中を出す",
       {},
-      { kind: "candidates", candidates: [花子] },
+      { kind: "loading" },
+    ],
+    [
+      "手元に人がいなければ検索を待ち始めた直後も入力を促す",
+      { suggestions: [] },
+      { kind: "hint" },
+    ],
+    [
+      "次の結果を待つ間に前の結果の誰も入力に合わなければ読み込み中を出す",
+      { query: "tak", results: [太郎] },
+      { kind: "loading" },
     ],
     [
       "最初の検索が長引いたら読み込み中を出す",
