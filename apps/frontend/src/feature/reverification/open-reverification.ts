@@ -2,12 +2,19 @@ export interface OpenReverification {
   readonly open: () => void;
   readonly close: () => void;
   readonly isOpen: () => boolean;
+  readonly confirmIfClosed: () => void;
   readonly subscribeClosed: (listener: () => void) => () => void;
 }
 
 export const createOpenReverification = (): OpenReverification => {
   const listeners = new Set<() => void>();
   let isOpen = false;
+
+  const notify = (): void => {
+    for (const listener of listeners) {
+      listener();
+    }
+  };
 
   return {
     open: () => {
@@ -18,8 +25,11 @@ export const createOpenReverification = (): OpenReverification => {
         return;
       }
       isOpen = false;
-      for (const listener of listeners) {
-        listener();
+      notify();
+    },
+    confirmIfClosed: () => {
+      if (!isOpen) {
+        notify();
       }
     },
     isOpen: () => isOpen,

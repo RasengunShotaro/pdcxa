@@ -351,3 +351,151 @@ export const FailedPasskeyUnconfirmed: Story = {
     ).toBeInTheDocument();
   },
 };
+
+const LOGOUT_TEXT = /ログアウト|本人確認ができませんでした$/;
+const CHECKING_TEXT = "ログイン中のアカウントを確認しています";
+
+const watchVisibleTexts = () => {
+  const seen = new Set<string>();
+  const record = () => {
+    for (const element of document.querySelectorAll("h2, h3, p, button")) {
+      if (!element.closest(".sr-only")) {
+        seen.add(element.textContent ?? "");
+      }
+    }
+  };
+  const observer = new MutationObserver(record);
+  observer.observe(document.body, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+  });
+  return {
+    stop: () => {
+      record();
+      observer.disconnect();
+      return [...seen];
+    },
+  };
+};
+
+const createSlowReply = () => {
+  const { promise, resolve } = Promise.withResolvers<string>();
+  return { fetchSignedInUserId: () => promise, resolve };
+};
+
+const quickCheck = { reply: createSlowReply() };
+
+export const QuickCheckShowsNothing: Story = {
+  name: "パスキーを取り消した正しい人には、確認の間だけ操作を止め、ログアウトの文も確認の文も見せない",
+  args: {
+    flow: lostResponseFlow,
+    fetchSignedInUserId: () => quickCheck.reply.fetchSignedInUserId(),
+  },
+  beforeEach: ({ args }) => {
+    quickCheck.reply = createSlowReply();
+    args.action = anActionNeedingCheck();
+  },
+  render: renderInApp,
+  play: async () => {
+    await comeBackOnce();
+    await startAndVerify();
+    await screen.findByRole("alert");
+    const watching = watchVisibleTexts();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(本人と確認できない人のログアウト.read()).toBe("checking"),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "保存する" }),
+      ).not.toBeInTheDocument(),
+    );
+    quickCheck.reply.resolve("user_a");
+    await screen.findByRole("button", { name: "保存する" });
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+
+    const seen = watching.stop();
+    await expect(seen.filter((text) => LOGOUT_TEXT.test(text))).toEqual([]);
+    await expect(seen).not.toContain(CHECKING_TEXT);
+  },
+};
+
+const slowCheck = { reply: createSlowReply() };
+
+export const SlowCheckTellsOnlyChecking: Story = {
+  name: "確認に時間がかかったときは確認中だと伝え、閉じる間もログアウトの文を見せない",
+  args: {
+    flow: lostResponseFlow,
+    fetchSignedInUserId: () => slowCheck.reply.fetchSignedInUserId(),
+  },
+  beforeEach: ({ args }) => {
+    slowCheck.reply = createSlowReply();
+    args.action = anActionNeedingCheck();
+  },
+  render: renderInApp,
+  play: async () => {
+    await comeBackOnce();
+    await startAndVerify();
+    await screen.findByRole("alert");
+    const watching = watchVisibleTexts();
+
+    await userEvent.keyboard("{Escape}");
+    await screen.findByRole(
+      "heading",
+      { name: CHECKING_TEXT },
+      { timeout: 5000 },
+    );
+    slowCheck.reply.resolve("user_a");
+    await waitFor(() =>
+      expect(screen.queryByText(CHECKING_TEXT)).not.toBeInTheDocument(),
+    );
+
+    await expect(
+      watching.stop().filter((text) => LOGOUT_TEXT.test(text)),
+    ).toEqual([]);
+  },
+};
+
+const lateLogin = {
+  reply: Promise.withResolvers<{ ok: false }>(),
+  signedInUserId: "user_a",
+};
+
+export const LostResponseAfterLeaving: Story = {
+  name: "応答を待つ間に別の画面へ移り、その後で別の人になっていたら、その場でログアウトする",
+  args: {
+    flow: {
+      ...lostResponseFlow,
+      signInWithPasskey: () => lateLogin.reply.promise,
+    },
+    fetchSignedInUserId: async () => lateLogin.signedInUserId,
+  },
+  beforeEach: ({ args }) => {
+    lateLogin.reply = Promise.withResolvers<{ ok: false }>();
+    lateLogin.signedInUserId = "user_a";
+    args.action = anActionNeedingCheck();
+  },
+  render: (args) => (
+    <>
+      <ForcedSignOutGate fetchSignedInUserId={args.fetchSignedInUserId} />
+      <LeavablePage {...args} />
+    </>
+  ),
+  play: async () => {
+    await startAndVerify();
+    window.dispatchEvent(new Event(LEAVE_EVENT));
+    await screen.findByText("別の画面");
+    await waitFor(() => expect(本人確認の途中の印.read()).toBeNull());
+
+    lateLogin.signedInUserId = "user_b";
+    lateLogin.reply.resolve({ ok: false });
+
+    await waitFor(() =>
+      expect(getRouter().push).toHaveBeenCalledWith("/signin"),
+    );
+  },
+};

@@ -28,4 +28,25 @@ describe("本人確認の画面が開いているかの共有", () => {
 
     expect(listener).toHaveBeenCalledOnce();
   });
+
+  it("閉じた後に確認を頼むと、知らせる", () => {
+    const reverification = createOpenReverification();
+    const listener = vi.fn();
+    reverification.subscribeClosed(listener);
+
+    reverification.confirmIfClosed();
+
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
+  it("開いている間に確認を頼んでも、閉じるまで知らせない", () => {
+    const reverification = createOpenReverification();
+    const listener = vi.fn();
+    reverification.subscribeClosed(listener);
+    reverification.open();
+
+    reverification.confirmIfClosed();
+
+    expect(listener).not.toHaveBeenCalled();
+  });
 });

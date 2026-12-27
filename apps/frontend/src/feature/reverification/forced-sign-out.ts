@@ -29,6 +29,11 @@ interface StartInput {
   readonly signOut: SignOut;
 }
 
+interface CurrentUser {
+  readonly isKnown: boolean;
+  readonly userId: string | null;
+}
+
 interface ResumeInput {
   readonly signOut: SignOut;
   readonly fetchUserId: () => Promise<string | null>;
@@ -60,6 +65,7 @@ export const createForcedSignOut = ({
   let status: ForcedSignOutStatus = "none";
   let releaseCount = 0;
   let wasStored = false;
+  let expectCount = 0;
 
   const readUnfinished = (): string | null => {
     const userId = unfinished.read();
@@ -129,6 +135,22 @@ export const createForcedSignOut = ({
     }
   };
 
+  const fetchCurrentUser = async (
+    fetchUserId: ResumeInput["fetchUserId"],
+  ): Promise<CurrentUser | null> => {
+    const startedAt = { releaseCount, expectCount };
+    const current = await fetchUserId().then(
+      (userId) => ({ isKnown: true, userId }),
+      () => ({ isKnown: false, userId: null }),
+    );
+    if (releaseCount !== startedAt.releaseCount) {
+      return null;
+    }
+    return expectCount === startedAt.expectCount
+      ? current
+      : fetchCurrentUser(fetchUserId);
+  };
+
   return {
     read: () => status,
     subscribe: (listener) => {
@@ -151,18 +173,14 @@ export const createForcedSignOut = ({
         return "skipped";
       }
       const unverifiedUserId = unfinished.read();
-      const expectedUserId = expected.read();
-      if (unverifiedUserId === UNKNOWN_USER && expectedUserId === null) {
+      if (unverifiedUserId === UNKNOWN_USER && !isExpecting()) {
         moveTo("needsSignOut");
         return "stopped";
       }
-      const startedAt = releaseCount;
+      const expectedUserId = expected.read();
       moveTo("checking");
-      const current = await fetchUserId().then(
-        (userId) => ({ isKnown: true, userId }),
-        () => ({ isKnown: false, userId: null }),
-      );
-      if (releaseCount !== startedAt) {
+      const current = await fetchCurrentUser(fetchUserId);
+      if (current === null) {
         return "released";
       }
       if (!current.isKnown) {
@@ -199,7 +217,10 @@ export const createForcedSignOut = ({
       release();
       return true;
     },
-    expectUser: expected.write,
+    expectUser: (userId) => {
+      expectCount += 1;
+      expected.write(userId);
+    },
     confirmExpectedUser: expected.remove,
     confirmUser: (userId) => {
       if (expected.read() === userId) {
