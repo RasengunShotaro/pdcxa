@@ -99,6 +99,318 @@
         }
       }
     },
+    "/user/me": {
+      "get": {
+        "operationId": "fetchMe",
+        "responses": {
+          "200": {
+            "description": "自分の情報",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "example": "user_2abc"
+                    },
+                    "displayName": {
+                      "type": "string",
+                      "example": "太郎 田中"
+                    },
+                    "imageUrl": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "/api/avatar/0123456789abcdef0123456789abcdef.jpg"
+                    },
+                    "userName": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "taro"
+                    },
+                    "email": {
+                      "type": "string",
+                      "example": "taro@example.com"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "displayName",
+                    "imageUrl",
+                    "userName",
+                    "email"
+                  ],
+                  "example": {
+                    "id": "user_2abc",
+                    "displayName": "太郎 田中",
+                    "imageUrl": "/api/avatar/0123456789abcdef0123456789abcdef.jpg",
+                    "userName": "taro",
+                    "email": "taro@example.com"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ログイン中の利用者が登録されていない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "ユーザーが見つかりません"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "ユーザーが見つかりません"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateMe",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "example": "太郎 田中"
+                  },
+                  "userName": {
+                    "type": "string",
+                    "example": "taro"
+                  }
+                },
+                "example": {
+                  "displayName": "太郎 田中"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "変更した後の自分の情報",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "example": "user_2abc"
+                    },
+                    "displayName": {
+                      "type": "string",
+                      "example": "太郎 田中"
+                    },
+                    "imageUrl": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "/api/avatar/0123456789abcdef0123456789abcdef.jpg"
+                    },
+                    "userName": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "taro"
+                    },
+                    "email": {
+                      "type": "string",
+                      "example": "taro@example.com"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "displayName",
+                    "imageUrl",
+                    "userName",
+                    "email"
+                  ],
+                  "example": {
+                    "id": "user_2abc",
+                    "displayName": "太郎 田中",
+                    "imageUrl": "/api/avatar/0123456789abcdef0123456789abcdef.jpg",
+                    "userName": "taro",
+                    "email": "taro@example.com"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "表示名か ID が規則に合わない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "表示名またはIDの形式が正しくありません"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "表示名またはIDの形式が正しくありません"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ログイン中の利用者が登録されていない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "ユーザーが見つかりません"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "ユーザーが見つかりません"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ほかの人が使っている ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "このIDはすでに使われています"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "このIDはすでに使われています"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/me/image": {
+      "put": {
+        "operationId": "updateMyImage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "image"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "変更した後のアイコン",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "imageUrl": {
+                      "type": "string",
+                      "nullable": true,
+                      "example": "/api/avatar/0123456789abcdef0123456789abcdef.jpg"
+                    }
+                  },
+                  "required": [
+                    "imageUrl"
+                  ],
+                  "example": {
+                    "imageUrl": "/api/avatar/0123456789abcdef0123456789abcdef.jpg"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "画像が大きすぎるか、対応していない形式",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "200KB以下のJPEG・PNG・WebPの画像を指定してください"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "200KB以下のJPEG・PNG・WebPの画像を指定してください"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ログイン中の利用者が登録されていない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "ユーザーが見つかりません"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "example": {
+                    "message": "ユーザーが見つかりません"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/detail": {
       "get": {
         "operationId": "fetchUserDetail",
