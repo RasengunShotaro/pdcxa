@@ -85,3 +85,29 @@ export const DifferentPersonAfterReverification: Story = {
     await expect(reloadPage).not.toHaveBeenCalled();
   },
 };
+
+export const SamePersonAfterReverification: Story = {
+  name: "本人確認の途中の印があっても、タブに戻って元の人だと分かれば消す",
+  args: { fetchUser: async () => ({ id: MOCK_USER_ID, show }) },
+  play: async () => {
+    本人確認の途中の印.write(MOCK_USER_ID);
+
+    タブに戻る();
+
+    await waitFor(() => expect(本人確認の途中の印.read()).toBeNull());
+  },
+};
+
+export const SamePersonDuringReverification: Story = {
+  name: "本人確認の画面が開いている間は、タブに戻っても途中の印を消さない",
+  args: { fetchUser: async () => ({ id: MOCK_USER_ID, show }) },
+  play: async () => {
+    開いている本人確認.open();
+    本人確認の途中の印.write(MOCK_USER_ID);
+
+    タブに戻る();
+
+    await expect(本人確認の途中の印.read()).toBe(MOCK_USER_ID);
+    await expect(show).not.toHaveBeenCalled();
+  },
+};

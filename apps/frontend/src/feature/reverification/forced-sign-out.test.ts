@@ -293,6 +293,22 @@ describe("本人と確認できない人のログアウト", () => {
       expect(openTab(unfinished, expected).needsResume()).toBe(false);
     });
 
+    it("印とは別の人だと確認されても、可能性を残す", () => {
+      const { unfinished, expected } = leaveInMiddle();
+
+      openTab(unfinished, expected).confirmUser("user_b");
+
+      expect(openTab(unfinished, expected).needsResume()).toBe(true);
+    });
+
+    it("印と同じ人だと確認されたら、可能性を残さない", () => {
+      const { unfinished, expected } = leaveInMiddle();
+
+      openTab(unfinished, expected).confirmUser("user_a");
+
+      expect(openTab(unfinished, expected).needsResume()).toBe(false);
+    });
+
     it("本人確認が進んでいる間、ほかのタブの操作は止めない", () => {
       const { unfinished, expected } = leaveInMiddle();
       const other = openTab(unfinished, expected);

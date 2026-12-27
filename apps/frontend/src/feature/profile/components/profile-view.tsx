@@ -1,6 +1,7 @@
 "use client";
 
 import { RotateCw } from "lucide-react";
+import { useLayoutEffect } from "react";
 import { ActionFeedback } from "@/components/elements/action-feedback";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -12,6 +13,7 @@ import { useReverification } from "@/feature/reverification/hooks/use-reverifica
 import { useSignOutUnverifiedUser } from "@/feature/reverification/hooks/use-sign-out-unverified-user";
 import { useSignedInUserId } from "@/feature/reverification/hooks/use-signed-in-user-id";
 import type { CurrentUserState } from "@/lib/auth/current-user-state";
+import { 画面の中で伝えている自分の情報の失敗 } from "@/lib/auth/shown-load-failure";
 import type { AuthUser } from "@/lib/auth/types";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { usePasskeySupport } from "@/lib/auth/use-passkey-support";
@@ -51,6 +53,8 @@ export function ProfileView() {
 }
 
 function ProfileLoadFailure({ onRetry }: { onRetry: () => void }) {
+  useLayoutEffect(() => 画面の中で伝えている自分の情報の失敗.show(), []);
+
   return (
     <>
       <ActionFeedback

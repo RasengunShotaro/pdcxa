@@ -10,6 +10,7 @@ interface SignedInUserWatchPorts {
   readonly isPaused: () => boolean;
   readonly onDifferentPerson: (userId: string) => void;
   readonly onIdentifiedLate: () => void;
+  readonly onSamePerson: (userId: string) => void;
   readonly intervalMs: number;
 }
 
@@ -27,6 +28,7 @@ export const createSignedInUserWatch = ({
   isPaused,
   onDifferentPerson,
   onIdentifiedLate,
+  onSamePerson,
   intervalMs,
 }: SignedInUserWatchPorts): SignedInUserWatch => {
   let shownUserId: string | null = null;
@@ -85,6 +87,7 @@ export const createSignedInUserWatch = ({
     hasMissed ||= shownUserId === null;
     if (isSamePerson(user.id)) {
       user.show();
+      onSamePerson(user.id);
     }
   };
 

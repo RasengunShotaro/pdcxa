@@ -34,13 +34,16 @@ export function ForcedSignOutGate({
     本人と確認できない人のログアウト.read,
     サーバーでの状態,
   );
+  const confirmCurrentUser = useEffectEvent(() =>
+    resume(fetchSignedInUserId ?? connected.fetchSignedInUserId),
+  );
   const resumeUnfinished = useEffectEvent(() => {
     if (本人と確認できない人のログアウト.releaseIfDoneElsewhere()) {
       reloadPage();
       return;
     }
     if (!開いている本人確認.isOpen()) {
-      resume(fetchSignedInUserId ?? connected.fetchSignedInUserId);
+      confirmCurrentUser();
     }
   });
   const followOtherTabs = useEffectEvent((event: StorageEvent) => {
@@ -56,7 +59,13 @@ export function ForcedSignOutGate({
     resumeUnfinished();
     const listener = (event: StorageEvent) => followOtherTabs(event);
     window.addEventListener("storage", listener);
-    return () => window.removeEventListener("storage", listener);
+    const unsubscribe = 開いている本人確認.subscribeClosed(() =>
+      confirmCurrentUser(),
+    );
+    return () => {
+      window.removeEventListener("storage", listener);
+      unsubscribe();
+    };
   }, []);
 
   return (

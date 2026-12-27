@@ -49,6 +49,7 @@ export function SignedInUserGate({
         }
       },
       onIdentifiedLate: () => void 自分の情報のほかを取り直す(queryClient),
+      onSamePerson: 本人と確認できない人のログアウト.confirmUser,
       intervalMs,
     }),
   );
