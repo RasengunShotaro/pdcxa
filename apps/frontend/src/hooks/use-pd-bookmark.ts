@@ -7,10 +7,12 @@ import { bookmarkedPdsQueryKey } from "@/feature/pd/api/query-keys";
 import type { Pd } from "@/feature/pd/types";
 import { optimisticUpdateBookmark } from "@/feature/pd/utils/optimistic-update-bookmark";
 import type { PdDetailSnapshot } from "@/feature/pd/utils/optimistic-update-like";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { errorDisplay } from "@/lib/error-message";
 
 export const usePdBookmark = ({ pd }: { pd: Pd }) => {
   const queryClient = useQueryClient();
+  const { user } = useCurrentUser();
 
   const { mutate, isPending } = useMutation<
     void,
@@ -34,6 +36,7 @@ export const usePdBookmark = ({ pd }: { pd: Pd }) => {
 
   return {
     isBookmarked: pd.isBookmarked,
+    canToggle: user !== null,
     toggleBookmark: () => mutate(!pd.isBookmarked),
     isPending,
   };

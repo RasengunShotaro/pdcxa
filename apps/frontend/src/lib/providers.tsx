@@ -1,26 +1,12 @@
 "use client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 import { MotionProvider } from "@/components/elements/motion-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { MswProvider } from "@/lib/msw-provider";
-
-const makeQueryClient = () => {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        gcTime: 1000 * 60 * 5,
-        staleTime: 1000 * 60 * 5,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-        retry: false,
-      },
-    },
-  });
-};
+import { makeQueryClient } from "@/lib/query-client";
 
 let browserQueryClient: QueryClient | undefined;
 

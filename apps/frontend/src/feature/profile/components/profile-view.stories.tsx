@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
-import { ProfileView } from "./profile-view";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { ProfileEditorContent, ProfileView } from "./profile-view";
 
 const meta: Meta<typeof ProfileView> = {
   title: "プロフィール/ProfileView",
@@ -33,6 +33,34 @@ export const Populated: Story = {
     await expect(
       canvas.getByRole("button", { name: "画像を変更する" }),
     ).toBeVisible();
+  },
+};
+
+const retry = fn();
+
+export const LoadFailed: Story = {
+  name: "自分の情報を読み込めないと、失敗を伝えて再試行できる",
+  beforeEach: () => {
+    retry.mockClear();
+  },
+  render: () => (
+    <ProfileEditorContent
+      onRetry={retry}
+      state={{ status: "failed", user: null }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "プロフィールを読み込めませんでした。時間をおいて再試行してください。",
+    );
+    await expect(
+      canvas.queryByLabelText("プロフィールを読み込み中"),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole("button", { name: "再試行" }));
+
+    await expect(retry).toHaveBeenCalledOnce();
   },
 };
 

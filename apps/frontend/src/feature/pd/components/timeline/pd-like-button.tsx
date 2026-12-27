@@ -4,6 +4,7 @@ import { Heart } from "lucide-react";
 import { PopOnActivate } from "@/components/elements/pop-on-activate";
 import { Button } from "@/components/ui/button";
 import type { Pd } from "@/feature/pd/types";
+import { いいねボタンの名前を決める } from "@/feature/pd/utils/my-like";
 import { usePdLike } from "@/hooks/use-pd-like";
 import { cn } from "@/lib/utils";
 import {
@@ -16,18 +17,19 @@ interface PdLikeButtonProps {
 }
 
 export function PdLikeButton({ pd }: PdLikeButtonProps) {
-  const { isLiked, toggleLike, isPending } = usePdLike({ pd });
+  const { myLike, toggleLike, isPending } = usePdLike({ pd });
 
+  const isLiked = myLike === "liked";
   const label = pd.isMyPd
     ? "自分の投稿にはいいねできません"
-    : `${pd.likeCount}件のいいね、${isLiked ? "いいね済み" : "未いいね"}`;
+    : いいねボタンの名前を決める({ likeCount: pd.likeCount, myLike });
 
   return (
     <Button
       aria-label={label}
-      aria-pressed={isLiked}
+      aria-pressed={myLike === "unknown" ? undefined : isLiked}
       className="h-9 w-auto rounded-[18px] pr-1.5 pl-2.5 hover:bg-transparent dark:hover:bg-transparent"
-      disabled={pd.isMyPd || isPending}
+      disabled={pd.isMyPd || isPending || myLike === "unknown"}
       onClick={() => toggleLike()}
       size="icon"
       type="button"

@@ -6,6 +6,7 @@ import { rePdDetailQueryKey } from "@/feature/pd/api/query-keys";
 import { mutateRePdLike } from "@/feature/pd/api/repd/mutate-repd-like";
 import type { RePd } from "@/feature/pd/types";
 import { buildLikeUser } from "@/feature/pd/utils/build-like-user";
+import { 自分のいいねを調べる } from "@/feature/pd/utils/my-like";
 import { optimisticToggleRePdLike } from "@/feature/pd/utils/optimistic-repd-like";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { errorDisplay } from "@/lib/error-message";
@@ -48,10 +49,11 @@ export const useRePdLike = (rePd: RePd) => {
     },
   });
 
-  const isLiked = rePd.likes.some((like) => like.userId === myUserId);
-
   return {
-    isLiked,
+    myLike: 自分のいいねを調べる({
+      likes: rePd.likes,
+      userId: user?.id ?? null,
+    }),
     toggleLike,
     isPending,
   };

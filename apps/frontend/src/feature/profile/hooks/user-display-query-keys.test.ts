@@ -17,7 +17,11 @@ describe("プロフィール変更後に再取得すべきクエリの決定", (
   });
 
   it("自分の情報の表示を再取得対象に含める", () => {
-    expect(prefixes()).toContain("/user/me");
+    expect(prefixes()).toContain("/api/user/me");
+  });
+
+  it("返信の相手を選ぶ候補の表示を再取得対象に含める", () => {
+    expect(prefixes()).toContain("/api/user/search");
   });
 
   it("通知の行為者の表示を再取得対象に含める", () => {

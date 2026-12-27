@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { expect, fn, waitFor } from "storybook/test";
 import { MOCK_USER_ID } from "@/lib/auth/mock-user";
+import {
+  本人と確認できない人のログアウト,
+  本人確認の途中の印,
+} from "../forced-sign-out";
+import { 開いている本人確認 } from "../open-reverification";
 import { SignedInUserGate } from "./signed-in-user-gate";
 
 const reloadPage = fn();
@@ -13,6 +19,10 @@ const meta: Meta<typeof SignedInUserGate> = {
   beforeEach: () => {
     reloadPage.mockClear();
     show.mockClear();
+    return () => {
+      開いている本人確認.close();
+      本人と確認できない人のログアウト.reset();
+    };
   },
 };
 
@@ -43,6 +53,35 @@ export const SamePerson: Story = {
     タブに戻る();
 
     await waitFor(() => expect(show).toHaveBeenCalledOnce());
+    await expect(reloadPage).not.toHaveBeenCalled();
+  },
+};
+
+export const DuringReverification: Story = {
+  name: "本人確認の画面が開いている間は読み込み直さず、閉じた後に確認する",
+  args: { fetchUser: async () => ({ id: "user_b", show }) },
+  play: async () => {
+    開いている本人確認.open();
+    タブに戻る();
+    await expect(reloadPage).not.toHaveBeenCalled();
+
+    開いている本人確認.close();
+
+    await waitFor(() => expect(reloadPage).toHaveBeenCalledOnce());
+  },
+};
+
+export const DifferentPersonAfterReverification: Story = {
+  name: "本人確認の途中で別の人になったと分かったら、読み込み直さずにログアウトする",
+  args: { fetchUser: async () => ({ id: "user_b", show }) },
+  play: async () => {
+    本人確認の途中の印.write(MOCK_USER_ID);
+
+    タブに戻る();
+
+    await waitFor(() =>
+      expect(getRouter().push).toHaveBeenCalledWith("/signin"),
+    );
     await expect(reloadPage).not.toHaveBeenCalled();
   },
 };

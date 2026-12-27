@@ -11,6 +11,7 @@ import {
   type FetchSignedInUserId,
   useSignedInUserId,
 } from "../hooks/use-signed-in-user-id";
+import { 開いている本人確認 } from "../open-reverification";
 import { ForcedSignOutDialog } from "./forced-sign-out-dialog";
 
 interface ForcedSignOutGateProps {
@@ -38,7 +39,9 @@ export function ForcedSignOutGate({
       reloadPage();
       return;
     }
-    resume(fetchSignedInUserId ?? connected.fetchSignedInUserId);
+    if (!開いている本人確認.isOpen()) {
+      resume(fetchSignedInUserId ?? connected.fetchSignedInUserId);
+    }
   });
   const followOtherTabs = useEffectEvent((event: StorageEvent) => {
     if (
@@ -56,5 +59,11 @@ export function ForcedSignOutGate({
     return () => window.removeEventListener("storage", listener);
   }, []);
 
-  return <ForcedSignOutDialog onRetry={retry} status={status} />;
+  return (
+    <ForcedSignOutDialog
+      onReload={reloadPage}
+      onRetry={retry}
+      status={status}
+    />
+  );
 }
