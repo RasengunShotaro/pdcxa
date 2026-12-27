@@ -1,36 +1,22 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { authClient } from "@/lib/auth/auth-client";
 import { AUTH_MOCKING } from "@/lib/auth/mocking";
+import {
+  type ChangePasskeyResult,
+  createPasskeyRequests,
+  type Passkey,
+  type PasskeyRequests,
+  type RenamePasskeyInput,
+} from "../passkey-requests";
 
-export interface Passkey {
-  readonly id: string;
-  readonly name: string | null;
-  readonly createdAt: Date | null;
-}
+export type { ChangePasskeyResult, Passkey, RenamePasskeyInput };
 
 export type PasskeyList =
   | { readonly status: "loading" }
   | { readonly status: "error" }
   | { readonly status: "ready"; readonly passkeys: readonly Passkey[] };
-
-export type ChangePasskeyResult =
-  | { readonly ok: true }
-  | {
-      readonly ok: false;
-      readonly reason: "notFresh" | "offline" | "unknown";
-    };
-
-export interface RenamePasskeyInput {
-  readonly id: string;
-  readonly name: string;
-}
-
-interface PasskeyRequests {
-  readonly list: () => Promise<readonly Passkey[]>;
-  readonly rename: (input: RenamePasskeyInput) => Promise<ChangePasskeyResult>;
-  readonly remove: (id: string) => Promise<ChangePasskeyResult>;
-}
 
 export interface Passkeys {
   readonly list: PasskeyList;
@@ -41,8 +27,6 @@ export interface Passkeys {
   ) => Promise<ChangePasskeyResult>;
   readonly deletePasskey: (id: string) => Promise<ChangePasskeyResult>;
 }
-
-const PASSKEYS_QUERY_KEY = ["passkeys"] as const;
 
 const MOCK_PASSKEYS: readonly Passkey[] = [
   {
@@ -63,20 +47,17 @@ const mockRequests: PasskeyRequests = {
   remove: async () => ({ ok: true }),
 };
 
-const disconnectedRequests: PasskeyRequests = {
-  list: async () => {
-    throw new Error("パスキーの API につながっていません");
-  },
-  rename: async () => ({ ok: false, reason: "unknown" }),
-  remove: async () => ({ ok: false, reason: "unknown" }),
-};
+const requests = AUTH_MOCKING
+  ? mockRequests
+  : createPasskeyRequests(authClient);
 
-export const usePasskeys = (): Passkeys => {
+export const usePasskeys = (userId: string): Passkeys => {
   const queryClient = useQueryClient();
-  const requests = AUTH_MOCKING ? mockRequests : disconnectedRequests;
+  const queryKey = ["passkeys", userId];
   const query = useQuery({
-    queryKey: PASSKEYS_QUERY_KEY,
+    queryKey,
     queryFn: requests.list,
+    refetchOnMount: true,
     staleTime: AUTH_MOCKING ? Number.POSITIVE_INFINITY : 0,
   });
 
@@ -84,12 +65,11 @@ export const usePasskeys = (): Passkeys => {
     update: (passkeys: readonly Passkey[]) => readonly Passkey[],
   ) =>
     queryClient.setQueryData<readonly Passkey[]>(
-      PASSKEYS_QUERY_KEY,
+      queryKey,
       (passkeys) => passkeys && update(passkeys),
     );
 
-  const reload = () =>
-    queryClient.invalidateQueries({ queryKey: PASSKEYS_QUERY_KEY });
+  const reload = () => queryClient.invalidateQueries({ queryKey });
 
   const toList = (): PasskeyList => {
     if (query.data) {

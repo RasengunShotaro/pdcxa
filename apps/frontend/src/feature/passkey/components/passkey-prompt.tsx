@@ -184,12 +184,13 @@ export function PasskeyPrompt({
       setState({ status: "cancelled" });
       return;
     }
-    setState({ status: "error", reason: result.reason });
-    if (result.reason === "alreadyRegistered") {
+    const reason = result.reason === "offline" ? "unknown" : result.reason;
+    setState({ status: "error", reason });
+    if (reason === "alreadyRegistered") {
       toast.message(ERROR_TOAST.alreadyRegistered);
       return;
     }
-    toast.error(ERROR_TOAST[result.reason]);
+    toast.error(ERROR_TOAST[reason]);
   };
 
   const dismiss = state.status === "added" ? onClose : onPostpone;

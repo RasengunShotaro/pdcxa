@@ -4,7 +4,12 @@ export type AddPasskeyResult =
   | { ok: true }
   | {
       ok: false;
-      reason: "cancelled" | "alreadyRegistered" | "notFresh" | "unknown";
+      reason:
+        | "cancelled"
+        | "alreadyRegistered"
+        | "notFresh"
+        | "offline"
+        | "unknown";
     };
 
 export type AddPasskey = (name: string) => Promise<AddPasskeyResult>;

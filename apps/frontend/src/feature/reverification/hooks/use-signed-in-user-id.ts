@@ -2,17 +2,19 @@
 
 import { MOCK_USER_ID } from "@/lib/auth/mock-user";
 import { AUTH_MOCKING } from "@/lib/auth/mocking";
+import {
+  type FetchSignedInUserId,
+  fetchSignedInUserId,
+} from "@/lib/auth/signed-in-user-id";
 
-export type FetchSignedInUserId = () => Promise<string | null>;
+export type { FetchSignedInUserId };
 
 const mockFetchSignedInUserId: FetchSignedInUserId = async () => MOCK_USER_ID;
-
-const disconnectedFetchSignedInUserId: FetchSignedInUserId = async () => null;
 
 export const useSignedInUserId = (): {
   fetchSignedInUserId: FetchSignedInUserId;
 } => ({
   fetchSignedInUserId: AUTH_MOCKING
     ? mockFetchSignedInUserId
-    : disconnectedFetchSignedInUserId,
+    : fetchSignedInUserId,
 });

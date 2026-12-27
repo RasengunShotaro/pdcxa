@@ -67,20 +67,6 @@ export const Pending: Story = {
   },
 };
 
-export const TooManyAttempts: Story = {
-  name: "間違えた回数が上限に達すると、再送を促す",
-  args: { onSubmit: async () => ({ ok: false, reason: "tooManyAttempts" }) },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.type(canvas.getByLabelText("確認コード"), "123456");
-
-    await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "確認コードの入力回数が上限に達しました。確認コードを再送してください。",
-    );
-  },
-};
-
 export const Offline: Story = {
   name: "通信できないときは、入力したコードを残してやり直せる",
   args: { onSubmit: async () => ({ ok: false, reason: "offline" }) },

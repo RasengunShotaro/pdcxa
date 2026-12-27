@@ -26,6 +26,8 @@ export function SignedInRedirect({
     const redirectSignedInUser = async () => {
       const userId = await fetchSignedInUserId().catch(() => null);
       if (isCurrent && userId !== null) {
+        // cookie の有無だけで middleware から転送すると、無効な cookie で / と /signin を往復する
+        // react-doctor-disable-next-line react-doctor/nextjs-no-client-side-redirect
         router.replace("/");
       }
     };
