@@ -1,6 +1,19 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { updateMe, updateMyImage } from "@/schema/api";
+import type { UpdateMeBody } from "@/schema/models";
 import { AUTH_MOCKING } from "./mocking";
+import { 変更後の自分の情報を表示する } from "./my-profile-cache";
+import {
+  createUpdateProfileHandle,
+  createUpdateProfileName,
+  type UpdateProfileHandleFailureReason,
+  type UpdateProfileHandleResult,
+} from "./profile-requests";
+import { useCurrentUser } from "./use-current-user";
+
+export type { UpdateProfileHandleFailureReason, UpdateProfileHandleResult };
 
 export interface UpdateProfileName {
   readonly updateProfileName: (displayName: string) => Promise<void>;
@@ -10,51 +23,71 @@ export interface UpdateProfilePicture {
   readonly updateProfilePicture: (image: Blob) => Promise<void>;
 }
 
-export type UpdateProfileHandleFailureReason = "taken" | "unknown";
-
-export type UpdateProfileHandleResult =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly reason: UpdateProfileHandleFailureReason };
-
 export interface UpdateProfileHandle {
   readonly updateProfileHandle: (
     handle: string,
   ) => Promise<UpdateProfileHandleResult>;
 }
 
-const failAsDisconnected = async (): Promise<never> => {
-  throw new Error("プロフィールの API につながっていません");
+const useUpdateMeAndShow = () => {
+  const queryClient = useQueryClient();
+  return async (body: UpdateMeBody): Promise<void> => {
+    const response = await updateMe(body);
+    if (response.status === 200) {
+      変更後の自分の情報を表示する({ queryClient, changes: response.data });
+    }
+  };
 };
 
-const mockUpdateProfileName: UpdateProfileName = {
+const useMockUpdateProfileName = (): UpdateProfileName => ({
   updateProfileName: async () => undefined,
-};
+});
 
-const disconnectedUpdateProfileName: UpdateProfileName = {
-  updateProfileName: failAsDisconnected,
-};
+const useConnectedUpdateProfileName = (): UpdateProfileName => ({
+  updateProfileName: createUpdateProfileName({
+    updateMe: useUpdateMeAndShow(),
+  }),
+});
 
-export const useUpdateProfileName = (): UpdateProfileName =>
-  AUTH_MOCKING ? mockUpdateProfileName : disconnectedUpdateProfileName;
+export const useUpdateProfileName: () => UpdateProfileName = AUTH_MOCKING
+  ? useMockUpdateProfileName
+  : useConnectedUpdateProfileName;
 
-const mockUpdateProfilePicture: UpdateProfilePicture = {
+const useMockUpdateProfilePicture = (): UpdateProfilePicture => ({
   updateProfilePicture: async () => undefined,
+});
+
+const useConnectedUpdateProfilePicture = (): UpdateProfilePicture => {
+  const queryClient = useQueryClient();
+  return {
+    updateProfilePicture: async (image) => {
+      const response = await updateMyImage({ image });
+      if (response.status === 200) {
+        変更後の自分の情報を表示する({ queryClient, changes: response.data });
+      }
+    },
+  };
 };
 
-const disconnectedUpdateProfilePicture: UpdateProfilePicture = {
-  updateProfilePicture: failAsDisconnected,
-};
+export const useUpdateProfilePicture: () => UpdateProfilePicture = AUTH_MOCKING
+  ? useMockUpdateProfilePicture
+  : useConnectedUpdateProfilePicture;
 
-export const useUpdateProfilePicture = (): UpdateProfilePicture =>
-  AUTH_MOCKING ? mockUpdateProfilePicture : disconnectedUpdateProfilePicture;
-
-const mockUpdateProfileHandle: UpdateProfileHandle = {
+const useMockUpdateProfileHandle = (): UpdateProfileHandle => ({
   updateProfileHandle: async () => ({ ok: true }),
+});
+
+const useConnectedUpdateProfileHandle = (): UpdateProfileHandle => {
+  const { user } = useCurrentUser();
+  const updateMeAndShow = useUpdateMeAndShow();
+  return {
+    updateProfileHandle: createUpdateProfileHandle({
+      updateMe: updateMeAndShow,
+      currentHandle: user?.userName ?? null,
+    }),
+  };
 };
 
-const disconnectedUpdateProfileHandle: UpdateProfileHandle = {
-  updateProfileHandle: async () => ({ ok: false, reason: "unknown" }),
-};
-
-export const useUpdateProfileHandle = (): UpdateProfileHandle =>
-  AUTH_MOCKING ? mockUpdateProfileHandle : disconnectedUpdateProfileHandle;
+export const useUpdateProfileHandle: () => UpdateProfileHandle = AUTH_MOCKING
+  ? useMockUpdateProfileHandle
+  : useConnectedUpdateProfileHandle;

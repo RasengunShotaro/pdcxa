@@ -1,5 +1,8 @@
 "use client";
 
+import { RotateCw } from "lucide-react";
+import { ActionFeedback } from "@/components/elements/action-feedback";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PasskeySection } from "@/feature/passkey/components/passkey-section";
@@ -8,8 +11,9 @@ import { ReverificationDialog } from "@/feature/reverification/components/reveri
 import { useReverification } from "@/feature/reverification/hooks/use-reverification";
 import { useSignOutUnverifiedUser } from "@/feature/reverification/hooks/use-sign-out-unverified-user";
 import { useSignedInUserId } from "@/feature/reverification/hooks/use-signed-in-user-id";
+import type { CurrentUserState } from "@/lib/auth/current-user-state";
 import type { AuthUser } from "@/lib/auth/types";
-import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { usePasskeySupport } from "@/lib/auth/use-passkey-support";
 import { useSignInFlow } from "@/lib/auth/use-sign-in-flow";
 import { useChangeProfileEmail } from "../hooks/use-change-profile-email";
@@ -46,14 +50,50 @@ export function ProfileView() {
   );
 }
 
-export function ProfileEditor() {
-  const { user } = useCurrentUser();
+function ProfileLoadFailure({ onRetry }: { onRetry: () => void }) {
+  return (
+    <>
+      <ActionFeedback
+        feedback={{
+          kind: "error",
+          message:
+            "プロフィールを読み込めませんでした。時間をおいて再試行してください。",
+        }}
+      />
+      <div className="flex justify-end">
+        <Button onClick={onRetry} type="button" variant="outline">
+          <RotateCw aria-hidden="true" />
+          再試行
+        </Button>
+      </div>
+    </>
+  );
+}
 
+interface ProfileEditorContentProps {
+  state: CurrentUserState;
+  onRetry: () => void;
+}
+
+export function ProfileEditorContent({
+  state,
+  onRetry,
+}: ProfileEditorContentProps) {
   return (
     <div className="space-y-4">
-      {user ? <ProfileSections user={user} /> : <ProfileSkeleton />}
+      {state.status === "ready" ? <ProfileSections user={state.user} /> : null}
+      {state.status === "loading" ? <ProfileSkeleton /> : null}
+      {state.status === "failed" ? (
+        <ProfileLoadFailure onRetry={onRetry} />
+      ) : null}
     </div>
   );
+}
+
+export function ProfileEditor() {
+  const { state, retry } = useCurrentUserState();
+
+  return <ProfileEditorContent onRetry={retry} state={state} />;
 }
 
 interface ProfileSectionsProps {
@@ -65,11 +105,11 @@ function ProfileSections({ user }: ProfileSectionsProps) {
   const { updateProfilePicture } = useUpdateProfilePicture();
   const { updateProfileHandle } = useUpdateProfileHandle();
   const { fetchSignedInUserId } = useSignedInUserId();
-  const signOutUnverifiedUser = useSignOutUnverifiedUser();
-  const signInFlow = useSignInFlow();
+  const { start: signOutUnverifiedUser } = useSignOutUnverifiedUser();
   const isPasskeySupported = usePasskeySupport();
   const { run, dialog } = useReverification({
     currentUserId: user.id,
+    flow: useSignInFlow(),
     fetchSignedInUserId,
     signOutUnverifiedUser,
   });
@@ -150,7 +190,6 @@ function ProfileSections({ user }: ProfileSectionsProps) {
       <ReverificationDialog
         {...dialog}
         email={user.email}
-        flow={signInFlow}
         isPasskeyAvailable={isPasskeySupported && !hasNoPasskey}
       />
     </>

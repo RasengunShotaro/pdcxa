@@ -1,19 +1,20 @@
 "use client";
 
-import { Fingerprint, MailCheck, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import {
   ActionFeedback,
   type ActionFeedbackState,
 } from "@/components/elements/action-feedback";
-import { BusyButton } from "@/components/elements/busy-button";
 import { GlassSheet } from "@/components/elements/glass-sheet";
-import { IconCircle } from "@/components/elements/icon-circle";
 import { StepTransition } from "@/components/elements/step-transition";
 import type { CodeSubmitOutcome } from "@/feature/one-time-code/use-one-time-code-form";
 import type { SignInFlow } from "@/lib/auth/sign-in-flow";
 import type { 再確認した人 } from "../reverification";
 import { OneTimeCodeForm } from "./one-time-code-form";
+import {
+  type BusyWith,
+  ReverificationMethodStep,
+} from "./reverification-method-step";
 
 export type ReverificationMethod = "passkey" | "code";
 
@@ -28,9 +29,6 @@ export interface ReverificationDialogProps {
 
 type Step = { name: "method" } | { name: "code"; sentAt: number };
 
-type BusyWith = "passkey" | "sendCode" | "code";
-
-const REASON_MESSAGE = "変更を続けるには、本人確認が必要です";
 const OFFLINE_MESSAGE =
   "通信できませんでした。インターネットの接続を確認して、もう一度お試しください。";
 
@@ -136,8 +134,6 @@ function ReverificationSteps({
       },
     });
 
-  const feedbackSlot = <ActionFeedback feedback={feedback} />;
-
   if (!isPasskeyAvailable && !email) {
     return (
       <ActionFeedback
@@ -160,7 +156,7 @@ function ReverificationSteps({
           backLabel={isPasskeyAvailable ? "ほかの方法で確認する" : "戻る"}
           busyLabel="確認しています"
           email={email}
-          feedback={feedbackSlot}
+          feedback={<ActionFeedback feedback={feedback} />}
           onBack={() => {
             setFeedback({ kind: "none" });
             setStep({ name: "method" });
@@ -171,51 +167,14 @@ function ReverificationSteps({
           submitLabel="確認する"
         />
       ) : (
-        <div className="flex flex-col items-center gap-5 text-center">
-          <IconCircle icon={ShieldCheck} />
-          <div className="space-y-1">
-            <h3 className="text-base leading-normal font-bold text-balance text-ink">
-              {REASON_MESSAGE}
-            </h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {isPasskeyAvailable
-                ? "指紋・顔認証・PINなどで確認できます"
-                : "現在のメールアドレスに、確認コードを送信します"}
-            </p>
-          </div>
-          <div className="flex w-full flex-col gap-3">
-            {isPasskeyAvailable ? (
-              <BusyButton
-                busyLabel="確認しています"
-                className="w-full"
-                disabled={busyWith !== null}
-                icon={Fingerprint}
-                isBusy={busyWith === "passkey"}
-                label="パスキーで確認する"
-                onClick={verifyWithPasskey}
-                size="lg"
-                type="button"
-              />
-            ) : null}
-            {email ? (
-              <BusyButton
-                busyLabel="確認コードを送信しています"
-                className="w-full"
-                disabled={busyWith !== null}
-                icon={MailCheck}
-                isBusy={busyWith === "sendCode"}
-                label="メールの確認コードで確認する"
-                onClick={() => sendCode(email)}
-                size="lg"
-                type="button"
-                variant={isPasskeyAvailable ? "ghost" : "default"}
-              />
-            ) : null}
-          </div>
-          {feedback.kind === "none" ? null : (
-            <div className="w-full text-left">{feedbackSlot}</div>
-          )}
-        </div>
+        <ReverificationMethodStep
+          busyWith={busyWith}
+          email={email}
+          feedback={feedback}
+          isPasskeyAvailable={isPasskeyAvailable}
+          onSendCode={sendCode}
+          onVerifyWithPasskey={verifyWithPasskey}
+        />
       )}
     </StepTransition>
   );

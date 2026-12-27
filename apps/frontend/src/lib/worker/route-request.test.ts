@@ -85,7 +85,7 @@ describe("routeRequest", () => {
   });
 
   it.each([
-    ["複数の cookie を渡す応え", new Response("ok")],
+    ["本文のある応え", new Response("ok")],
     ["ほかの画面への転送", Response.redirect("https://pdcxa.com/signin", 302)],
   ])("backend の%sは、作り直さずそのまま返す", async (_, answer) => {
     const response = await routeRequest({

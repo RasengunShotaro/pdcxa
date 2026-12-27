@@ -34,13 +34,15 @@ export const useCreatePd = () => {
       return await createPd({ content, image: resized, quotedPdId });
     },
     onSuccess: (created, { quotedPd }) => {
-      PDをタイムラインに楽観追加する({
-        queryClient,
-        pd: 作成したPDを詳細化する({ created, user, quotedFrom: quotedPd }),
-      });
+      if (user) {
+        PDをタイムラインに楽観追加する({
+          queryClient,
+          pd: 作成したPDを詳細化する({ created, user, quotedFrom: quotedPd }),
+        });
+      }
       queryClient.invalidateQueries({ queryKey: weeklyStatsQueryKey() });
       queryClient.invalidateQueries({ queryKey: getFetchFootprintQueryKey() });
-      if (quotedPd) {
+      if (quotedPd || !user) {
         queryClient.invalidateQueries({ queryKey: pdRootQueryKey() });
       }
     },

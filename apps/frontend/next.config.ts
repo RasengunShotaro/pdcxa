@@ -13,9 +13,6 @@ const nextConfig: NextConfig = {
       : [],
   experimental: {
     optimizePackageImports: [
-      "@clerk/nextjs",
-      "@clerk/localizations",
-      "@clerk/backend",
       "lucide-react",
       "@radix-ui/react-avatar",
       "@radix-ui/react-dropdown-menu",
