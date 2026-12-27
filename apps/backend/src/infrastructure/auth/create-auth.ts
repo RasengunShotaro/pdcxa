@@ -19,6 +19,7 @@ import { 招待で登録する } from "./plugins/accept-invitation";
 import { 使う経路だけを通す } from "./plugins/closed-paths";
 import { メールアドレスの変更を守る } from "./plugins/email-change";
 import { 再確認を求める } from "./plugins/fresh-session";
+import { セッションのトークンを応答に出さない } from "./plugins/hidden-token";
 import { 送りすぎを止める } from "./plugins/mail-guard";
 import { ログアウトの失敗を伝える } from "./plugins/sign-out";
 import { 登録の有無を応答に出さない } from "./plugins/uniform-sign-in";
@@ -204,6 +205,7 @@ export const 認証を作る = ({
           residentKey: "required",
         },
       }),
+      セッションのトークンを応答に出さない(),
     ],
   });
 
