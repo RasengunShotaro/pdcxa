@@ -1,37 +1,31 @@
 "use client";
 
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { Loader2, LogIn, RotateCw } from "lucide-react";
-import { m, useAnimationControls, useReducedMotionConfig } from "motion/react";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { LogIn } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { EASE_IN_OUT, SLOW_SECONDS } from "@/components/elements/motion-timing";
+import { FailureAlert } from "@/components/elements/action-feedback";
+import { BusyButton } from "@/components/elements/busy-button";
 import { Button } from "@/components/ui/button";
 import {
   Form,
-  FormControl,
   FormDescription,
   FormField,
   FormItem,
-  FormLabel,
-  FormMessage,
 } from "@/components/ui/form";
+import { OneTimeCodeInput } from "@/feature/one-time-code/components/one-time-code-input";
+import { ResendCodeButton } from "@/feature/one-time-code/components/resend-code-button";
 import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
+  type CodeSubmitOutcome,
+  useOneTimeCodeForm,
+} from "@/feature/one-time-code/use-one-time-code-form";
 import type { CodeSignInResult, SendCodeResult } from "@/lib/auth/sign-in-flow";
-import { useResendWait } from "@/lib/auth/use-resend-wait";
 import {
   CODE_SENT_MESSAGE,
   SIGNIN_FAILURE,
   type SigninFailure,
 } from "../signin-messages";
-import { type SigninCodeSchema, signinCodeSchema } from "../types/signin-form";
-import { LoginFeedback } from "./login-feedback";
 import {
+  LOGIN_ALERT_CLASS,
   LOGIN_LABEL_CLASS,
   LOGIN_OTP_SLOT_CLASS,
   LOGIN_SUBMIT_CLASS,
@@ -48,8 +42,6 @@ interface CodeSignInProps {
   onOpenSupport: () => void;
 }
 
-const CODE_POSITIONS = [0, 1, 2, 3, 4, 5] as const;
-
 export function CodeSignIn({
   email,
   sentAt,
@@ -60,57 +52,36 @@ export function CodeSignIn({
   onOpenSupport,
 }: CodeSignInProps) {
   const [failure, setFailure] = useState<SigninFailure | null>(null);
-  const [isResending, setIsResending] = useState(false);
-  const resendWait = useResendWait(sentAt);
-  const shake = useAnimationControls();
-  const shouldReduceMotion = useReducedMotionConfig();
-  const form = useForm<SigninCodeSchema>({
-    resolver: standardSchemaResolver(signinCodeSchema),
-    defaultValues: { code: "" },
-  });
-  const { setFocus } = form;
-  const isChecking = form.formState.isSubmitting || isLeaving;
-  const isBusy = isChecking || isResending;
 
-  useEffect(() => {
-    setFocus("code");
-  }, [setFocus]);
-
-  const signIn = async ({ code }: SigninCodeSchema) => {
+  const signIn = async (code: string): Promise<CodeSubmitOutcome> => {
     setFailure(null);
     const result = await onSubmit(code);
-    if (result.ok) return;
+    if (result.ok) return "accepted";
     const failed = SIGNIN_FAILURE[result.reason];
     setFailure(failed);
-    if (failed.severity === "warning") {
-      toast.warning(failed.message);
-      return;
-    }
-    form.reset();
-    setFocus("code");
-    if (shouldReduceMotion) return;
-    shake.start({
-      x: [0, -4, 4, 0],
-      transition: { duration: SLOW_SECONDS, ease: EASE_IN_OUT },
-    });
+    if (failed.severity === "error") return "codeRejected";
+    toast.warning(failed.message);
+    return "failed";
   };
 
-  const submit = form.handleSubmit(signIn);
-
-  const resend = async () => {
+  const resendCode = async () => {
     setFailure(null);
-    setIsResending(true);
-    form.reset();
-    const result = await onResend().finally(() => setIsResending(false));
+    const result = await onResend();
     if (result.ok) {
       toast.message(CODE_SENT_MESSAGE);
-      setFocus("code");
       return;
     }
     const failed = SIGNIN_FAILURE[result.reason];
     setFailure(failed);
     toast.warning(failed.message);
   };
+
+  const codeForm = useOneTimeCodeForm({
+    isLocked: isLeaving,
+    onSubmit: signIn,
+    onResend: resendCode,
+  });
+  const { form, isBusy, isResending, isSubmitting, submit, resend } = codeForm;
 
   return (
     <Form {...form}>
@@ -123,7 +94,7 @@ export function CodeSignIn({
         <FormField
           control={form.control}
           name="code"
-          render={({ field, fieldState }) => (
+          render={({ field }) => (
             <FormItem className="grid-cols-1 gap-4">
               <FormDescription className="px-1 text-foreground" role="status">
                 {CODE_SENT_MESSAGE}
@@ -142,67 +113,35 @@ export function CodeSignIn({
                 </Button>
               </div>
               <div className="grid gap-2">
-                <FormLabel className={LOGIN_LABEL_CLASS}>確認コード</FormLabel>
-                <m.div animate={shake}>
-                  <FormControl>
-                    <InputOTP
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      onComplete={() => {
-                        if (!isBusy) submit();
-                      }}
-                      pasteTransformer={(pasted) => pasted.replace(/\D/g, "")}
-                      {...field}
-                    >
-                      <InputOTPGroup className="w-full">
-                        {CODE_POSITIONS.map((position) => (
-                          <InputOTPSlot
-                            aria-invalid={
-                              fieldState.invalid ||
-                              failure?.severity === "error"
-                            }
-                            className={LOGIN_OTP_SLOT_CLASS}
-                            index={position}
-                            key={position}
-                          />
-                        ))}
-                      </InputOTPGroup>
-                    </InputOTP>
-                  </FormControl>
-                </m.div>
-                <FormMessage />
-                <LoginFeedback failure={failure} />
+                <OneTimeCodeInput
+                  codeForm={codeForm}
+                  field={field}
+                  labelClassName={LOGIN_LABEL_CLASS}
+                  slotClassName={LOGIN_OTP_SLOT_CLASS}
+                />
+                <FailureAlert className={LOGIN_ALERT_CLASS} failure={failure} />
               </div>
             </FormItem>
           )}
         />
-        <Button className={LOGIN_SUBMIT_CLASS} disabled={isBusy} type="submit">
-          {isChecking ? (
-            <Loader2 aria-hidden="true" className="animate-spin" />
-          ) : (
-            <LogIn aria-hidden="true" />
-          )}
-          {isChecking ? "確認しています" : "ログイン"}
-        </Button>
+        <BusyButton
+          busyLabel="確認しています"
+          className={LOGIN_SUBMIT_CLASS}
+          disabled={isResending}
+          icon={LogIn}
+          isBusy={isSubmitting}
+          label="ログイン"
+          type="submit"
+        />
         <div className="grid">
-          <Button
-            className="h-10 justify-self-center tabular-nums hover:bg-foreground/10 dark:hover:bg-foreground/10"
-            disabled={isBusy || resendWait > 0}
-            onClick={resend}
-            type="button"
-            variant="ghost"
-          >
-            {isResending ? (
-              <Loader2 aria-hidden="true" className="animate-spin" />
-            ) : (
-              <RotateCw aria-hidden="true" />
-            )}
-            {isResending
-              ? "送信しています"
-              : resendWait > 0
-                ? `再送する（あと${resendWait}秒）`
-                : "再送する"}
-          </Button>
+          <ResendCodeButton
+            className="h-10 justify-self-center hover:bg-foreground/10 dark:hover:bg-foreground/10"
+            disabled={isBusy}
+            isResending={isResending}
+            onResend={resend}
+            sentAt={sentAt}
+            size="default"
+          />
           <SupportLink disabled={isBusy} onClick={onOpenSupport} />
         </div>
       </form>

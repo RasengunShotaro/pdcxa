@@ -38,13 +38,8 @@ export function PasskeyPromptGate() {
     });
   }, []);
 
-  const handleAdd = async (): Promise<AddPasskeyResult> => {
-    const result = await addPasskey(端末の名前を作る(navigator.userAgent));
-    if (result.ok) {
-      パスキーの印.付ける();
-    }
-    return result;
-  };
+  const handleAdd = (): Promise<AddPasskeyResult> =>
+    addPasskey(端末の名前を作る(navigator.userAgent));
 
   const handlePostpone = () => {
     案内を後にした日時.残す(new Date());

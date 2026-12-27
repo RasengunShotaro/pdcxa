@@ -1,17 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { Button } from "@/components/ui/button";
 import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import type { SignInFlow } from "@/lib/auth/sign-in-flow";
+import { ForcedSignOutGate } from "../components/forced-sign-out-gate";
 import { ReverificationDialog } from "../components/reverification-dialog";
+import { 本人と確認できない人のログアウト } from "../forced-sign-out";
 import { useReverification } from "./use-reverification";
 import type { FetchSignedInUserId } from "./use-signed-in-user-id";
 
 interface GuardedActionProps {
   action: () => Promise<"saved" | "notFresh">;
   fetchSignedInUserId: FetchSignedInUserId;
-  signOutUnverifiedUser: () => Promise<void>;
+  signOutUnverifiedUser: () => void;
 }
 
 const flow: SignInFlow = {
@@ -54,6 +56,18 @@ function GuardedAction({
   );
 }
 
+const LEAVE_EVENT = "story:leave";
+
+function LeavablePage(props: GuardedActionProps) {
+  const [hasLeft, setHasLeft] = useState(false);
+  useEffect(() => {
+    const leave = () => setHasLeft(true);
+    window.addEventListener(LEAVE_EVENT, leave);
+    return () => window.removeEventListener(LEAVE_EVENT, leave);
+  }, []);
+  return hasLeft ? <p>別の画面</p> : <GuardedAction {...props} />;
+}
+
 const anActionNeedingCheck = () =>
   fn<() => Promise<"saved" | "notFresh">>()
     .mockResolvedValueOnce("notFresh")
@@ -64,7 +78,7 @@ const meta: Meta<typeof GuardedAction> = {
   component: GuardedAction,
   args: {
     fetchSignedInUserId: async () => "user_a",
-    signOutUnverifiedUser: fn(async () => undefined),
+    signOutUnverifiedUser: fn(),
   },
   beforeEach: () => {
     パスキーの印.消す();
@@ -129,6 +143,58 @@ export const UnidentifiedThenClosed: Story = {
     await waitFor(() =>
       expect(args.signOutUnverifiedUser).toHaveBeenCalledOnce(),
     );
+    await expect(args.action).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const UnidentifiedThenLeft: Story = {
+  name: "誰か分からないまま別の画面へ移っても、ログアウトする",
+  args: { fetchSignedInUserId: () => Promise.reject(new Error("offline")) },
+  beforeEach: ({ args }) => {
+    args.action = anActionNeedingCheck();
+  },
+  render: (args) => <LeavablePage {...args} />,
+  play: async ({ args }) => {
+    await startAndVerify();
+    await screen.findByRole("alert");
+
+    window.dispatchEvent(new Event(LEAVE_EVENT));
+
+    await waitFor(() =>
+      expect(args.signOutUnverifiedUser).toHaveBeenCalledOnce(),
+    );
+  },
+};
+
+export const DifferentPersonSignOutFails: Story = {
+  name: "別の人だと分かりログアウトにも失敗すると、ログアウトするしか選べない",
+  args: {
+    fetchSignedInUserId: async () => "user_b",
+    signOutUnverifiedUser: () =>
+      void 本人と確認できない人のログアウト.run(() =>
+        Promise.reject(new Error("offline")),
+      ),
+  },
+  beforeEach: ({ args }) => {
+    args.action = anActionNeedingCheck();
+    return async () => {
+      await 本人と確認できない人のログアウト.run(async () => undefined);
+    };
+  },
+  render: (args) => (
+    <>
+      <GuardedAction {...args} />
+      <ForcedSignOutGate />
+    </>
+  ),
+  play: async ({ args }) => {
+    await startAndVerify();
+
+    await expect(
+      await screen.findByRole("button", { name: "もう一度ログアウトする" }),
+    ).toBeEnabled();
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
+    await expect(screen.getAllByRole("button")).toHaveLength(1);
     await expect(args.action).toHaveBeenCalledTimes(1);
   },
 };

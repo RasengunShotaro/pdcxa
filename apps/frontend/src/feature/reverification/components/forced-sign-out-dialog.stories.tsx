@@ -1,0 +1,97 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useState } from "react";
+import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
+import {
+  type ForcedSignOutStatus,
+  本人と確認できない人のログアウト,
+} from "../forced-sign-out";
+import { ForcedSignOutDialog } from "./forced-sign-out-dialog";
+import { ForcedSignOutGate } from "./forced-sign-out-gate";
+
+const meta: Meta<typeof ForcedSignOutDialog> = {
+  title: "本人確認/ForcedSignOutDialog",
+  component: ForcedSignOutDialog,
+  args: { onRetry: fn(), status: "failed" },
+};
+
+export default meta;
+
+type Story = StoryObj<typeof ForcedSignOutDialog>;
+
+export const Failed: Story = {
+  name: "ログアウトに失敗すると、もう一度ログアウトするしか選べない",
+  play: async ({ args }) => {
+    const dialog = await screen.findByRole("dialog", { name: "ログアウト" });
+    await expect(screen.getByRole("alert")).toHaveTextContent(
+      "ログアウトできませんでした。",
+    );
+    await expect(screen.getAllByRole("button")).toHaveLength(1);
+
+    await userEvent.keyboard("{Escape}");
+    await expect(dialog).toBeInTheDocument();
+    await expect(dialog).toHaveAttribute("data-state", "open");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "もう一度ログアウトする" }),
+    );
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  },
+};
+
+export const SigningOut: Story = {
+  name: "ログアウトの間は、待ちを伝えて重ねて押せなくする",
+  args: { status: "signingOut" },
+  play: async () => {
+    await expect(
+      await screen.findByRole("button", { name: "ログアウトしています" }),
+    ).toBeDisabled();
+  },
+};
+
+export const RetrySucceeds: Story = {
+  name: "ログアウトに失敗した後、やり直して成功すると閉じる",
+  beforeEach: () => async () => {
+    await 本人と確認できない人のログアウト.run(async () => undefined);
+  },
+  render: () => <ForcedSignOutGate />,
+  play: async () => {
+    await 本人と確認できない人のログアウト.run(() =>
+      Promise.reject(new Error("offline")),
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "もう一度ログアウトする" }),
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    await expect(本人と確認できない人のログアウト.read()).toBe("none");
+  },
+};
+
+function FailsAgain() {
+  const [status, setStatus] = useState<ForcedSignOutStatus>("failed");
+  const retry = () => {
+    setStatus("signingOut");
+    setTimeout(() => setStatus("failed"), 50);
+  };
+  return <ForcedSignOutDialog onRetry={retry} status={status} />;
+}
+
+export const FailsAgainKeepsFocus: Story = {
+  name: "やり直しても失敗したときは、続けて押せるようボタンへ戻る",
+  render: () => <FailsAgain />,
+  play: async () => {
+    await userEvent.click(
+      await screen.findByRole("button", { name: "もう一度ログアウトする" }),
+    );
+    await screen.findByRole("button", { name: "ログアウトしています" });
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "もう一度ログアウトする" }),
+      ).toHaveFocus(),
+    );
+  },
+};

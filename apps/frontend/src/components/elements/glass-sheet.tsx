@@ -10,18 +10,22 @@ import {
 } from "@/components/ui/dialog";
 import styles from "./glass-sheet.module.css";
 
-interface GlassSheetProps {
+type GlassSheetClosing =
+  | { isClosable?: true; onOpenChange: (open: boolean) => void }
+  | { isClosable: false; onOpenChange?: never };
+
+type GlassSheetProps = GlassSheetClosing & {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
   size?: "default" | "wide";
   children: ReactNode;
-}
+};
 
 export function GlassSheet({
   open,
   onOpenChange,
+  isClosable = true,
   title,
   description,
   size = "default",
@@ -33,6 +37,7 @@ export function GlassSheet({
         className={styles.sheet}
         data-glass-sheet=""
         data-size={size}
+        hasCloseButton={isClosable}
       >
         <DialogHeader className="shrink-0 px-3 pt-3.5 pb-[18px] text-left">
           <DialogTitle className="text-[1.5rem] leading-[1.3] font-bold text-ink">

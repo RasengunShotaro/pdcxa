@@ -133,7 +133,7 @@ export function SignInForm({ flow, sendSupportRequest }: SignInFormProps) {
       title: isWelcome ? "おかえりなさい" : "ログイン",
       isWelcome,
       description: methods.パスキー
-        ? "指紋や顔、画面ロックでログインできます"
+        ? "指紋・顔認証・PINなどでログイン"
         : "メールに届く確認コードでログインできます",
       icon: methods.パスキー ? Fingerprint : MailCheck,
       body: (

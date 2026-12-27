@@ -1,3 +1,4 @@
+import type { Failure } from "@/components/elements/action-feedback";
 import type { CodeSignInResult, SendCodeResult } from "@/lib/auth/sign-in-flow";
 import type { SendSupportRequestResult } from "./types/support-request";
 
@@ -9,10 +10,7 @@ type SigninFailureReason =
   | FailureOf<SendSupportRequestResult>
   | "passkey";
 
-export interface SigninFailure {
-  readonly severity: "warning" | "error";
-  readonly message: string;
-}
+export type SigninFailure = Failure;
 
 export const SIGNIN_FAILURE: Readonly<
   Record<SigninFailureReason, SigninFailure>

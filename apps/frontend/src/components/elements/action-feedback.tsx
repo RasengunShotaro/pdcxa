@@ -9,6 +9,38 @@ import {
 } from "@/components/elements/motion-timing";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
+export interface Failure {
+  readonly severity: "warning" | "error";
+  readonly message: string;
+}
+
+interface FailureAlertProps {
+  failure: Failure | null;
+  className?: string;
+}
+
+export function FailureAlert({ failure, className }: FailureAlertProps) {
+  if (!failure) {
+    return null;
+  }
+  return (
+    <m.div
+      animate={{ opacity: 1 }}
+      initial={{ opacity: 0 }}
+      transition={{ duration: NORMAL_SECONDS, ease: EASE_OUT }}
+    >
+      <Alert
+        className={className}
+        role="alert"
+        variant={failure.severity === "error" ? "destructive" : "default"}
+      >
+        <TriangleAlert aria-hidden="true" />
+        <AlertDescription>{failure.message}</AlertDescription>
+      </Alert>
+    </m.div>
+  );
+}
+
 export type ActionFeedbackState =
   | { kind: "none" }
   | { kind: "success"; message: string }
@@ -24,19 +56,9 @@ export function ActionFeedback({ feedback }: ActionFeedbackProps) {
   return (
     <>
       {feedback.kind === "error" || feedback.kind === "warning" ? (
-        <m.div
-          animate={{ opacity: 1 }}
-          initial={{ opacity: 0 }}
-          transition={{ duration: NORMAL_SECONDS, ease: EASE_OUT }}
-        >
-          <Alert
-            role="alert"
-            variant={feedback.kind === "error" ? "destructive" : "default"}
-          >
-            <TriangleAlert aria-hidden="true" />
-            <AlertDescription>{feedback.message}</AlertDescription>
-          </Alert>
-        </m.div>
+        <FailureAlert
+          failure={{ severity: feedback.kind, message: feedback.message }}
+        />
       ) : null}
       <p
         aria-live="polite"

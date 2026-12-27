@@ -1,11 +1,12 @@
 "use client";
 
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { Loader2, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { FailureAlert } from "@/components/elements/action-feedback";
+import { BusyButton } from "@/components/elements/busy-button";
 import {
   Form,
   FormControl,
@@ -21,8 +22,8 @@ import {
   type SigninEmailSchema,
   signinEmailSchema,
 } from "../types/signin-form";
-import { LoginFeedback } from "./login-feedback";
 import {
+  LOGIN_ALERT_CLASS,
   LOGIN_FIELD_CLASS,
   LOGIN_LABEL_CLASS,
   LOGIN_SECONDARY_CLASS,
@@ -98,20 +99,17 @@ export function EmailSignIn({
             </FormItem>
           )}
         />
-        <LoginFeedback failure={failure} />
-        <Button
+        <FailureAlert className={LOGIN_ALERT_CLASS} failure={failure} />
+        <BusyButton
+          busyLabel="送信しています"
+          icon={Mail}
+          isBusy={isSubmitting}
+          label="確認コードを受け取る"
           className={isMainMethod ? LOGIN_SUBMIT_CLASS : LOGIN_SECONDARY_CLASS}
-          disabled={isSubmitting || isDisabled}
+          disabled={isDisabled}
           type="submit"
           variant={isMainMethod ? "default" : "outline"}
-        >
-          {isSubmitting ? (
-            <Loader2 aria-hidden="true" className="animate-spin" />
-          ) : (
-            <Mail aria-hidden="true" />
-          )}
-          {isSubmitting ? "送信しています" : "確認コードを受け取る"}
-        </Button>
+        />
         <SupportLink
           disabled={isSubmitting}
           onClick={() => onOpenSupport(form.getValues("email"))}

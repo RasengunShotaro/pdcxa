@@ -1,10 +1,12 @@
 "use client";
 
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { ArrowLeft, Loader2, Send } from "lucide-react";
+import { ArrowLeft, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { FailureAlert } from "@/components/elements/action-feedback";
+import { BusyButton } from "@/components/elements/busy-button";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -22,8 +24,8 @@ import {
   type SupportRequestSchema,
   supportRequestSchema,
 } from "../types/support-request";
-import { LoginFeedback } from "./login-feedback";
 import {
+  LOGIN_ALERT_CLASS,
   LOGIN_FIELD_CLASS,
   LOGIN_LABEL_CLASS,
   LOGIN_SUBMIT_CLASS,
@@ -112,19 +114,15 @@ export function SupportRequestForm({
             </FormItem>
           )}
         />
-        <LoginFeedback failure={failure} />
-        <Button
+        <FailureAlert className={LOGIN_ALERT_CLASS} failure={failure} />
+        <BusyButton
+          busyLabel="送信しています"
+          icon={Send}
+          isBusy={isSubmitting}
+          label="問い合わせを送信する"
           className={LOGIN_SUBMIT_CLASS}
-          disabled={isSubmitting}
           type="submit"
-        >
-          {isSubmitting ? (
-            <Loader2 aria-hidden="true" className="animate-spin" />
-          ) : (
-            <Send aria-hidden="true" />
-          )}
-          {isSubmitting ? "送信しています" : "問い合わせを送信する"}
-        </Button>
+        />
         <Button
           className="h-10 justify-self-center hover:bg-foreground/10 dark:hover:bg-foreground/10"
           disabled={isSubmitting}

@@ -10,10 +10,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { BusyButton } from "@/components/elements/busy-button";
 import { IconCircle } from "@/components/elements/icon-circle";
 import { StepTransition } from "@/components/elements/step-transition";
 import { Button } from "@/components/ui/button";
-import { BusyButton } from "@/feature/reverification/components/busy-button";
 import type { Passkey } from "../hooks/use-passkeys";
 import {
   type DeviceKind,

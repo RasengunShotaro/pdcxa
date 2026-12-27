@@ -4,6 +4,10 @@ import { Fingerprint, Plus, RotateCw } from "lucide-react";
 import { AnimatePresence, m, useReducedMotionConfig } from "motion/react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import {
+  ActionFeedback,
+  type ActionFeedbackState,
+} from "@/components/elements/action-feedback";
 import { IconCircle } from "@/components/elements/icon-circle";
 import {
   EASE_IN,
@@ -13,10 +17,6 @@ import {
 import { StepTransition } from "@/components/elements/step-transition";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  ActionFeedback,
-  type ActionFeedbackState,
-} from "@/feature/reverification/components/action-feedback";
 import type { AddPasskeyResult } from "../add-passkey";
 import type {
   ChangePasskeyResult,
@@ -200,7 +200,7 @@ export function PasskeySection({
     <div className="space-y-4 outline-none" ref={sectionRef} tabIndex={-1}>
       {passkeys.length > 0 ? (
         <p className="text-sm leading-relaxed text-muted-foreground">
-          指紋や顔、画面ロックでログインできます
+          指紋・顔認証・PINなどでログインできます
         </p>
       ) : null}
       <ul className="divide-y divide-line empty:hidden">
@@ -268,7 +268,7 @@ export function PasskeySection({
                   この端末にパスキーを追加
                 </h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  指紋や顔、画面ロックでログインできるようになります
+                  指紋・顔認証・PINなどでログインできるようになります
                 </p>
               </div>
             </div>
@@ -297,7 +297,7 @@ export function PasskeySection({
                 パスキーはまだありません
               </h3>
               <p className="text-sm leading-relaxed text-balance text-muted-foreground">
-                追加すると、指紋や顔、画面ロックでログインできます
+                追加すると、指紋・顔認証・PINなどでログインできます
               </p>
             </div>
             {addButton}

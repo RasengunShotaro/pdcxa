@@ -1,35 +1,22 @@
 "use client";
 
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Check, MailCheck } from "lucide-react";
-import { m } from "motion/react";
-import { type ReactNode, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import type { ReactNode } from "react";
+import { BusyButton } from "@/components/elements/busy-button";
 import { IconCircle } from "@/components/elements/icon-circle";
-import { EASE_IN_OUT, SLOW_SECONDS } from "@/components/elements/motion-timing";
 import { Button } from "@/components/ui/button";
 import {
   Form,
-  FormControl,
   FormDescription,
   FormField,
   FormItem,
-  FormLabel,
-  FormMessage,
 } from "@/components/ui/form";
+import { OneTimeCodeInput } from "@/feature/one-time-code/components/one-time-code-input";
+import { ResendCodeButton } from "@/feature/one-time-code/components/resend-code-button";
 import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
-import {
-  type OneTimeCodeSchema,
-  oneTimeCodeSchema,
-} from "../types/one-time-code";
-import { BusyButton } from "./busy-button";
-import { ResendCodeButton } from "./resend-code-button";
-
-export type CodeSubmitOutcome = "accepted" | "codeRejected" | "failed";
+  type CodeSubmitOutcome,
+  useOneTimeCodeForm,
+} from "@/feature/one-time-code/use-one-time-code-form";
 
 interface OneTimeCodeFormProps {
   email: string;
@@ -43,8 +30,6 @@ interface OneTimeCodeFormProps {
   onBack: () => void;
 }
 
-const SLOT_INDEXES = [0, 1, 2, 3, 4, 5] as const;
-
 export function OneTimeCodeForm({
   email,
   sentAt,
@@ -56,45 +41,8 @@ export function OneTimeCodeForm({
   onResend,
   onBack,
 }: OneTimeCodeFormProps) {
-  const [isResending, setIsResending] = useState(false);
-  const [isRejected, setIsRejected] = useState(false);
-  const [isShaking, setIsShaking] = useState(false);
-  const form = useForm<OneTimeCodeSchema>({
-    resolver: standardSchemaResolver(oneTimeCodeSchema),
-    defaultValues: { code: "" },
-  });
-  const { setFocus } = form;
-  const { isSubmitting } = form.formState;
-  const isBusy = isSubmitting || isResending;
-
-  useEffect(() => {
-    setFocus("code");
-  }, [setFocus]);
-
-  const submit = async ({ code }: OneTimeCodeSchema) => {
-    const outcome = await onSubmit(code);
-    if (outcome !== "codeRejected") {
-      return;
-    }
-    form.reset();
-    setIsRejected(true);
-    setIsShaking(true);
-    setFocus("code");
-  };
-
-  const handleSubmit = form.handleSubmit(submit);
-
-  const handleResend = async () => {
-    setIsResending(true);
-    setIsRejected(false);
-    form.reset();
-    setFocus("code");
-    try {
-      await onResend();
-    } finally {
-      setIsResending(false);
-    }
-  };
+  const codeForm = useOneTimeCodeForm({ onSubmit, onResend });
+  const { form, isBusy, isResending, isSubmitting, submit, resend } = codeForm;
 
   return (
     <Form {...form}>
@@ -102,7 +50,7 @@ export function OneTimeCodeForm({
         aria-busy={isBusy}
         className="space-y-5"
         noValidate
-        onSubmit={handleSubmit}
+        onSubmit={submit}
       >
         <div className="flex items-center gap-4">
           <IconCircle icon={MailCheck} />
@@ -116,61 +64,23 @@ export function OneTimeCodeForm({
         <FormField
           control={form.control}
           name="code"
-          render={({ field, fieldState }) => {
-            const isInvalid = isRejected || fieldState.invalid;
-            return (
-              <FormItem>
-                <FormLabel>確認コード</FormLabel>
-                <m.div
-                  animate={{ x: isShaking ? [0, -4, 4, -4, 4, 0] : 0 }}
-                  onAnimationComplete={() => setIsShaking(false)}
-                  transition={{ duration: SLOW_SECONDS, ease: EASE_IN_OUT }}
-                >
-                  <FormControl>
-                    <InputOTP
-                      aria-invalid={isInvalid}
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      pasteTransformer={(pasted) => pasted.replace(/\D/g, "")}
-                      {...field}
-                      onChange={(code) => {
-                        setIsRejected(false);
-                        field.onChange(code);
-                      }}
-                      onComplete={() => {
-                        if (!isBusy) {
-                          void handleSubmit();
-                        }
-                      }}
-                    >
-                      <InputOTPGroup className="w-full">
-                        {SLOT_INDEXES.map((index) => (
-                          <InputOTPSlot
-                            aria-invalid={isInvalid}
-                            className="h-12 flex-1 text-lg font-medium tabular-nums"
-                            index={index}
-                            key={index}
-                          />
-                        ))}
-                      </InputOTPGroup>
-                    </InputOTP>
-                  </FormControl>
-                </m.div>
-                <FormMessage />
-                {feedback}
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <FormDescription>メールに届いた6桁の数字</FormDescription>
-                  <ResendCodeButton
-                    disabled={isBusy}
-                    isResending={isResending}
-                    key={sentAt}
-                    onResend={handleResend}
-                    sentAt={sentAt}
-                  />
-                </div>
-              </FormItem>
-            );
-          }}
+          render={({ field }) => (
+            <FormItem>
+              <OneTimeCodeInput codeForm={codeForm} field={field} />
+              {feedback}
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <FormDescription>メールに届いた6桁の数字</FormDescription>
+                <ResendCodeButton
+                  className="ml-auto"
+                  disabled={isBusy}
+                  isResending={isResending}
+                  key={sentAt}
+                  onResend={resend}
+                  sentAt={sentAt}
+                />
+              </div>
+            </FormItem>
+          )}
         />
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
           <Button

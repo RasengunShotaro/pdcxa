@@ -1,9 +1,10 @@
 "use client";
 
-import { CircleCheck, Fingerprint, Loader2, TriangleAlert } from "lucide-react";
+import { CircleCheck, Fingerprint, TriangleAlert } from "lucide-react";
 import { m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { BusyButton } from "@/components/elements/busy-button";
 import { GlassSheet } from "@/components/elements/glass-sheet";
 import { IconCircle } from "@/components/elements/icon-circle";
 import { EASE_OUT, NORMAL_SECONDS } from "@/components/elements/motion-timing";
@@ -60,7 +61,7 @@ function AskStep({ state, onAdd, onPostpone }: AskStepProps) {
       <div className="grid gap-1">
         <h3 className="text-lg font-bold text-ink">この端末にパスキーを追加</h3>
         <p className="text-[0.875rem] leading-[1.7] text-ink-3 text-balance [word-break:auto-phrase]">
-          次回から、指紋や顔、画面ロックでログインできます。
+          次回から、指紋・顔認証・PINなどでログインできます。
         </p>
       </div>
       {state.status === "error" ? (
@@ -96,20 +97,16 @@ function AskStep({ state, onAdd, onPostpone }: AskStepProps) {
       <div className="grid w-full gap-2">
         {canAddAgain(state) ? (
           <>
-            <Button
+            <BusyButton
+              busyLabel="追加しています"
               className="w-full"
-              disabled={isAdding}
+              icon={Fingerprint}
+              isBusy={isAdding}
+              label="パスキーを追加"
               onClick={onAdd}
               size="lg"
               type="button"
-            >
-              {isAdding ? (
-                <Loader2 aria-hidden="true" className="animate-spin" />
-              ) : (
-                <Fingerprint aria-hidden="true" />
-              )}
-              {isAdding ? "追加しています" : "パスキーを追加"}
-            </Button>
+            />
             <Button
               className="w-full"
               onClick={onPostpone}
@@ -199,7 +196,7 @@ export function PasskeyPrompt({
 
   return (
     <GlassSheet
-      description="次回から、指紋や顔、画面ロックでログインできるようにする"
+      description="次回から、指紋・顔認証・PINなどでログインできるようにする"
       onOpenChange={(nextOpen) => {
         if (!nextOpen) {
           dismiss();

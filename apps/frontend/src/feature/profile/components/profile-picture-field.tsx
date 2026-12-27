@@ -4,13 +4,13 @@ import { ImageUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import * as v from "valibot";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { avatarInitials } from "@/feature/pd/components/timeline/avatar-initials";
 import {
   ActionFeedback,
   type ActionFeedbackState,
-} from "@/feature/reverification/components/action-feedback";
-import { BusyButton } from "@/feature/reverification/components/busy-button";
+} from "@/components/elements/action-feedback";
+import { BusyButton } from "@/components/elements/busy-button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { avatarInitials } from "@/feature/pd/components/timeline/avatar-initials";
 import { アイコン用に整える } from "../resize-avatar";
 import { imageFormSchema } from "../types/profile-picture";
 

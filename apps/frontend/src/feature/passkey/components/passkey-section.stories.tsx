@@ -243,9 +243,9 @@ export const BlankName: Story = {
     await userEvent.clear(name);
     await userEvent.click(canvas.getByRole("button", { name: "追加する" }));
 
-    await expect(
-      await canvas.findByText("名前を入力してください"),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByText("名前を入力してください")).toBeVisible(),
+    );
     await expect(args.onAdd).not.toHaveBeenCalled();
   },
 };

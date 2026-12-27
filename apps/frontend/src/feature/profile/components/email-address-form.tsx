@@ -4,6 +4,7 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { ArrowDown, Mail } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { BusyButton } from "@/components/elements/busy-button";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -15,7 +16,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { BusyButton } from "@/feature/reverification/components/busy-button";
 import { type EmailFormSchema, emailFormSchema } from "../types/profile-email";
 
 interface EmailAddressFormProps {

@@ -6,6 +6,11 @@ import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
+  ActionFeedback,
+  type ActionFeedbackState,
+} from "@/components/elements/action-feedback";
+import { BusyButton } from "@/components/elements/busy-button";
+import {
   Form,
   FormControl,
   FormField,
@@ -14,11 +19,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  ActionFeedback,
-  type ActionFeedbackState,
-} from "@/feature/reverification/components/action-feedback";
-import { BusyButton } from "@/feature/reverification/components/busy-button";
 import { type NameFormSchema, nameFormSchema } from "../types/profile-name";
 
 interface ProfileNameFieldProps {

@@ -2,14 +2,18 @@
 
 import { Fingerprint, MailCheck, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import {
+  ActionFeedback,
+  type ActionFeedbackState,
+} from "@/components/elements/action-feedback";
+import { BusyButton } from "@/components/elements/busy-button";
 import { GlassSheet } from "@/components/elements/glass-sheet";
 import { IconCircle } from "@/components/elements/icon-circle";
 import { StepTransition } from "@/components/elements/step-transition";
+import type { CodeSubmitOutcome } from "@/feature/one-time-code/use-one-time-code-form";
 import type { SignInFlow } from "@/lib/auth/sign-in-flow";
 import type { 再確認した人 } from "../reverification";
-import { ActionFeedback, type ActionFeedbackState } from "./action-feedback";
-import { BusyButton } from "./busy-button";
-import { type CodeSubmitOutcome, OneTimeCodeForm } from "./one-time-code-form";
+import { OneTimeCodeForm } from "./one-time-code-form";
 
 export type ReverificationMethod = "passkey" | "code";
 
@@ -180,7 +184,7 @@ function ReverificationSteps({
             </h3>
             <p className="text-sm leading-relaxed text-muted-foreground">
               {isPasskeyAvailable
-                ? "指紋や顔、画面ロックで確認できます"
+                ? "指紋・顔認証・PINなどで確認できます"
                 : "現在のメールアドレスに、確認コードを送信します"}
             </p>
           </div>

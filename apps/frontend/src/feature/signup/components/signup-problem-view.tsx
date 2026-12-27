@@ -2,7 +2,6 @@
 
 import {
   ArrowRight,
-  Loader2,
   type LucideIcon,
   MailQuestion,
   MailX,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { BusyButton } from "@/components/elements/busy-button";
 import { IconCircle } from "@/components/elements/icon-circle";
 import { Button } from "@/components/ui/button";
 import { LOGIN_SUBMIT_CLASS } from "@/feature/signin/components/login-scene/login-field";
@@ -106,19 +106,15 @@ export function SignupProblemView({
         </Button>
       ) : null}
       {problem.status === "checkFailed" ? (
-        <Button
+        <BusyButton
+          busyLabel="確認しています"
           className={LOGIN_SUBMIT_CLASS}
-          disabled={isRetrying}
+          icon={RotateCw}
+          isBusy={isRetrying}
+          label="もう一度確認する"
           onClick={handleRetry}
           type="button"
-        >
-          {isRetrying ? (
-            <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-          ) : (
-            <RotateCw aria-hidden="true" className="size-4" />
-          )}
-          {isRetrying ? "確認しています" : "もう一度確認する"}
-        </Button>
+        />
       ) : null}
     </div>
   );

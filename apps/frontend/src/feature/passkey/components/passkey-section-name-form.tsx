@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import * as v from "valibot";
+import { BusyButton } from "@/components/elements/busy-button";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -15,7 +16,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { BusyButton } from "@/feature/reverification/components/busy-button";
 
 const passkeyNameSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.minLength(1, "名前を入力してください")),

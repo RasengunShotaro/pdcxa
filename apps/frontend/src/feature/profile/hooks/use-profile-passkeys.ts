@@ -30,7 +30,6 @@ export const useProfilePasskeys = ({
         操作: () => addPasskey(name),
       });
       if (result.ok) {
-        パスキーの印.付ける();
         await showAdded(name);
       }
       return result;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import type { ReverificationMethod } from "../components/reverification-dialog";
 import {
@@ -16,7 +16,7 @@ import type { FetchSignedInUserId } from "./use-signed-in-user-id";
 interface UseReverificationInput {
   readonly currentUserId: string;
   readonly fetchSignedInUserId: FetchSignedInUserId;
-  readonly signOutUnverifiedUser: () => Promise<void>;
+  readonly signOutUnverifiedUser: () => void;
 }
 
 interface PendingReverification {
@@ -52,6 +52,7 @@ export const useReverification = ({
 }: UseReverificationInput): Reverification => {
   const pendingRef = useRef<PendingReverification | null>(null);
   const isSessionUnidentifiedRef = useRef(false);
+  const hasLeftRef = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
 
   const finish = (outcome: 再確認の結果) => {
@@ -62,10 +63,24 @@ export const useReverification = ({
     pending?.settle(outcome);
   };
 
-  const rejectSession = async () => {
-    await signOutUnverifiedUser();
+  const rejectSession = () => {
+    signOutUnverifiedUser();
     finish("different-user");
   };
+
+  const rejectWhenLeaving = useEffectEvent(() => {
+    if (isSessionUnidentifiedRef.current) {
+      rejectSession();
+    }
+  });
+
+  useEffect(() => {
+    hasLeftRef.current = false;
+    return () => {
+      hasLeftRef.current = true;
+      rejectWhenLeaving();
+    };
+  }, []);
 
   const requestReverification = () => {
     const pending = pendingRef.current ?? startPending(currentUserId);
@@ -87,10 +102,13 @@ export const useReverification = ({
     });
     if (person === "unknown") {
       isSessionUnidentifiedRef.current = true;
+      if (hasLeftRef.current) {
+        rejectSession();
+      }
       return person;
     }
     if (person === "different") {
-      await rejectSession();
+      rejectSession();
       return person;
     }
     if (method === "passkey") {
@@ -108,7 +126,7 @@ export const useReverification = ({
       onSignedIn: identify,
       onCancel: () => {
         if (isSessionUnidentifiedRef.current) {
-          void rejectSession();
+          rejectSession();
           return;
         }
         finish("cancelled");

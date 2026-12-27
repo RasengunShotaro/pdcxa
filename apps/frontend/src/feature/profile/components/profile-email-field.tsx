@@ -3,17 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
+  ActionFeedback,
+  type ActionFeedbackState,
+} from "@/components/elements/action-feedback";
+import {
   type StepDirection,
   StepTransition,
 } from "@/components/elements/step-transition";
-import {
-  ActionFeedback,
-  type ActionFeedbackState,
-} from "@/feature/reverification/components/action-feedback";
-import {
-  type CodeSubmitOutcome,
-  OneTimeCodeForm,
-} from "@/feature/reverification/components/one-time-code-form";
+import type { CodeSubmitOutcome } from "@/feature/one-time-code/use-one-time-code-form";
+import { OneTimeCodeForm } from "@/feature/reverification/components/one-time-code-form";
 import type { EmailChangeFailureReason } from "@/lib/auth/email-change";
 import type { ChangeEmail } from "@/lib/auth/use-change-email";
 import { EmailAddressForm } from "./email-address-form";

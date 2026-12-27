@@ -1,13 +1,16 @@
 "use client";
 
-import { Loader2, RotateCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { RotateCw } from "lucide-react";
+import { BusyButton } from "@/components/elements/busy-button";
 import { useResendWait } from "@/lib/auth/use-resend-wait";
+import { cn } from "@/lib/utils";
 
 interface ResendCodeButtonProps {
   sentAt: number;
   isResending: boolean;
   disabled: boolean;
+  size?: "default" | "sm";
+  className?: string;
   onResend: () => void;
 }
 
@@ -15,22 +18,25 @@ export function ResendCodeButton({
   sentAt,
   isResending,
   disabled,
+  size = "sm",
+  className,
   onResend,
 }: ResendCodeButtonProps) {
   const waitSeconds = useResendWait(sentAt);
   const isWaiting = waitSeconds > 0;
 
   return (
-    <Button
-      className="ml-auto tabular-nums"
+    <BusyButton
+      busyLabel="送信しています"
+      className={cn("tabular-nums", className)}
       disabled={disabled || isWaiting}
+      icon={RotateCw}
+      isBusy={isResending}
+      label={isWaiting ? `再送する（あと${waitSeconds}秒）` : "再送する"}
       onClick={onResend}
-      size="sm"
+      size={size}
       type="button"
       variant="ghost"
-    >
-      {isResending ? <Loader2 className="animate-spin" /> : <RotateCw />}
-      {isWaiting ? `再送する（あと${waitSeconds}秒）` : "再送する"}
-    </Button>
+    />
   );
 }

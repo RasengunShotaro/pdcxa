@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { ActionFeedback } from "./action-feedback";
+import { ActionFeedback } from "@/components/elements/action-feedback";
 import { OneTimeCodeForm } from "./one-time-code-form";
 
 const meta: Meta<typeof OneTimeCodeForm> = {

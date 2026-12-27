@@ -75,3 +75,28 @@ export const EscapeCloses: Story = {
     await waitFor(() => expect(args.onOpenChange).toHaveBeenCalledWith(false));
   },
 };
+
+export const FocusKeepsFrame: Story = {
+  name: "長い中身の下にある入力欄へ移っても、シートの枠はずれない",
+  args: {
+    children: (
+      <div>
+        <div className="h-[2000px]" />
+        <label className="sr-only" htmlFor="last-sheet-field">
+          最後の入力欄
+        </label>
+        <input id="last-sheet-field" />
+      </div>
+    ),
+  },
+  play: async () => {
+    const input = await screen.findByLabelText("最後の入力欄");
+    const sheet = screen.getByRole("dialog");
+
+    input.focus();
+
+    await expect(input).toHaveFocus();
+    await expect(sheet.scrollHeight).toBe(sheet.clientHeight);
+    await expect(sheet.scrollTop).toBe(0);
+  },
+};
