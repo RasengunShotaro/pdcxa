@@ -4,6 +4,7 @@ import { Heart } from "lucide-react";
 import { PopOnActivate } from "@/components/elements/pop-on-activate";
 import { Button } from "@/components/ui/button";
 import type { RePd } from "@/feature/pd/types";
+import { いいねボタンの名前を決める } from "@/feature/pd/utils/my-like";
 import { useRePdLike } from "@/hooks/use-repd-like";
 import { cn } from "@/lib/utils";
 import {
@@ -16,18 +17,19 @@ interface RePdLikeButtonProps {
 }
 
 export function RePdLikeButton({ rePd }: RePdLikeButtonProps) {
-  const { isLiked, toggleLike, isPending } = useRePdLike(rePd);
+  const { myLike, toggleLike, isPending } = useRePdLike(rePd);
 
+  const isLiked = myLike === "liked";
   const label = rePd.isMyRePd
     ? "自分の返信にはいいねできません"
-    : `${rePd.likeCount}件のいいね、${isLiked ? "いいね済み" : "未いいね"}`;
+    : いいねボタンの名前を決める({ likeCount: rePd.likeCount, myLike });
 
   return (
     <Button
       aria-label={label}
-      aria-pressed={isLiked}
+      aria-pressed={myLike === "unknown" ? undefined : isLiked}
       className="h-9 w-auto rounded-[18px] pr-1.5 pl-2.5 hover:bg-transparent dark:hover:bg-transparent"
-      disabled={rePd.isMyRePd || isPending}
+      disabled={rePd.isMyRePd || isPending || myLike === "unknown"}
       onClick={() => toggleLike()}
       size="icon"
       type="button"

@@ -1,16 +1,18 @@
 "use client";
 
-import { LogOut, ShieldAlert } from "lucide-react";
+import { LogOut, RotateCw, ShieldAlert } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { FailureAlert } from "@/components/elements/action-feedback";
 import { BusyButton } from "@/components/elements/busy-button";
 import { GlassSheet } from "@/components/elements/glass-sheet";
 import { IconCircle } from "@/components/elements/icon-circle";
+import { Button } from "@/components/ui/button";
 import type { ForcedSignOutStatus } from "../forced-sign-out";
 
 interface ForcedSignOutDialogProps {
   status: ForcedSignOutStatus;
   onRetry: () => void;
+  onReload: () => void;
 }
 
 interface StatusText {
@@ -18,6 +20,7 @@ interface StatusText {
   readonly heading: string;
   readonly body: string;
   readonly action: string;
+  readonly busy: string;
 }
 
 const NEEDS_SIGN_OUT: StatusText = {
@@ -25,6 +28,7 @@ const NEEDS_SIGN_OUT: StatusText = {
   heading: "本人確認ができませんでした",
   body: "ログアウトして、もう一度ログインしてください。",
   action: "ログアウトする",
+  busy: "ログアウトしています",
 };
 
 const SIGNING_OUT: StatusText = {
@@ -34,6 +38,13 @@ const SIGNING_OUT: StatusText = {
 
 const STATUS_TEXT: Readonly<Record<ForcedSignOutStatus, StatusText>> = {
   none: SIGNING_OUT,
+  checking: {
+    description: "ログイン中のアカウントを確認している",
+    heading: "ログイン中のアカウントを確認しています",
+    body: "確認が終わるまで、このままお待ちください。",
+    action: "ログアウトする",
+    busy: "確認しています",
+  },
   signingOut: SIGNING_OUT,
   needsSignOut: NEEDS_SIGN_OUT,
   failed: { ...NEEDS_SIGN_OUT, action: "もう一度ログアウトする" },
@@ -42,21 +53,25 @@ const STATUS_TEXT: Readonly<Record<ForcedSignOutStatus, StatusText>> = {
     heading: "ログイン中のアカウントを確認できませんでした",
     body: "インターネットの接続を確認して、ページを再読み込みしてください。それでも確認できない場合は、ログアウトして、もう一度ログインしてください。",
     action: "ログアウトする",
+    busy: "ログアウトしています",
   },
 };
 
 export function ForcedSignOutDialog({
   status,
   onRetry,
+  onReload,
 }: ForcedSignOutDialogProps) {
-  const retryRef = useRef<HTMLButtonElement>(null);
+  const nextActionRef = useRef<HTMLButtonElement>(null);
+  const isBusy = status === "checking" || status === "signingOut";
+  const canReload = status === "unconfirmed";
   const text = STATUS_TEXT[status];
 
   useEffect(() => {
-    if (status !== "none" && status !== "signingOut") {
-      retryRef.current?.focus();
+    if (!isBusy && status !== "none") {
+      nextActionRef.current?.focus();
     }
-  }, [status]);
+  }, [status, isBusy]);
 
   return (
     <GlassSheet
@@ -86,16 +101,29 @@ export function ForcedSignOutDialog({
             />
           </div>
         ) : null}
+        {canReload ? (
+          <Button
+            className="w-full"
+            onClick={onReload}
+            ref={nextActionRef}
+            size="lg"
+            type="button"
+          >
+            <RotateCw aria-hidden="true" />
+            ページを再読み込みする
+          </Button>
+        ) : null}
         <BusyButton
-          busyLabel="ログアウトしています"
+          busyLabel={text.busy}
           className="w-full"
           icon={LogOut}
-          isBusy={status === "signingOut"}
+          isBusy={isBusy}
           label={text.action}
           onClick={onRetry}
-          ref={retryRef}
+          ref={canReload ? undefined : nextActionRef}
           size="lg"
           type="button"
+          variant={canReload ? "outline" : "default"}
         />
       </div>
     </GlassSheet>

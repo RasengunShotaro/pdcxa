@@ -14,7 +14,7 @@ import { ForcedSignOutGate } from "./forced-sign-out-gate";
 const meta: Meta<typeof ForcedSignOutDialog> = {
   title: "本人確認/ForcedSignOutDialog",
   component: ForcedSignOutDialog,
-  args: { onRetry: fn(), status: "failed" },
+  args: { onReload: fn(), onRetry: fn(), status: "failed" },
 };
 
 export default meta;
@@ -62,7 +62,7 @@ export const NeedsSignOut: Story = {
 export const Unconfirmed: Story = {
   name: "今の利用者を確認できないだけなら、再読み込みでも抜けられると伝える",
   args: { status: "unconfirmed" },
-  play: async () => {
+  play: async ({ args }) => {
     await waitFor(() =>
       expect(
         screen.getByRole("heading", {
@@ -74,9 +74,28 @@ export const Unconfirmed: Story = {
       screen.getByText(/インターネットの接続を確認して、ページを再読み込み/),
     ).toBeVisible();
     await expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    await expect(
+    await userEvent.click(
+      screen.getByRole("button", { name: "ページを再読み込みする" }),
+    );
+    await expect(args.onReload).toHaveBeenCalledOnce();
+
+    await userEvent.click(
       screen.getByRole("button", { name: "ログアウトする" }),
-    ).toBeEnabled();
+    );
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  },
+};
+
+export const Checking: Story = {
+  name: "誰がログインしているかを確認する間は、ログアウトしているとは伝えない",
+  args: { status: "checking" },
+  play: async () => {
+    await expect(
+      await screen.findByRole("button", { name: "確認しています" }),
+    ).toBeDisabled();
+    await expect(
+      screen.queryByText("安全のため、ログアウトしています。"),
+    ).not.toBeInTheDocument();
   },
 };
 
@@ -206,7 +225,9 @@ function FailsAgain() {
     setStatus("signingOut");
     setTimeout(() => setStatus("failed"), 50);
   };
-  return <ForcedSignOutDialog onRetry={retry} status={status} />;
+  return (
+    <ForcedSignOutDialog onReload={fn()} onRetry={retry} status={status} />
+  );
 }
 
 export const FailsAgainKeepsFocus: Story = {

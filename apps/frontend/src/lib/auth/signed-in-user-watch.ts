@@ -7,24 +7,34 @@ export type FetchUser = () => Promise<FetchedUser | null>;
 
 interface SignedInUserWatchPorts {
   readonly fetchUser: FetchUser;
-  readonly reloadPage: () => void;
+  readonly isPaused: () => boolean;
+  readonly onDifferentPerson: (userId: string) => void;
+  readonly onIdentifiedLate: () => void;
   readonly intervalMs: number;
 }
 
 export interface SignedInUserWatch {
-  readonly see: (userId: string | null) => boolean;
+  readonly see: (userId: string) => void;
+  readonly miss: () => void;
   readonly leave: () => void;
+  readonly hide: () => void;
   readonly check: () => Promise<void>;
   readonly stop: () => void;
 }
 
 export const createSignedInUserWatch = ({
   fetchUser,
-  reloadPage,
+  isPaused,
+  onDifferentPerson,
+  onIdentifiedLate,
   intervalMs,
 }: SignedInUserWatchPorts): SignedInUserWatch => {
   let shownUserId: string | null = null;
+  let hasMissed = false;
   let hasLeft = true;
+  let wasHidden = false;
+  let isChecking = false;
+  let isAskedAgain = false;
   let lastCheckedAt = Date.now();
   let stopCount = 0;
   let waiting: ReturnType<typeof setTimeout> | undefined;
@@ -34,23 +44,59 @@ export const createSignedInUserWatch = ({
     waiting = undefined;
   };
 
-  const see = (userId: string | null): boolean => {
-    if (userId === null) {
-      return false;
+  const hide = (): void => {
+    hasLeft = true;
+    wasHidden = true;
+    cancelWaiting();
+  };
+
+  const isSamePerson = (userId: string): boolean => {
+    if (shownUserId === null) {
+      shownUserId = userId;
+      if (hasMissed) {
+        onIdentifiedLate();
+      }
+      return true;
     }
-    shownUserId ??= userId;
     if (shownUserId === userId) {
       return true;
     }
-    reloadPage();
+    if (isPaused()) {
+      hide();
+    } else {
+      onDifferentPerson(userId);
+    }
     return false;
   };
 
-  const check = async (): Promise<void> => {
-    if (!hasLeft || waiting !== undefined) {
+  const fetchAndCompare = async (): Promise<void> => {
+    const startedAt = stopCount;
+    const user = await fetchUser().catch(() => null);
+    if (stopCount !== startedAt) {
       return;
     }
-    const remainingMs = lastCheckedAt + intervalMs - Date.now();
+    if (isPaused()) {
+      hide();
+      return;
+    }
+    if (!user) {
+      return;
+    }
+    hasMissed ||= shownUserId === null;
+    if (isSamePerson(user.id)) {
+      user.show();
+    }
+  };
+
+  const check = async (): Promise<void> => {
+    if (!hasLeft || isPaused() || waiting !== undefined) {
+      return;
+    }
+    if (isChecking) {
+      isAskedAgain = true;
+      return;
+    }
+    const remainingMs = wasHidden ? 0 : lastCheckedAt + intervalMs - Date.now();
     if (remainingMs > 0) {
       waiting = setTimeout(() => {
         waiting = undefined;
@@ -59,23 +105,33 @@ export const createSignedInUserWatch = ({
       return;
     }
     hasLeft = false;
+    wasHidden = false;
     lastCheckedAt = Date.now();
-    const startedAt = stopCount;
-    const user = await fetchUser().catch(() => null);
-    if (user && stopCount === startedAt && see(user.id)) {
-      user.show();
+    isChecking = true;
+    await fetchAndCompare();
+    isChecking = false;
+    if (isAskedAgain) {
+      isAskedAgain = false;
+      await check();
     }
   };
 
   return {
-    see,
+    see: (userId) => {
+      isSamePerson(userId);
+    },
+    miss: () => {
+      hasMissed = true;
+    },
     leave: () => {
       hasLeft = true;
       cancelWaiting();
     },
+    hide,
     check,
     stop: () => {
       stopCount += 1;
+      isAskedAgain = false;
       cancelWaiting();
     },
   };

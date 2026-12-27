@@ -6,7 +6,10 @@ import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import type { SignInFlow } from "@/lib/auth/sign-in-flow";
 import { ForcedSignOutGate } from "../components/forced-sign-out-gate";
 import { ReverificationDialog } from "../components/reverification-dialog";
-import { 本人と確認できない人のログアウト } from "../forced-sign-out";
+import {
+  本人と確認できない人のログアウト,
+  本人確認の途中の印,
+} from "../forced-sign-out";
 import { useReverification } from "./use-reverification";
 import type { FetchSignedInUserId } from "./use-signed-in-user-id";
 
@@ -30,6 +33,7 @@ function GuardedAction({
   const [result, setResult] = useState("未実行");
   const { run, dialog } = useReverification({
     currentUserId: "user_a",
+    flow,
     fetchSignedInUserId,
     signOutUnverifiedUser,
   });
@@ -49,7 +53,6 @@ function GuardedAction({
       <ReverificationDialog
         {...dialog}
         email="taro@example.com"
-        flow={flow}
         isPasskeyAvailable
       />
     </>
@@ -82,7 +85,11 @@ const meta: Meta<typeof GuardedAction> = {
   },
   beforeEach: () => {
     パスキーの印.消す();
-    return () => パスキーの印.消す();
+    本人と確認できない人のログアウト.reset();
+    return () => {
+      パスキーの印.消す();
+      本人と確認できない人のログアウト.reset();
+    };
   },
 };
 
@@ -109,6 +116,7 @@ export const SamePerson: Story = {
     await expect(args.action).toHaveBeenCalledTimes(2);
     await expect(args.signOutUnverifiedUser).not.toHaveBeenCalled();
     await expect(パスキーの印.ある()).toBe(true);
+    await expect(本人確認の途中の印.read()).toBeNull();
   },
 };
 
@@ -138,6 +146,7 @@ export const UnidentifiedThenClosed: Story = {
   play: async ({ args }) => {
     await startAndVerify();
     await screen.findByRole("alert");
+    await expect(本人確認の途中の印.read()).toBe("user_a");
 
     await userEvent.keyboard("{Escape}");
 

@@ -2,6 +2,7 @@ import { createStoredValue, type StoredValue } from "@/lib/browser-storage";
 
 export type ForcedSignOutStatus =
   | "none"
+  | "checking"
   | "signingOut"
   | "failed"
   | "needsSignOut"
@@ -17,6 +18,11 @@ export type ForcedSignOutOutcome =
 export type OtherTabsChange = "stopped" | "released" | "unchanged";
 
 type SignOut = () => Promise<void>;
+
+interface ForcedSignOutStorage {
+  readonly unfinished: StoredValue;
+  readonly expected: StoredValue;
+}
 
 interface StartInput {
   readonly userId: string | null;
@@ -37,12 +43,18 @@ export interface ForcedSignOut {
   readonly resume: (input: ResumeInput) => Promise<ForcedSignOutOutcome>;
   readonly syncWithOtherTabs: () => OtherTabsChange;
   readonly releaseIfDoneElsewhere: () => boolean;
+  readonly expectUser: (userId: string) => void;
+  readonly confirmExpectedUser: () => void;
+  readonly isExpecting: () => boolean;
   readonly reset: () => void;
 }
 
 const UNKNOWN_USER = "";
 
-export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
+export const createForcedSignOut = ({
+  unfinished,
+  expected,
+}: ForcedSignOutStorage): ForcedSignOut => {
   const listeners = new Set<() => void>();
   let status: ForcedSignOutStatus = "none";
   let releaseCount = 0;
@@ -69,6 +81,7 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
 
   const reset = (): void => {
     unfinished.remove();
+    expected.remove();
     release();
   };
 
@@ -99,8 +112,21 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
     return signOutUntilReleased(signOut);
   };
 
-  const needsResume = (): boolean =>
+  const isExpecting = (): boolean => expected.read() !== null;
+
+  const isStoppedElsewhere = (): boolean =>
     status === "none" && readUnfinished() !== null;
+
+  const needsResume = (): boolean =>
+    isStoppedElsewhere() || (status === "none" && isExpecting());
+
+  const markUnfinished = (userId: string | null): void => {
+    unfinished.write(userId ?? UNKNOWN_USER);
+    readUnfinished();
+    if (userId !== null) {
+      expected.remove();
+    }
+  };
 
   return {
     read: () => status,
@@ -114,8 +140,7 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
       if (status === "signingOut") {
         return "skipped";
       }
-      unfinished.write(userId ?? UNKNOWN_USER);
-      readUnfinished();
+      markUnfinished(userId);
       return retry(signOut);
     },
     retry,
@@ -125,12 +150,13 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
         return "skipped";
       }
       const unverifiedUserId = unfinished.read();
-      if (unverifiedUserId === UNKNOWN_USER) {
+      const expectedUserId = expected.read();
+      if (unverifiedUserId === UNKNOWN_USER && expectedUserId === null) {
         moveTo("needsSignOut");
         return "stopped";
       }
       const startedAt = releaseCount;
-      moveTo("signingOut");
+      moveTo("checking");
       const current = await fetchUserId().then(
         (userId) => ({ isKnown: true, userId }),
         () => ({ isKnown: false, userId: null }),
@@ -142,14 +168,20 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
         moveTo("unconfirmed");
         return "stopped";
       }
-      if (current.userId !== null && current.userId !== unverifiedUserId) {
+      const isAllowed =
+        expectedUserId === null
+          ? current.userId !== unverifiedUserId
+          : current.userId === expectedUserId;
+      if (current.userId !== null && isAllowed) {
         reset();
         return "released";
       }
+      markUnfinished(current.userId ?? unverifiedUserId);
+      moveTo("signingOut");
       return signOutUntilReleased(signOut);
     },
     syncWithOtherTabs: () => {
-      if (needsResume()) {
+      if (isStoppedElsewhere()) {
         moveTo("needsSignOut");
         return "stopped";
       }
@@ -166,6 +198,9 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
       release();
       return true;
     },
+    expectUser: expected.write,
+    confirmExpectedUser: expected.remove,
+    isExpecting,
     reset,
   };
 };
@@ -177,6 +212,12 @@ export const ログアウトの途中の印 = createStoredValue({
   key: ログアウトの途中の印のキー,
 });
 
-export const 本人と確認できない人のログアウト = createForcedSignOut(
-  ログアウトの途中の印,
-);
+export const 本人確認の途中の印 = createStoredValue({
+  kind: "localStorage",
+  key: "pdcxa.reverifying",
+});
+
+export const 本人と確認できない人のログアウト = createForcedSignOut({
+  unfinished: ログアウトの途中の印,
+  expected: 本人確認の途中の印,
+});

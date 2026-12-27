@@ -7,6 +7,7 @@ import {
   getFetchMeQueryKey,
   getFetchNotificationsQueryKey,
   getFetchRePdsQueryKey,
+  getSearchUsersQueryKey,
 } from "@/schema/api";
 
 export const userDisplayQueryKeys = (): readonly QueryKey[] => [
@@ -15,4 +16,5 @@ export const userDisplayQueryKeys = (): readonly QueryKey[] => [
   getFetchRePdsQueryKey(),
   weeklyStatsQueryKey(),
   getFetchNotificationsQueryKey(),
+  getSearchUsersQueryKey(),
 ];
