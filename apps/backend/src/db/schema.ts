@@ -9,6 +9,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { uuidv7 } from "uuidv7";
 
+export * from "./auth-schema";
+
 export const pds = pgTable(
   "pds",
   {

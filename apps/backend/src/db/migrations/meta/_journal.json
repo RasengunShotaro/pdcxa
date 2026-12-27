@@ -29,6 +29,13 @@
       "when": 1798338003279,
       "tag": "0003_secret_owl",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798352666607,
+      "tag": "0004_certain_wither",
+      "breakpoints": true
     }
   ]
 }
