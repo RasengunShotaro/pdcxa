@@ -35,7 +35,7 @@ export function LoginScene({ children }: LoginSceneProps) {
           New PD, New World.
         </TextAnimate>
       </div>
-      <div className="fixed top-8 right-8 z-10">
+      <div className="fixed top-8 right-8 z-20">
         <div className={cn(styles.glass, styles.chip)}>
           <ColorModeSwitcher />
         </div>
