@@ -3,29 +3,54 @@
 import { useEffect, useEffectEvent, useSyncExternalStore } from "react";
 import {
   type ForcedSignOutStatus,
+  ログアウトの途中の印のキー,
   本人と確認できない人のログアウト,
 } from "../forced-sign-out";
 import { useSignOutUnverifiedUser } from "../hooks/use-sign-out-unverified-user";
+import {
+  type FetchSignedInUserId,
+  useSignedInUserId,
+} from "../hooks/use-signed-in-user-id";
 import { ForcedSignOutDialog } from "./forced-sign-out-dialog";
+
+interface ForcedSignOutGateProps {
+  fetchSignedInUserId?: FetchSignedInUserId;
+  reloadPage?: () => void;
+}
 
 const サーバーでの状態 = (): ForcedSignOutStatus => "none";
 
-export function ForcedSignOutGate() {
-  const signOutUnverifiedUser = useSignOutUnverifiedUser();
+const reloadFromServer = () => window.location.reload();
+
+export function ForcedSignOutGate({
+  fetchSignedInUserId,
+  reloadPage = reloadFromServer,
+}: ForcedSignOutGateProps) {
+  const connected = useSignedInUserId();
+  const { retry, resume } = useSignOutUnverifiedUser();
   const status = useSyncExternalStore(
     本人と確認できない人のログアウト.subscribe,
     本人と確認できない人のログアウト.read,
     サーバーでの状態,
   );
-  const resume = useEffectEvent(signOutUnverifiedUser);
+  const resumeUnfinished = useEffectEvent(() =>
+    resume(fetchSignedInUserId ?? connected.fetchSignedInUserId),
+  );
+  const followOtherTabs = useEffectEvent((event: StorageEvent) => {
+    if (
+      event.key === ログアウトの途中の印のキー &&
+      本人と確認できない人のログアウト.syncWithOtherTabs() === "released"
+    ) {
+      reloadPage();
+    }
+  });
 
   useEffect(() => {
-    if (本人と確認できない人のログアウト.needsResume()) {
-      resume();
-    }
+    resumeUnfinished();
+    const listener = (event: StorageEvent) => followOtherTabs(event);
+    window.addEventListener("storage", listener);
+    return () => window.removeEventListener("storage", listener);
   }, []);
 
-  return (
-    <ForcedSignOutDialog onRetry={signOutUnverifiedUser} status={status} />
-  );
+  return <ForcedSignOutDialog onRetry={retry} status={status} />;
 }

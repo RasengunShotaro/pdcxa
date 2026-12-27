@@ -2,30 +2,91 @@ import { createStoredValue, type StoredValue } from "@/lib/browser-storage";
 
 export type ForcedSignOutStatus = "none" | "signingOut" | "failed";
 
+export type ForcedSignOutOutcome =
+  | "signedOut"
+  | "failed"
+  | "released"
+  | "stopped"
+  | "skipped";
+
+export type OtherTabsChange = "stopped" | "released" | "unchanged";
+
+type SignOut = () => Promise<void>;
+
+interface StartInput {
+  readonly userId: string | null;
+  readonly signOut: SignOut;
+}
+
+interface ResumeInput {
+  readonly signOut: SignOut;
+  readonly fetchUserId: () => Promise<string | null>;
+}
+
 export interface ForcedSignOut {
   readonly read: () => ForcedSignOutStatus;
   readonly subscribe: (listener: () => void) => () => void;
-  readonly run: (signOut: () => Promise<void>) => Promise<ForcedSignOutStatus>;
+  readonly start: (input: StartInput) => Promise<ForcedSignOutOutcome>;
+  readonly retry: (signOut: SignOut) => Promise<ForcedSignOutOutcome>;
   readonly needsResume: () => boolean;
+  readonly resume: (input: ResumeInput) => Promise<ForcedSignOutOutcome>;
+  readonly syncWithOtherTabs: () => OtherTabsChange;
   readonly reset: () => void;
 }
+
+const UNKNOWN_USER = "";
 
 export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
   const listeners = new Set<() => void>();
   let status: ForcedSignOutStatus = "none";
+  let releaseCount = 0;
 
-  const moveTo = (next: ForcedSignOutStatus): ForcedSignOutStatus => {
+  const moveTo = (next: ForcedSignOutStatus): void => {
     status = next;
     for (const listener of listeners) {
       listener();
     }
-    return next;
   };
 
-  const release = (): ForcedSignOutStatus => {
-    unfinished.remove();
-    return moveTo("none");
+  const release = (): void => {
+    releaseCount += 1;
+    moveTo("none");
   };
+
+  const reset = (): void => {
+    unfinished.remove();
+    release();
+  };
+
+  const signOutUntilReleased = async (
+    signOut: SignOut,
+  ): Promise<ForcedSignOutOutcome> => {
+    const startedAt = releaseCount;
+    const isSignedOut = await signOut().then(
+      () => true,
+      () => false,
+    );
+    if (releaseCount !== startedAt) {
+      return "released";
+    }
+    if (!isSignedOut) {
+      moveTo("failed");
+      return "failed";
+    }
+    reset();
+    return "signedOut";
+  };
+
+  const retry = async (signOut: SignOut): Promise<ForcedSignOutOutcome> => {
+    if (status === "signingOut") {
+      return "skipped";
+    }
+    moveTo("signingOut");
+    return signOutUntilReleased(signOut);
+  };
+
+  const needsResume = (): boolean =>
+    status === "none" && unfinished.read() !== null;
 
   return {
     read: () => status,
@@ -35,29 +96,63 @@ export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
         listeners.delete(listener);
       };
     },
-    run: async (signOut) => {
+    start: async ({ userId, signOut }) => {
       if (status === "signingOut") {
-        return status;
+        return "skipped";
       }
-      unfinished.write("1");
+      unfinished.write(userId ?? UNKNOWN_USER);
+      return retry(signOut);
+    },
+    retry,
+    needsResume,
+    resume: async ({ signOut, fetchUserId }) => {
+      if (!needsResume()) {
+        return "skipped";
+      }
+      const unverifiedUserId = unfinished.read();
+      if (unverifiedUserId === UNKNOWN_USER) {
+        moveTo("failed");
+        return "stopped";
+      }
+      const startedAt = releaseCount;
       moveTo("signingOut");
-      try {
-        await signOut();
-        return release();
-      } catch {
-        return moveTo("failed");
+      const current = await fetchUserId().then(
+        (userId) => ({ isKnown: true, userId }),
+        () => ({ isKnown: false, userId: null }),
+      );
+      if (releaseCount !== startedAt) {
+        return "released";
       }
+      if (!current.isKnown) {
+        moveTo("failed");
+        return "stopped";
+      }
+      if (current.userId !== null && current.userId !== unverifiedUserId) {
+        reset();
+        return "released";
+      }
+      return signOutUntilReleased(signOut);
     },
-    needsResume: () => status === "none" && unfinished.read() !== null,
-    reset: () => {
-      release();
+    syncWithOtherTabs: () => {
+      if (needsResume()) {
+        moveTo("failed");
+        return "stopped";
+      }
+      if (status !== "none" && unfinished.read() === null) {
+        release();
+        return "released";
+      }
+      return "unchanged";
     },
+    reset,
   };
 };
 
+export const ログアウトの途中の印のキー = "pdcxa.forced-sign-out";
+
 export const ログアウトの途中の印 = createStoredValue({
-  kind: "sessionStorage",
-  key: "pdcxa.forced-sign-out",
+  kind: "localStorage",
+  key: ログアウトの途中の印のキー,
 });
 
 export const 本人と確認できない人のログアウト = createForcedSignOut(

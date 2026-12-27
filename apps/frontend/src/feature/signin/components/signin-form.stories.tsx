@@ -239,9 +239,10 @@ export const PreviousPersonForgotten: Story = {
 export const ReleasesForcedSignOut: Story = {
   name: "ログインし直すと、前のログアウトのやり直しを求めない",
   beforeEach: async () => {
-    await 本人と確認できない人のログアウト.run(() =>
-      Promise.reject(new Error("offline")),
-    );
+    await 本人と確認できない人のログアウト.start({
+      userId: "user_b",
+      signOut: () => Promise.reject(new Error("offline")),
+    });
     return () => 本人と確認できない人のログアウト.reset();
   },
   play: async ({ canvasElement }) => {

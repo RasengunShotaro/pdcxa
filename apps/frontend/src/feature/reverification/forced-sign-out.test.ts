@@ -15,7 +15,14 @@ const createStorage = () => {
   };
 };
 
-const failToSignOut = () => Promise.reject(new Error("offline"));
+const succeed = async () => undefined;
+const fail = () => Promise.reject(new Error("offline"));
+
+const createUnfinished = async (userId: string | null) => {
+  const storage = createStorage();
+  await createForcedSignOut(storage).start({ userId, signOut: fail });
+  return storage;
+};
 
 describe("本人と確認できない人のログアウト", () => {
   afterEach(() => {
@@ -26,7 +33,7 @@ describe("本人と確認できない人のログアウト", () => {
     const forced = createForcedSignOut(createStorage());
     const { promise, resolve } = Promise.withResolvers<void>();
 
-    const running = forced.run(() => promise);
+    const running = forced.start({ userId: "user_b", signOut: () => promise });
     const during = forced.read();
     resolve();
     await running;
@@ -38,18 +45,21 @@ describe("本人と確認できない人のログアウト", () => {
   it("失敗したら、操作を止めたままにする", async () => {
     const forced = createForcedSignOut(createStorage());
 
-    await forced.run(failToSignOut);
+    const outcome = await forced.start({ userId: "user_b", signOut: fail });
 
+    expect(outcome).toBe("failed");
     expect(forced.read()).toBe("failed");
   });
 
   it("失敗した後にやり直して成功すると、解除する", async () => {
     const forced = createForcedSignOut(createStorage());
-    await forced.run(failToSignOut);
+    await forced.start({ userId: "user_b", signOut: fail });
 
-    await forced.run(async () => undefined);
+    const outcome = await forced.retry(succeed);
 
+    expect(outcome).toBe("signedOut");
     expect(forced.read()).toBe("none");
+    expect(forced.needsResume()).toBe(false);
   });
 
   it("ログアウトの途中で重ねて呼ばれても、1回しか実行しない", async () => {
@@ -57,8 +67,8 @@ describe("本人と確認できない人のログアウト", () => {
     const { promise, resolve } = Promise.withResolvers<void>();
     const signOut = vi.fn(() => promise);
 
-    const first = forced.run(signOut);
-    await forced.run(signOut);
+    const first = forced.start({ userId: "user_b", signOut });
+    await forced.retry(signOut);
     resolve();
     await first;
 
@@ -70,44 +80,17 @@ describe("本人と確認できない人のログアウト", () => {
     const listener = vi.fn();
     const unsubscribe = forced.subscribe(listener);
 
-    await forced.run(async () => undefined);
+    await forced.start({ userId: "user_b", signOut: succeed });
     unsubscribe();
-    await forced.run(async () => undefined);
+    await forced.start({ userId: "user_b", signOut: succeed });
 
     expect(listener).toHaveBeenCalledTimes(2);
-  });
-
-  it("ログアウトに失敗したまま画面を読み込み直すと、再開が要ると分かる", async () => {
-    const storage = createStorage();
-    await createForcedSignOut(storage).run(failToSignOut);
-
-    const reloaded = createForcedSignOut(storage);
-
-    expect(reloaded.needsResume()).toBe(true);
-  });
-
-  it("ログアウトの途中で画面を読み込み直しても、再開が要ると分かる", () => {
-    const storage = createStorage();
-    createForcedSignOut(storage).run(() => new Promise(() => undefined));
-
-    const reloaded = createForcedSignOut(storage);
-
-    expect(reloaded.needsResume()).toBe(true);
-  });
-
-  it("ログアウトに成功した後は、画面を読み込み直しても再開しない", async () => {
-    const storage = createStorage();
-    await createForcedSignOut(storage).run(async () => undefined);
-
-    const reloaded = createForcedSignOut(storage);
-
-    expect(reloaded.needsResume()).toBe(false);
   });
 
   it("新しくログインすると、操作を止めるのをやめ、読み込み直しても再開しない", async () => {
     const storage = createStorage();
     const forced = createForcedSignOut(storage);
-    await forced.run(failToSignOut);
+    await forced.start({ userId: "user_b", signOut: fail });
 
     forced.reset();
 
@@ -116,16 +99,175 @@ describe("本人と確認できない人のログアウト", () => {
   });
 
   it("端末に保存できなくても、ログアウトできるまで操作を止める", async () => {
-    vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
+    vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new DOMException("denied", "SecurityError");
     });
     const forced = createForcedSignOut(
-      createStoredValue({ kind: "sessionStorage", key: "test" }),
+      createStoredValue({ kind: "localStorage", key: "test" }),
     );
 
-    await forced.run(failToSignOut);
+    await forced.start({ userId: "user_b", signOut: fail });
 
     expect(forced.read()).toBe("failed");
-    expect(forced.needsResume()).toBe(false);
+  });
+
+  describe("画面を読み込み直したとき", () => {
+    it("ログアウトの途中だったなら、再開が要ると分かる", () => {
+      const storage = createStorage();
+      createForcedSignOut(storage).start({
+        userId: "user_b",
+        signOut: () => new Promise(() => undefined),
+      });
+
+      expect(createForcedSignOut(storage).needsResume()).toBe(true);
+    });
+
+    it("ログアウトさせる人のままなら、ログアウトする", async () => {
+      const storage = await createUnfinished("user_b");
+      const forced = createForcedSignOut(storage);
+      const signOut = vi.fn(succeed);
+
+      const outcome = await forced.resume({
+        signOut,
+        fetchUserId: async () => "user_b",
+      });
+
+      expect(outcome).toBe("signedOut");
+      expect(signOut).toHaveBeenCalledOnce();
+      expect(forced.needsResume()).toBe(false);
+    });
+
+    it("誰なのかを確かめている間も、操作を止める", async () => {
+      const forced = createForcedSignOut(await createUnfinished("user_b"));
+
+      forced.resume({
+        signOut: succeed,
+        fetchUserId: () => new Promise(() => undefined),
+      });
+
+      expect(forced.read()).toBe("signingOut");
+    });
+
+    it("違う人がログインしているなら、ログアウトさせずに解除する", async () => {
+      const storage = await createUnfinished("user_b");
+      const forced = createForcedSignOut(storage);
+      const signOut = vi.fn(succeed);
+
+      const outcome = await forced.resume({
+        signOut,
+        fetchUserId: async () => "user_a",
+      });
+
+      expect(outcome).toBe("released");
+      expect(signOut).not.toHaveBeenCalled();
+      expect(forced.read()).toBe("none");
+      expect(storage.read()).toBeNull();
+    });
+
+    it("誰もログインしていないなら、ログアウトを終わらせてログイン画面へ移す", async () => {
+      const forced = createForcedSignOut(await createUnfinished("user_b"));
+      const signOut = vi.fn(succeed);
+
+      await forced.resume({ signOut, fetchUserId: async () => null });
+
+      expect(signOut).toHaveBeenCalledOnce();
+    });
+
+    it("今の利用者を確かめられないなら、ログアウトさせずに止めたままにする", async () => {
+      const storage = await createUnfinished("user_b");
+      const forced = createForcedSignOut(storage);
+      const signOut = vi.fn(succeed);
+
+      const outcome = await forced.resume({ signOut, fetchUserId: fail });
+
+      expect(outcome).toBe("stopped");
+      expect(signOut).not.toHaveBeenCalled();
+      expect(forced.read()).toBe("failed");
+      expect(storage.read()).toBe("user_b");
+    });
+
+    it("ログアウトさせる人が分からないなら、誰がログインしていても止めたままにする", async () => {
+      const storage = await createUnfinished(null);
+      const forced = createForcedSignOut(storage);
+      const signOut = vi.fn(succeed);
+
+      const outcome = await forced.resume({
+        signOut,
+        fetchUserId: async () => "user_a",
+      });
+
+      expect(outcome).toBe("stopped");
+      expect(signOut).not.toHaveBeenCalled();
+      expect(forced.read()).toBe("failed");
+      expect(createForcedSignOut(storage).needsResume()).toBe(true);
+    });
+  });
+
+  describe("ほかのタブで状況が変わったとき", () => {
+    it("ほかのタブでログアウトが要ると分かると、このタブの操作も止める", async () => {
+      const storage = createStorage();
+      const here = createForcedSignOut(storage);
+      await createForcedSignOut(storage).start({
+        userId: "user_b",
+        signOut: fail,
+      });
+
+      const change = here.syncWithOtherTabs();
+
+      expect(change).toBe("stopped");
+      expect(here.read()).toBe("failed");
+    });
+
+    it("ほかのタブでログインし直すと、このタブの操作を止めるのをやめる", async () => {
+      const storage = createStorage();
+      const here = createForcedSignOut(storage);
+      await here.start({ userId: "user_b", signOut: fail });
+      createForcedSignOut(storage).reset();
+
+      const change = here.syncWithOtherTabs();
+
+      expect(change).toBe("released");
+      expect(here.read()).toBe("none");
+    });
+
+    it("このタブの状況と食い違わなければ、何も変えない", () => {
+      const here = createForcedSignOut(createStorage());
+
+      const change = here.syncWithOtherTabs();
+
+      expect(change).toBe("unchanged");
+    });
+
+    it("誰なのかを確かめている間にほかのタブでログインし直したら、ログアウトさせない", async () => {
+      const storage = await createUnfinished("user_b");
+      const here = createForcedSignOut(storage);
+      const signOut = vi.fn(succeed);
+      const { promise, resolve } = Promise.withResolvers<string>();
+
+      const resuming = here.resume({ signOut, fetchUserId: () => promise });
+      createForcedSignOut(storage).reset();
+      here.syncWithOtherTabs();
+      resolve("user_b");
+      const outcome = await resuming;
+
+      expect(outcome).toBe("released");
+      expect(signOut).not.toHaveBeenCalled();
+      expect(here.read()).toBe("none");
+    });
+
+    it("ログアウトの通信中にほかのタブでログインし直したら、通信に失敗しても止め直さない", async () => {
+      const storage = createStorage();
+      const here = createForcedSignOut(storage);
+      const { promise, reject } = Promise.withResolvers<void>();
+
+      const running = here.start({ userId: "user_b", signOut: () => promise });
+      createForcedSignOut(storage).reset();
+      here.syncWithOtherTabs();
+      reject(new Error("offline"));
+      const outcome = await running;
+
+      expect(outcome).toBe("released");
+      expect(here.read()).toBe("none");
+    });
   });
 });

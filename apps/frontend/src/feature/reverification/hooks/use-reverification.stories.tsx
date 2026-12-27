@@ -13,7 +13,7 @@ import type { FetchSignedInUserId } from "./use-signed-in-user-id";
 interface GuardedActionProps {
   action: () => Promise<"saved" | "notFresh">;
   fetchSignedInUserId: FetchSignedInUserId;
-  signOutUnverifiedUser: () => void;
+  signOutUnverifiedUser: (userId: string | null) => void;
 }
 
 const flow: SignInFlow = {
@@ -124,6 +124,7 @@ export const DifferentPerson: Story = {
     await expect(await screen.findByText("different-user")).toBeInTheDocument();
     await expect(args.action).toHaveBeenCalledTimes(1);
     await expect(args.signOutUnverifiedUser).toHaveBeenCalledOnce();
+    await expect(args.signOutUnverifiedUser).toHaveBeenCalledWith("user_b");
     await expect(パスキーの印.ある()).toBe(false);
   },
 };
@@ -143,6 +144,7 @@ export const UnidentifiedThenClosed: Story = {
     await waitFor(() =>
       expect(args.signOutUnverifiedUser).toHaveBeenCalledOnce(),
     );
+    await expect(args.signOutUnverifiedUser).toHaveBeenCalledWith(null);
     await expect(args.action).toHaveBeenCalledTimes(1);
   },
 };
@@ -163,6 +165,7 @@ export const UnidentifiedThenLeft: Story = {
     await waitFor(() =>
       expect(args.signOutUnverifiedUser).toHaveBeenCalledOnce(),
     );
+    await expect(args.signOutUnverifiedUser).toHaveBeenCalledWith(null);
   },
 };
 
@@ -170,16 +173,15 @@ export const DifferentPersonSignOutFails: Story = {
   name: "別の人だと分かりログアウトにも失敗すると、ログアウトするしか選べない",
   args: {
     fetchSignedInUserId: async () => "user_b",
-    signOutUnverifiedUser: () =>
-      void 本人と確認できない人のログアウト.run(() =>
-        Promise.reject(new Error("offline")),
-      ),
+    signOutUnverifiedUser: (userId) =>
+      void 本人と確認できない人のログアウト.start({
+        userId,
+        signOut: () => Promise.reject(new Error("offline")),
+      }),
   },
   beforeEach: ({ args }) => {
     args.action = anActionNeedingCheck();
-    return async () => {
-      await 本人と確認できない人のログアウト.run(async () => undefined);
-    };
+    return () => 本人と確認できない人のログアウト.reset();
   },
   render: (args) => (
     <>

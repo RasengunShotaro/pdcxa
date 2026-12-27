@@ -16,7 +16,7 @@ import type { FetchSignedInUserId } from "./use-signed-in-user-id";
 interface UseReverificationInput {
   readonly currentUserId: string;
   readonly fetchSignedInUserId: FetchSignedInUserId;
-  readonly signOutUnverifiedUser: () => void;
+  readonly signOutUnverifiedUser: (userId: string | null) => void;
 }
 
 interface PendingReverification {
@@ -63,14 +63,14 @@ export const useReverification = ({
     pending?.settle(outcome);
   };
 
-  const rejectSession = () => {
-    signOutUnverifiedUser();
+  const rejectSession = (userId: string | null) => {
+    signOutUnverifiedUser(userId);
     finish("different-user");
   };
 
   const rejectWhenLeaving = useEffectEvent(() => {
     if (isSessionUnidentifiedRef.current) {
-      rejectSession();
+      rejectSession(null);
     }
   });
 
@@ -96,19 +96,20 @@ export const useReverification = ({
     if (!pending) {
       return "unknown";
     }
+    const signedInUserId = await fetchSignedInUserId().catch(() => null);
     const person = 再確認した人を見分ける({
       操作を始めた人のID: pending.requestedBy,
-      再確認した人のID: await fetchSignedInUserId().catch(() => null),
+      再確認した人のID: signedInUserId,
     });
     if (person === "unknown") {
       isSessionUnidentifiedRef.current = true;
       if (hasLeftRef.current) {
-        rejectSession();
+        rejectSession(null);
       }
       return person;
     }
     if (person === "different") {
-      rejectSession();
+      rejectSession(signedInUserId);
       return person;
     }
     if (method === "passkey") {
@@ -126,7 +127,7 @@ export const useReverification = ({
       onSignedIn: identify,
       onCancel: () => {
         if (isSessionUnidentifiedRef.current) {
-          rejectSession();
+          rejectSession(null);
           return;
         }
         finish("cancelled");

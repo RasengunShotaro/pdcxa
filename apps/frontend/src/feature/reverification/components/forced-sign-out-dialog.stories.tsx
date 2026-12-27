@@ -5,6 +5,7 @@ import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import {
   type ForcedSignOutStatus,
   ログアウトの途中の印,
+  ログアウトの途中の印のキー,
   本人と確認できない人のログアウト,
 } from "../forced-sign-out";
 import { ForcedSignOutDialog } from "./forced-sign-out-dialog";
@@ -52,14 +53,13 @@ export const SigningOut: Story = {
 
 export const RetrySucceeds: Story = {
   name: "ログアウトに失敗した後、やり直して成功すると閉じる",
-  beforeEach: () => async () => {
-    await 本人と確認できない人のログアウト.run(async () => undefined);
-  },
+  beforeEach: () => () => 本人と確認できない人のログアウト.reset(),
   render: () => <ForcedSignOutGate />,
   play: async () => {
-    await 本人と確認できない人のログアウト.run(() =>
-      Promise.reject(new Error("offline")),
-    );
+    await 本人と確認できない人のログアウト.start({
+      userId: "user_b",
+      signOut: () => Promise.reject(new Error("offline")),
+    });
 
     await userEvent.click(
       await screen.findByRole("button", { name: "もう一度ログアウトする" }),
@@ -75,10 +75,12 @@ export const RetrySucceeds: Story = {
 export const ResumesAfterReload: Story = {
   name: "ログアウトできないまま画面を読み込み直すと、ログアウトを再開する",
   beforeEach: () => {
-    ログアウトの途中の印.write("1");
+    ログアウトの途中の印.write("user_b");
     return () => 本人と確認できない人のログアウト.reset();
   },
-  render: () => <ForcedSignOutGate />,
+  render: () => (
+    <ForcedSignOutGate fetchSignedInUserId={async () => "user_b"} />
+  ),
   play: async () => {
     await waitFor(() =>
       expect(getRouter().push).toHaveBeenCalledWith("/signin"),
@@ -86,6 +88,56 @@ export const ResumesAfterReload: Story = {
     await waitFor(() =>
       expect(本人と確認できない人のログアウト.needsResume()).toBe(false),
     );
+  },
+};
+
+export const DifferentPersonAfterReload: Story = {
+  name: "読み込み直したときに違う人がログインしていれば、ログアウトさせずに使える",
+  beforeEach: () => {
+    ログアウトの途中の印.write("user_b");
+    return () => 本人と確認できない人のログアウト.reset();
+  },
+  render: () => (
+    <ForcedSignOutGate fetchSignedInUserId={async () => "user_a"} />
+  ),
+  play: async () => {
+    await waitFor(() => expect(ログアウトの途中の印.read()).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    await expect(getRouter().push).not.toHaveBeenCalled();
+  },
+};
+
+const ほかのタブで印が変わる = (value: string | null) => {
+  if (value === null) {
+    ログアウトの途中の印.remove();
+  } else {
+    ログアウトの途中の印.write(value);
+  }
+  window.dispatchEvent(
+    new StorageEvent("storage", { key: ログアウトの途中の印のキー }),
+  );
+};
+
+const reloadPage = fn();
+
+export const FollowsOtherTabs: Story = {
+  name: "ほかのタブに合わせて操作を止め、ログインし直されたら画面を読み込み直す",
+  beforeEach: () => {
+    reloadPage.mockClear();
+    return () => 本人と確認できない人のログアウト.reset();
+  },
+  render: () => <ForcedSignOutGate reloadPage={reloadPage} />,
+  play: async () => {
+    ほかのタブで印が変わる("user_b");
+    await expect(
+      await screen.findByRole("button", { name: "もう一度ログアウトする" }),
+    ).toBeEnabled();
+    await expect(reloadPage).not.toHaveBeenCalled();
+
+    ほかのタブで印が変わる(null);
+    await waitFor(() => expect(reloadPage).toHaveBeenCalledOnce());
   },
 };
 

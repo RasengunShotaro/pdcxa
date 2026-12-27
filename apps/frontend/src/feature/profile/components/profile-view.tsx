@@ -65,7 +65,7 @@ function ProfileSections({ user }: ProfileSectionsProps) {
   const { updateProfilePicture } = useUpdateProfilePicture();
   const { updateProfileHandle } = useUpdateProfileHandle();
   const { fetchSignedInUserId } = useSignedInUserId();
-  const signOutUnverifiedUser = useSignOutUnverifiedUser();
+  const { start: signOutUnverifiedUser } = useSignOutUnverifiedUser();
   const signInFlow = useSignInFlow();
   const isPasskeySupported = usePasskeySupport();
   const { run, dialog } = useReverification({
