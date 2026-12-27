@@ -33,9 +33,15 @@ export const toDatabaseError = (error: unknown): DatabaseError => {
     (cause) => stringProp(cause, "code") !== undefined,
   );
   const code = stringProp(元の失敗, "code");
-  const message = 秘密を伏せる(messageOf(error));
+  const cause = isRecord(error) ? error.cause : undefined;
+  const 手がかり = [
+    ...(code === undefined ? [] : [` (code: ${code})`]),
+    ...(code === undefined && cause instanceof Error && cause !== error
+      ? [` (cause: ${秘密を伏せる(cause.message)})`]
+      : []),
+  ];
   return new DatabaseError({
-    message: code === undefined ? message : `${message} (code: ${code})`,
+    message: [秘密を伏せる(messageOf(error)), ...手がかり].join(""),
     code,
     constraint:
       stringProp(元の失敗, "constraint") ??
