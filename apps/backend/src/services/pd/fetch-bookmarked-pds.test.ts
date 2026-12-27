@@ -18,6 +18,7 @@ const rawPd = (over: Partial<RawPd>): RawPd => ({
   likes: [],
   quotedPd: null,
   quoteCount: 0,
+  mentions: [],
   ...over,
 });
 

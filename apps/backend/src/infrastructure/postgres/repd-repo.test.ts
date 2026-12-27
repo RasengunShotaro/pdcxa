@@ -11,6 +11,7 @@ import {
   it,
 } from "vitest";
 import { pds, rePdLikes, rePds } from "#/db/schema";
+import type { Mention } from "#/domain/mention/mention";
 import { RePdRepository } from "#/domain/repd/repository";
 import type { DbClient as DrizzleDb } from "#/lib/db";
 import {
@@ -69,6 +70,54 @@ describe("RePdRepositoryLive", () => {
         Effect.provide(レイヤー(ctx.db)),
       ),
     );
+
+  const メンション付きで作成する = (mentions: Mention[]) =>
+    Effect.runPromise(
+      RePdRepository.pipe(
+        Effect.flatMap((repo) =>
+          repo.作成する({
+            pdId: ctx.pdId,
+            content: "@taro どう思う？",
+            userId: "author",
+            createdAt: new Date("2027-01-01T00:00:00.000Z"),
+            mentions,
+          }),
+        ),
+        Effect.provide(レイヤー(ctx.db)),
+      ),
+    );
+
+  const PD配下を取得する = () =>
+    Effect.runPromise(
+      RePdRepository.pipe(
+        Effect.flatMap((repo) => repo.PD配下を取得する(ctx.pdId)),
+        Effect.provide(レイヤー(ctx.db)),
+      ),
+    );
+
+  it("メンション付きで作成した RePD は宛先を持って返る", async () => {
+    await メンション付きで作成する([{ handle: "taro", userId: "user_taro" }]);
+
+    const result = await PD配下を取得する();
+
+    expect(result.map((rePd) => rePd.mentions)).toEqual([
+      [],
+      [{ handle: "taro", userId: "user_taro" }],
+    ]);
+  });
+
+  it("宛先を保存できなければ RePD も残さない", async () => {
+    await expect(
+      メンション付きで作成する([
+        { handle: "taro", userId: "user_taro" },
+        { handle: "taro", userId: "user_taro" },
+      ]),
+    ).rejects.toThrow();
+
+    const result = await PD配下を取得する();
+
+    expect(result.map((rePd) => rePd.id)).toEqual([ctx.rePdId]);
+  });
 
   it("いいねが存在しない場合は新規作成する", async () => {
     await いいねをトグルする(ctx.rePdId, "fan1");

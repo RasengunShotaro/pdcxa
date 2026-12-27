@@ -24,6 +24,7 @@ const rawPd = (over: Partial<RawPd>): RawPd => ({
   likes: [],
   quotedPd: null,
   quoteCount: 0,
+  mentions: [],
   ...over,
 });
 
@@ -63,6 +64,7 @@ const テスト環境 = (params: {
         params.ユーザー詳細
           ? Effect.succeed(params.ユーザー詳細)
           : Effect.fail(new UserNotFoundError({ userName })),
+      ユーザー名一覧で取得する: 未使用,
       ユーザーID一覧で取得する: 未使用,
     }),
     Layer.succeed(AuthContext, { userId: params.閲覧者 ?? "u1" }),

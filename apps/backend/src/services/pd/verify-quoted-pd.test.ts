@@ -17,6 +17,7 @@ const rawPd = (id: string): RawPd => ({
   likes: [],
   quotedPd: null,
   quoteCount: 0,
+  mentions: [],
 });
 
 const 既存のPD = (ids: string[]) =>

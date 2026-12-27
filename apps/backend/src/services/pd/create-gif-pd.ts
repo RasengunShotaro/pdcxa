@@ -2,6 +2,7 @@ import { DateTime, Effect } from "effect";
 import { AuthContext } from "#/domain/auth/principal";
 import { PdRepository } from "#/domain/pd/repository";
 import { StorageService } from "#/domain/storage/service";
+import { 本文のメンション先を決める } from "../mention/resolve-mentions";
 import { 引用元のPDを確かめる } from "./verify-quoted-pd";
 
 export const GIFを含むPDを作成する = ({
@@ -18,6 +19,7 @@ export const GIFを含むPDを作成する = ({
     const storage = yield* StorageService;
     const { userId } = yield* AuthContext;
     const 引用元 = yield* 引用元のPDを確かめる(quotedPdId);
+    const mentions = yield* 本文のメンション先を決める(content);
 
     const imageFileName = yield* storage.GIF画像をアップロードする({
       image,
@@ -31,6 +33,7 @@ export const GIFを含むPDを作成する = ({
       createdAt,
       imageFileName,
       quotedPdId: 引用元,
+      mentions,
     });
 
     return { ...created, isMyPd: true, isBookmarked: false };

@@ -1,4 +1,5 @@
 import { z } from "@hono/zod-openapi";
+import { mentionExample, mentionSchema } from "../common/mention-schema";
 
 export const fetchPdQuerySchema = z.object({
   pdId: z
@@ -100,6 +101,7 @@ const quotedPdExample = {
   content: "テストは後から書けば十分だと思う",
   createdAt: "2026-03-12T00:00:00.000Z",
   userId: "user_2abc",
+  mentions: [mentionExample],
 };
 const quotedPdSchema = z
   .object({
@@ -107,6 +109,9 @@ const quotedPdSchema = z
     content: z.string().openapi({ example: quotedPdExample.content }),
     createdAt: z.string().openapi({ example: quotedPdExample.createdAt }),
     userId: z.string().openapi({ example: quotedPdExample.userId }),
+    mentions: z
+      .array(mentionSchema)
+      .openapi({ example: quotedPdExample.mentions }),
   })
   .openapi({ example: quotedPdExample });
 
@@ -125,6 +130,7 @@ const pdItemExample = {
   createdAt: "2026-06-24T00:00:00.000Z",
   userId: "user_2abc",
   imageFileName: null as string | null,
+  mentions: [mentionExample],
 };
 export const pdItemSchema = z
   .object({
@@ -145,6 +151,9 @@ export const pdItemSchema = z
       .string()
       .nullable()
       .openapi({ example: pdItemExample.imageFileName }),
+    mentions: z
+      .array(mentionSchema)
+      .openapi({ example: pdItemExample.mentions }),
   })
   .openapi({ example: pdItemExample });
 

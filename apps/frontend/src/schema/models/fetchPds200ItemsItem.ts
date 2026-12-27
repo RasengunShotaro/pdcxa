@@ -1,4 +1,5 @@
 import type { FetchPds200ItemsItemLikesItem } from './fetchPds200ItemsItemLikesItem';
+import type { FetchPds200ItemsItemMentionsItem } from './fetchPds200ItemsItemMentionsItem';
 import type { FetchPds200ItemsItemQuotedPd } from './fetchPds200ItemsItemQuotedPd';
 
 export type FetchPds200ItemsItem = {
@@ -16,4 +17,5 @@ export type FetchPds200ItemsItem = {
   userId: string;
   /** @nullable */
   imageFileName: string | null;
+  mentions: FetchPds200ItemsItemMentionsItem[];
 };

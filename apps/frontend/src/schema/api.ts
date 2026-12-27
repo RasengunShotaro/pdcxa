@@ -20,13 +20,16 @@ import type {
 import type {
   CreateGifPd201,
   CreateGifPd404,
+  CreateGifPd503,
   CreateGifPdBody,
   CreateInvitation200,
   CreateInvitationBody,
   CreatePd201,
   CreatePd404,
+  CreatePd503,
   CreatePdBody,
   CreateRePd201,
+  CreateRePd503,
   CreateRePdBody,
   FetchBookmarkedPds200,
   FetchBookmarkedPdsParams,
@@ -735,10 +738,15 @@ export type createPdResponse404 = {
   status: 404
 }
 
+export type createPdResponse503 = {
+  data: CreatePd503
+  status: 503
+}
+
 export type createPdResponseSuccess = (createPdResponse201) & {
   headers: Headers;
 };
-export type createPdResponseError = (createPdResponse404) & {
+export type createPdResponseError = (createPdResponse404 | createPdResponse503) & {
   headers: Headers;
 };
 
@@ -788,7 +796,7 @@ return formData;
 
 export const getCreatePdMutationKey = () => ['createPd'] as const;
 
-export const getCreatePdMutationOptions = <TError = CreatePd404,
+export const getCreatePdMutationOptions = <TError = CreatePd404 | CreatePd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPd>>, TError,CreatePdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createPd>>, TError,CreatePdMutationVariables, TContext> => {
 
@@ -817,10 +825,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreatePdMutationResult = NonNullable<Awaited<ReturnType<typeof createPd>>>
     export type CreatePdMutationBody = CreatePdBody | undefined
-    export type CreatePdMutationError = CreatePd404
+    export type CreatePdMutationError = CreatePd404 | CreatePd503
     export type CreatePdMutationVariables = {data?: CreatePdBody}
 
-    export const useCreatePd = <TError = CreatePd404,
+    export const useCreatePd = <TError = CreatePd404 | CreatePd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPd>>, TError,CreatePdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createPd>>,
@@ -841,10 +849,15 @@ export type createGifPdResponse404 = {
   status: 404
 }
 
+export type createGifPdResponse503 = {
+  data: CreateGifPd503
+  status: 503
+}
+
 export type createGifPdResponseSuccess = (createGifPdResponse201) & {
   headers: Headers;
 };
-export type createGifPdResponseError = (createGifPdResponse404) & {
+export type createGifPdResponseError = (createGifPdResponse404 | createGifPdResponse503) & {
   headers: Headers;
 };
 
@@ -894,7 +907,7 @@ return formData;
 
 export const getCreateGifPdMutationKey = () => ['createGifPd'] as const;
 
-export const getCreateGifPdMutationOptions = <TError = CreateGifPd404,
+export const getCreateGifPdMutationOptions = <TError = CreateGifPd404 | CreateGifPd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGifPd>>, TError,CreateGifPdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createGifPd>>, TError,CreateGifPdMutationVariables, TContext> => {
 
@@ -923,10 +936,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateGifPdMutationResult = NonNullable<Awaited<ReturnType<typeof createGifPd>>>
     export type CreateGifPdMutationBody = CreateGifPdBody | undefined
-    export type CreateGifPdMutationError = CreateGifPd404
+    export type CreateGifPdMutationError = CreateGifPd404 | CreateGifPd503
     export type CreateGifPdMutationVariables = {data?: CreateGifPdBody}
 
-    export const useCreateGifPd = <TError = CreateGifPd404,
+    export const useCreateGifPd = <TError = CreateGifPd404 | CreateGifPd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGifPd>>, TError,CreateGifPdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createGifPd>>,
@@ -1434,12 +1447,19 @@ export type createRePdResponse201 = {
   status: 201
 }
 
+export type createRePdResponse503 = {
+  data: CreateRePd503
+  status: 503
+}
+
 export type createRePdResponseSuccess = (createRePdResponse201) & {
   headers: Headers;
 };
-;
+export type createRePdResponseError = (createRePdResponse503) & {
+  headers: Headers;
+};
 
-export type createRePdResponse = (createRePdResponseSuccess)
+export type createRePdResponse = (createRePdResponseSuccess | createRePdResponseError)
 
 export const getCreateRePdUrl = () => {
 
@@ -1466,7 +1486,7 @@ export const createRePd = async (createRePdBody?: CreateRePdBody, options?: Para
 
 export const getCreateRePdMutationKey = () => ['createRePd'] as const;
 
-export const getCreateRePdMutationOptions = <TError = unknown,
+export const getCreateRePdMutationOptions = <TError = CreateRePd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRePd>>, TError,CreateRePdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createRePd>>, TError,CreateRePdMutationVariables, TContext> => {
 
@@ -1495,10 +1515,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateRePdMutationResult = NonNullable<Awaited<ReturnType<typeof createRePd>>>
     export type CreateRePdMutationBody = CreateRePdBody | undefined
-    export type CreateRePdMutationError = unknown
+    export type CreateRePdMutationError = CreateRePd503
     export type CreateRePdMutationVariables = {data?: CreateRePdBody}
 
-    export const useCreateRePd = <TError = unknown,
+    export const useCreateRePd = <TError = CreateRePd503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRePd>>, TError,CreateRePdMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createRePd>>,

@@ -1,5 +1,5 @@
 import type { User } from "@clerk/backend";
-import { Effect, Layer } from "effect";
+import { Array as Arr, Effect, Layer } from "effect";
 import { ClerkClientPort } from "#/domain/clerk/client";
 import { UserNotFoundError } from "#/domain/errors";
 import { type UserDetail, UserDirectory } from "#/domain/user/service";
@@ -14,6 +14,35 @@ const toUserDetail = (user: User): UserDetail => ({
   userName: user.username,
   badges: 公開メタデータからバッジを取り出す(user.publicMetadata),
 });
+
+const 一度に指定できる件数 = 100;
+
+const 分けて取得する = ({
+  keys,
+  条件にする,
+}: {
+  readonly keys: readonly string[];
+  readonly 条件にする: (
+    chunk: string[],
+  ) => { userId: string[] } | { username: string[] };
+}) =>
+  Effect.gen(function* () {
+    const clerk = yield* ClerkClientPort;
+    const pages = yield* Effect.forEach(
+      Arr.chunksOf(keys, 一度に指定できる件数),
+      (chunk) =>
+        Effect.tryPromise({
+          try: () =>
+            clerk.users.getUserList({
+              ...条件にする([...chunk]),
+              limit: chunk.length,
+            }),
+          catch: toClerkError,
+        }),
+      { concurrency: 3 },
+    );
+    return pages.flatMap((page) => page.data.map(toUserDetail));
+  });
 
 export const UserDirectoryLive = Layer.succeed(UserDirectory, {
   ユーザー名で取得する: (userName) =>
@@ -32,16 +61,12 @@ export const UserDirectoryLive = Layer.succeed(UserDirectory, {
       return toUserDetail(raw);
     }),
 
-  ユーザーID一覧で取得する: (userIds) =>
-    Effect.gen(function* () {
-      const clerk = yield* ClerkClientPort;
-      const limit = Math.min(userIds.length, 500);
-
-      const list = yield* Effect.tryPromise({
-        try: () => clerk.users.getUserList({ userId: [...userIds], limit }),
-        catch: toClerkError,
-      });
-
-      return list.data.map(toUserDetail);
+  ユーザー名一覧で取得する: (userNames) =>
+    分けて取得する({
+      keys: userNames,
+      条件にする: (username) => ({ username }),
     }),
+
+  ユーザーID一覧で取得する: (userIds) =>
+    分けて取得する({ keys: userIds, 条件にする: (userId) => ({ userId }) }),
 });

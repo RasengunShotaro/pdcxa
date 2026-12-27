@@ -1,10 +1,12 @@
 import { and, eq, sql } from "drizzle-orm";
 import { Effect, Layer } from "effect";
-import { rePdLikes, rePds as rePdsSchema } from "#/db/schema";
+import { uuidv7 } from "uuidv7";
+import { rePdLikes, rePdMentions, rePds as rePdsSchema } from "#/db/schema";
 import { RePdRepository } from "#/domain/repd/repository";
 import type { RawRePd } from "#/domain/repd/types";
 import { toDatabaseError } from "../error-mapping";
 import { DbClient } from "./client";
+import { RePDの宛先を集める } from "./mention-query";
 
 export const RePdRepositoryLive = Layer.effect(
   RePdRepository,
@@ -39,6 +41,7 @@ export const RePdRepositoryLive = Layer.effect(
           pdId: rePdsSchema.pdId,
           likeCount: likesCountSubquery.count,
           likes: likesDetailsSubquery.userIds,
+          mentions: RePDの宛先を集める(rePdsSchema.id),
         })
         .from(rePdsSchema)
         .leftJoin(
@@ -61,6 +64,7 @@ export const RePdRepositoryLive = Layer.effect(
         pdId: row.pdId,
         likeCount: Number(row.likeCount ?? 0),
         likes: (row.likes ?? []).map((userId) => ({ userId })),
+        mentions: row.mentions,
       }));
 
     return RePdRepository.of({
@@ -75,9 +79,27 @@ export const RePdRepositoryLive = Layer.effect(
           catch: toDatabaseError,
         }),
 
-      作成する: (newRePd) =>
+      作成する: ({ mentions, ...newRePd }) =>
         Effect.tryPromise({
-          try: () => db.insert(rePdsSchema).values(newRePd),
+          try: async () => {
+            const id = uuidv7();
+            const RePDの保存 = db
+              .insert(rePdsSchema)
+              .values({ ...newRePd, id })
+              .returning({ id: rePdsSchema.id });
+
+            if (mentions.length === 0) {
+              await RePDの保存;
+              return;
+            }
+
+            await db
+              .with(db.$with("created_repd").as(RePDの保存))
+              .insert(rePdMentions)
+              .values(
+                mentions.map((mention) => ({ ...mention, targetRePdId: id })),
+              );
+          },
           catch: toDatabaseError,
         }).pipe(Effect.asVoid),
 

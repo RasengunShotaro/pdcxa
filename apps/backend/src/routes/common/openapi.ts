@@ -1,5 +1,8 @@
 import { z } from "@hono/zod-openapi";
 
+export const メンションの宛先を確認できないメッセージ =
+  "メンションの宛先を確認できませんでした";
+
 export const messageSchema = (message: string) =>
   z
     .object({

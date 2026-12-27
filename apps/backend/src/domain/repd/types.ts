@@ -1,3 +1,5 @@
+import type { Mention } from "../mention/mention";
+
 export type RePdLike = {
   readonly userId: string;
 };
@@ -10,6 +12,7 @@ export type RawRePd = {
   readonly pdId: string;
   readonly likeCount: number;
   readonly likes: RePdLike[];
+  readonly mentions: Mention[];
 };
 
 export type RePdDetail = RawRePd & {
@@ -21,4 +24,5 @@ export type NewRePd = {
   readonly content: string;
   readonly userId: string;
   readonly createdAt: Date;
+  readonly mentions: readonly Mention[];
 };
