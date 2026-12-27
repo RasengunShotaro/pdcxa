@@ -58,6 +58,12 @@ bun run test:storybook --run    # story の play function（CI は回さない�
 bun run doctor                  # React Doctor。score 低下なしを確認
 ```
 
+**ログイン・登録・招待・プロフィール・セッションに触れる変更がある場合**（backend だけの変更でも回す。CI は回さない）:
+
+```bash
+cd apps/frontend && bun run test:e2e   # 本物の画面と API の通しテスト。localhost:5432 にテスト用の Postgres が要る
+```
+
 **OpenAPI schema を変えた場合**（backend `app.openapi(...)` の zod。schema の `example` に載る定数を変えただけでも契約は動く）:
 
 ```bash
