@@ -8,7 +8,7 @@ const meta: Meta<typeof LoginSheet> = {
   parameters: { layout: "centered" },
   args: {
     title: "ログイン",
-    description: "メールに届くコードでログインできます",
+    description: "メールに届く確認コードでログインできます",
     children: <p className="px-1 text-sm">フォームがここに入る</p>,
   },
 };
@@ -24,7 +24,7 @@ export const Default: Story = {
 
     const sheet = canvas.getByRole("region", { name: "ログイン" });
 
-    expect(sheet).toHaveTextContent("メールに届くコードでログインできます");
+    expect(sheet).toHaveTextContent("メールに届く確認コードでログインできます");
   },
 };
 

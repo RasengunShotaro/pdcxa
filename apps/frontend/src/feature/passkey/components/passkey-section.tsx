@@ -58,7 +58,7 @@ interface ChangeInput {
 }
 
 const STOPPED_MESSAGE =
-  "本人確認が完了しなかったため、パスキーは変更していません";
+  "本人確認が完了しなかったため、パスキーは変更されていません";
 
 const FAILURE_MESSAGE: Record<
   Exclude<FailureReason, "unknown" | "reverificationStopped">,

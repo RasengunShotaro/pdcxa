@@ -78,10 +78,10 @@ export const EnterAppByCode: Story = {
       "user@example.com",
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "コードを受け取る" }),
+      canvas.getByRole("button", { name: "確認コードを受け取る" }),
     );
 
-    await userEvent.type(await canvas.findByLabelText("コード"), "123456");
+    await userEvent.type(await canvas.findByLabelText("確認コード"), "123456");
 
     await waitFor(() => expect(入場の演出()).toBeInTheDocument());
   },

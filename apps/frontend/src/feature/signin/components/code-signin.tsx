@@ -137,11 +137,11 @@ export function CodeSignIn({
                   type="button"
                   variant="link"
                 >
-                  アドレスを変える
+                  メールアドレスを変更
                 </Button>
               </div>
               <div className="grid gap-2">
-                <FormLabel className={LOGIN_LABEL_CLASS}>コード</FormLabel>
+                <FormLabel className={LOGIN_LABEL_CLASS}>確認コード</FormLabel>
                 <m.div animate={shake}>
                   <FormControl>
                     <InputOTP
@@ -197,7 +197,7 @@ export function CodeSignIn({
               <RotateCw aria-hidden="true" />
             )}
             {isResending
-              ? "送っています"
+              ? "送信しています"
               : resendWait > 0
                 ? `再送する（あと${resendWait}秒）`
                 : "再送する"}

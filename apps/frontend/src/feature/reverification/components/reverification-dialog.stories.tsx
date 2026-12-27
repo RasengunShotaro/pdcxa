@@ -34,14 +34,14 @@ export const ChooseMethod: Story = {
   play: async () => {
     await expect(
       await screen.findByRole("heading", {
-        name: "大事な変更の前に、ご本人か確認します",
+        name: "変更を続けるには、本人確認が必要です",
       }),
     ).toBeInTheDocument();
     await expect(
       screen.getByRole("button", { name: "パスキーで確認する" }),
     ).toBeEnabled();
     await expect(
-      screen.getByRole("button", { name: "メールのコードで確認する" }),
+      screen.getByRole("button", { name: "メールの確認コードで確認する" }),
     ).toBeEnabled();
   },
 };
@@ -64,7 +64,7 @@ export const PasskeyFailed: Story = {
     await clickButton("パスキーで確認する");
 
     await expect(await screen.findByRole("alert")).toHaveTextContent(
-      "パスキーで確認できませんでした。もう一度試すか、メールのコードで確認してください。",
+      "パスキーで確認できませんでした。もう一度試すか、メールの確認コードで本人確認をしてください。",
     );
     await expect(args.onSignedIn).not.toHaveBeenCalled();
   },
@@ -100,7 +100,7 @@ export const CodeSuccess: Story = {
     },
   },
   play: async ({ args }) => {
-    await clickButton("メールのコードで確認する");
+    await clickButton("メールの確認コードで確認する");
     await userEvent.type(await screen.findByLabelText("確認コード"), "123456");
 
     await waitFor(() => expect(args.onSignedIn).toHaveBeenCalledWith("code"));
@@ -121,10 +121,10 @@ export const SendCodeTooMany: Story = {
     },
   },
   play: async () => {
-    await clickButton("メールのコードで確認する");
+    await clickButton("メールの確認コードで確認する");
 
     await expect(await screen.findByRole("alert")).toHaveTextContent(
-      "操作の回数が多すぎます。時間をおいて再試行してください",
+      "操作の回数が多すぎます。時間をおいて再試行してください。",
     );
     await expect(screen.queryByLabelText("確認コード")).not.toBeInTheDocument();
   },
@@ -139,7 +139,7 @@ export const IncorrectCode: Story = {
     },
   },
   play: async ({ args }) => {
-    await clickButton("メールのコードで確認する");
+    await clickButton("メールの確認コードで確認する");
     await userEvent.type(await screen.findByLabelText("確認コード"), "000000");
 
     await expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -156,7 +156,7 @@ export const UnknownPerson: Story = {
     await clickButton("パスキーで確認する");
 
     await expect(await screen.findByRole("alert")).toHaveTextContent(
-      "ご本人か確認できませんでした。もう一度お試しください。",
+      "本人確認ができませんでした。もう一度お試しください。",
     );
   },
 };
@@ -164,7 +164,7 @@ export const UnknownPerson: Story = {
 export const BackToMethods: Story = {
   name: "コードの入力から、確かめる方法の選択に戻れる",
   play: async () => {
-    await clickButton("メールのコードで確認する");
+    await clickButton("メールの確認コードで確認する");
     await clickButton("ほかの方法で確認する");
 
     await expect(
@@ -178,7 +178,9 @@ export const WithoutPasskey: Story = {
   args: { isPasskeyAvailable: false },
   play: async () => {
     await expect(
-      await screen.findByRole("button", { name: "メールのコードで確認する" }),
+      await screen.findByRole("button", {
+        name: "メールの確認コードで確認する",
+      }),
     ).toBeEnabled();
     await expect(
       screen.queryByRole("button", { name: "パスキーで確認する" }),

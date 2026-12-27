@@ -101,7 +101,7 @@ export const Cancelled: Story = {
 
     await waitFor(() =>
       expect(screen().getByRole("status")).toHaveTextContent(
-        "パスキーは追加していません。もう一度追加するか、「あとで」を選べます。",
+        "パスキーの追加がキャンセルされました。もう一度お試しいただくか、「あとで」を選んでください。",
       ),
     );
     await expect(screen().queryByRole("alert")).not.toBeInTheDocument();

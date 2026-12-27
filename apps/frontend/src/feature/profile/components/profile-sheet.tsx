@@ -11,7 +11,7 @@ interface ProfileSheetProps {
 export function ProfileSheet({ open, onOpenChange }: ProfileSheetProps) {
   return (
     <GlassSheet
-      description="プロフィール画像・表示名・ID・パスキー・メールアドレスを変える"
+      description="プロフィール画像・表示名・ID・パスキー・メールアドレスを変更する"
       onOpenChange={onOpenChange}
       open={open}
       size="wide"

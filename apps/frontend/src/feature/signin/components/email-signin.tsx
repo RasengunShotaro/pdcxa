@@ -110,7 +110,7 @@ export function EmailSignIn({
           ) : (
             <Mail aria-hidden="true" />
           )}
-          {isSubmitting ? "送っています" : "コードを受け取る"}
+          {isSubmitting ? "送信しています" : "確認コードを受け取る"}
         </Button>
         <SupportLink onClick={() => onOpenSupport(form.getValues("email"))} />
       </form>

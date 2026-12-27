@@ -6,7 +6,7 @@ import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import { SignInForm } from "./signin-form";
 
 const CODE_SENT =
-  "登録があれば、コードを送りました。届かないときは、迷惑メールの確認か、時間をおいての再送をお試しください";
+  "登録済みのメールアドレスの場合は、確認コードを送信しました。届かないときは、迷惑メールフォルダを確認するか、時間をおいて再送してください。";
 
 const windowの値を差し替える = ({
   name,
@@ -70,9 +70,9 @@ const コードを送る = async (canvasElement: HTMLElement) => {
     "user@example.com",
   );
   await userEvent.click(
-    canvas.getByRole("button", { name: "コードを受け取る" }),
+    canvas.getByRole("button", { name: "確認コードを受け取る" }),
   );
-  return canvas.findByLabelText("コード");
+  return canvas.findByLabelText("確認コード");
 };
 
 const ログインの完了を待つ = () =>
@@ -178,7 +178,7 @@ export const PasskeyFailure: Story = {
     const email = await canvas.findByLabelText("メールアドレス");
     await waitFor(() => expect(email).toBeVisible());
     await expect(canvas.getByRole("alert")).toHaveTextContent(
-      "パスキーでログインできませんでした。もう一度試すか、メールのコードでログインしてください",
+      "パスキーでログインできませんでした。もう一度試すか、メールの確認コードでログインしてください。",
     );
     await expect(パスキーの印.ある()).toBe(false);
   },
@@ -200,7 +200,7 @@ export const PasskeyPending: Story = {
       await canvas.findByRole("button", { name: "確認しています" }),
     ).toBeDisabled();
     await expect(
-      canvas.getByRole("button", { name: "コードを受け取る" }),
+      canvas.getByRole("button", { name: "確認コードを受け取る" }),
     ).toBeDisabled();
   },
 };
@@ -215,7 +215,7 @@ export const InvalidEmail: Story = {
       "not-an-email",
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "コードを受け取る" }),
+      canvas.getByRole("button", { name: "確認コードを受け取る" }),
     );
 
     await expect(
@@ -267,11 +267,11 @@ export const SendTooMany: Story = {
       "user@example.com",
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "コードを受け取る" }),
+      canvas.getByRole("button", { name: "確認コードを受け取る" }),
     );
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "操作の回数が多すぎます。時間をおいて再試行してください",
+      "操作の回数が多すぎます。時間をおいて再試行してください。",
     );
   },
 };
@@ -290,11 +290,11 @@ export const SendOffline: Story = {
 
     await userEvent.type(email, "user@example.com");
     await userEvent.click(
-      canvas.getByRole("button", { name: "コードを受け取る" }),
+      canvas.getByRole("button", { name: "確認コードを受け取る" }),
     );
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "通信できませんでした。インターネットの接続を確認して、もう一度お試しください",
+      "通信できませんでした。インターネットの接続を確認して、もう一度お試しください。",
     );
     await expect(email).toHaveValue("user@example.com");
   },
@@ -347,7 +347,7 @@ export const IncorrectCode: Story = {
     await userEvent.type(code, "000000");
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "コードが正しくありません。最新のメールのコードを入力してください",
+      "確認コードが正しくありません。最新のメールに記載されたコードを入力してください。",
     );
     await expect(code).toHaveValue("");
     await expect(code).toHaveFocus();
@@ -361,7 +361,7 @@ export const ChangeAddress: Story = {
     await コードを送る(canvasElement);
 
     await userEvent.click(
-      canvas.getByRole("button", { name: "アドレスを変える" }),
+      canvas.getByRole("button", { name: "メールアドレスを変更" }),
     );
 
     const email = await canvas.findByLabelText("メールアドレス");
@@ -384,7 +384,7 @@ export const OpenSupport: Story = {
     );
 
     await expect(
-      await canvas.findByLabelText("登録しているメールアドレス"),
+      await canvas.findByLabelText("登録済みのメールアドレス"),
     ).toHaveValue("user@example.com");
     await expect(
       canvas.getByRole("region", { name: "メールが使えない方" }),
@@ -421,12 +421,14 @@ export const BackToCode: Story = {
       canvas.getByRole("button", { name: "メールが使えない方" }),
     );
     await expect(
-      await canvas.findByLabelText("登録しているメールアドレス"),
+      await canvas.findByLabelText("登録済みのメールアドレス"),
     ).toHaveValue("user@example.com");
 
     await userEvent.click(canvas.getByRole("button", { name: "戻る" }));
 
-    await expect(await canvas.findByLabelText("コード")).toBeInTheDocument();
+    await expect(
+      await canvas.findByLabelText("確認コード"),
+    ).toBeInTheDocument();
     await expect(canvas.getByText("user@example.com")).toBeInTheDocument();
   },
 };
@@ -443,14 +445,16 @@ export const SupportAccepted: Story = {
       canvas.getByRole("button", { name: "メールが使えない方" }),
     );
     await userEvent.type(
-      await canvas.findByLabelText("ひとこと"),
+      await canvas.findByLabelText("お問い合わせ内容"),
       "機種変更をしました",
     );
-    await userEvent.click(canvas.getByRole("button", { name: "運営に送る" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "問い合わせを送信する" }),
+    );
 
     await waitFor(() =>
       expect(canvas.getByRole("status")).toHaveTextContent(
-        "受け付けました。登録があれば運営に届きます。急ぐときは、運営に直接ご連絡ください",
+        "お問い合わせを受け付けました。登録済みのメールアドレスの場合は、運営に届きます。お急ぎの場合は、運営に直接ご連絡ください。",
       ),
     );
     await expect(args.sendSupportRequest).toHaveBeenCalledOnce();

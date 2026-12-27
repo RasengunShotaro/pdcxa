@@ -86,7 +86,7 @@ export function PasskeySectionNameForm({
             type="button"
             variant="ghost"
           >
-            やめる
+            キャンセル
           </Button>
           <BusyButton
             busyLabel={busyLabel}

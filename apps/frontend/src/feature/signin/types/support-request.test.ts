@@ -11,7 +11,7 @@ const aSupportRequest = (
 });
 
 describe("supportRequestSchema", () => {
-  test("メールアドレスとひとことがそろえば通る", () => {
+  test("メールアドレスとお問い合わせ内容がそろえば通る", () => {
     const result = v.safeParse(supportRequestSchema, aSupportRequest());
 
     expect(result.success).toBe(true);
@@ -28,16 +28,21 @@ describe("supportRequestSchema", () => {
     );
   });
 
-  test.each(["", "  \n "])("ひとことが空白だけの「%s」なら断る", (message) => {
-    const result = v.safeParse(
-      supportRequestSchema,
-      aSupportRequest({ message }),
-    );
+  test.each(["", "  \n "])(
+    "お問い合わせ内容が空白だけの「%s」なら断る",
+    (message) => {
+      const result = v.safeParse(
+        supportRequestSchema,
+        aSupportRequest({ message }),
+      );
 
-    expect(result.issues?.[0]?.message).toBe("ひとことを入力してください");
-  });
+      expect(result.issues?.[0]?.message).toBe(
+        "お問い合わせ内容を入力してください",
+      );
+    },
+  );
 
-  test("ひとことは500文字まで通る", () => {
+  test("お問い合わせ内容は500文字まで通る", () => {
     const result = v.safeParse(
       supportRequestSchema,
       aSupportRequest({ message: "あ".repeat(500) }),
@@ -46,14 +51,14 @@ describe("supportRequestSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  test("ひとことが501文字なら断る", () => {
+  test("お問い合わせ内容が501文字なら断る", () => {
     const result = v.safeParse(
       supportRequestSchema,
       aSupportRequest({ message: "あ".repeat(501) }),
     );
 
     expect(result.issues?.[0]?.message).toBe(
-      "ひとことは500文字以内で入力してください",
+      "お問い合わせ内容は500文字以内で入力してください",
     );
   });
 });

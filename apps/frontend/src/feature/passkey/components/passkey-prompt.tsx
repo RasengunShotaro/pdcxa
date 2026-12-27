@@ -90,7 +90,7 @@ function AskStep({ state, onAdd, onPostpone }: AskStepProps) {
         role="status"
       >
         {state.status === "cancelled"
-          ? "パスキーは追加していません。もう一度追加するか、「あとで」を選べます。"
+          ? "パスキーの追加がキャンセルされました。もう一度お試しいただくか、「あとで」を選んでください。"
           : null}
       </p>
       <div className="grid w-full gap-2">

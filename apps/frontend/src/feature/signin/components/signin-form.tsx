@@ -130,7 +130,7 @@ export function SignInForm({ flow, sendSupportRequest }: SignInFormProps) {
       title: "ログイン",
       description: methods.パスキー
         ? "指紋や顔、画面ロックでログインできます"
-        : "メールに届くコードでログインできます",
+        : "メールに届く確認コードでログインできます",
       icon: methods.パスキー ? Fingerprint : MailCheck,
       body: (
         <SignInMethodsStep
@@ -145,7 +145,7 @@ export function SignInForm({ flow, sendSupportRequest }: SignInFormProps) {
       ),
     },
     code: {
-      title: "コードを入力",
+      title: "確認コードを入力",
       icon: MailCheck,
       body: (
         <CodeSignIn
@@ -161,7 +161,8 @@ export function SignInForm({ flow, sendSupportRequest }: SignInFormProps) {
     },
     support: {
       title: SUPPORT_TITLE,
-      description: "ログインできないことを、運営に知らせます",
+      description:
+        "メールを受け取れずログインできない場合は、運営にお問い合わせください",
       body: (
         <SupportRequestForm
           defaultEmail={email}

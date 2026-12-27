@@ -64,10 +64,10 @@ export function EmailAddressForm({
         {feedback}
         <div className="flex justify-end">
           <BusyButton
-            busyLabel="コードを送っています"
+            busyLabel="確認コードを送信しています"
             icon={ArrowRight}
             isBusy={isSubmitting}
-            label="確認コードを送る"
+            label="確認コードを送信する"
             type="submit"
           />
         </div>

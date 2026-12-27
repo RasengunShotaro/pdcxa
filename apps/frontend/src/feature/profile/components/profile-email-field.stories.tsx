@@ -24,7 +24,7 @@ const requestCode = async (canvasElement: HTMLElement) => {
     "new@example.com",
   );
   await userEvent.click(
-    canvas.getByRole("button", { name: "確認コードを送る" }),
+    canvas.getByRole("button", { name: "確認コードを送信する" }),
   );
 };
 
@@ -72,7 +72,7 @@ export const InvalidEmail: Story = {
 
     await userEvent.type(canvas.getByLabelText("新しいメールアドレス"), "new@");
     await userEvent.click(
-      canvas.getByRole("button", { name: "確認コードを送る" }),
+      canvas.getByRole("button", { name: "確認コードを送信する" }),
     );
 
     await expect(
@@ -156,7 +156,7 @@ export const ExpiredCode: Story = {
     await enterCode(canvasElement);
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "確認コードの期限が切れました。コードを再送してください。",
+      "確認コードの期限が切れました。確認コードを再送してください。",
     );
     await expect(canvas.getByLabelText("確認コード")).toHaveValue("");
   },
@@ -174,7 +174,7 @@ export const TooManyAttempts: Story = {
     await enterCode(canvasElement);
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "確認コードの入力回数が上限に達しました。コードを再送してください。",
+      "確認コードの入力回数が上限に達しました。確認コードを再送してください。",
     );
   },
 };
@@ -188,7 +188,7 @@ export const SendFailed: Story = {
     await requestCode(canvasElement);
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "確認コードを送れませんでした。時間をおいて再試行してください。",
+      "確認コードを送信できませんでした。時間をおいて再試行してください。",
     );
   },
 };
@@ -201,7 +201,7 @@ export const Sending: Story = {
 
     await expect(
       await within(canvasElement).findByRole("button", {
-        name: "コードを送っています",
+        name: "確認コードを送信しています",
       }),
     ).toBeDisabled();
   },
@@ -219,7 +219,7 @@ export const ReverificationCancelled: Story = {
 
     await waitFor(() =>
       expect(canvas.getByRole("status")).toHaveTextContent(
-        "本人確認が完了しなかったため、メールアドレスは変更していません",
+        "本人確認が完了しなかったため、メールアドレスは変更されていません",
       ),
     );
     await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
@@ -233,7 +233,7 @@ export const CancelCodeEntry: Story = {
 
     await requestCode(canvasElement);
     await userEvent.click(
-      await canvas.findByRole("button", { name: "アドレスを変える" }),
+      await canvas.findByRole("button", { name: "メールアドレスを変更" }),
     );
 
     await expect(

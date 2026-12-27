@@ -77,7 +77,7 @@ export function SupportRequestForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel className={LOGIN_LABEL_CLASS}>
-                登録しているメールアドレス
+                登録済みのメールアドレス
               </FormLabel>
               <FormControl>
                 <Input
@@ -98,11 +98,13 @@ export function SupportRequestForm({
           name="message"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className={LOGIN_LABEL_CLASS}>ひとこと</FormLabel>
+              <FormLabel className={LOGIN_LABEL_CLASS}>
+                お問い合わせ内容
+              </FormLabel>
               <FormControl>
                 <Textarea
                   className={LOGIN_TEXTAREA_CLASS}
-                  placeholder="例: 機種変更で、前のメールを開けません"
+                  placeholder="例: 機種変更をして、以前のメールを開けなくなりました"
                   {...field}
                 />
               </FormControl>
@@ -121,7 +123,7 @@ export function SupportRequestForm({
           ) : (
             <Send aria-hidden="true" />
           )}
-          {isSubmitting ? "送っています" : "運営に送る"}
+          {isSubmitting ? "送信しています" : "問い合わせを送信する"}
         </Button>
         <Button
           className="h-10 justify-self-center hover:bg-foreground/10 dark:hover:bg-foreground/10"

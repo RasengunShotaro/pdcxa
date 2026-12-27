@@ -33,7 +33,7 @@ describe("signinCodeSchema", () => {
       const result = v.safeParse(signinCodeSchema, { code });
 
       expect(result.issues?.[0]?.message).toBe(
-        "コードは6桁の数字で入力してください",
+        "確認コードは6桁の数字で入力してください",
       );
     },
   );

@@ -89,8 +89,8 @@ function DeleteConfirmation({
         </p>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {isLast
-            ? "最後のパスキーです。削除しても、メールのコードでログインできます"
-            : "このパスキーでは、ログインできなくなります"}
+            ? "最後のパスキーです。削除しても、メールの確認コードでログインできます。"
+            : "このパスキーではログインできなくなります"}
         </p>
       </div>
       {feedback}
@@ -101,7 +101,7 @@ function DeleteConfirmation({
           type="button"
           variant="ghost"
         >
-          やめる
+          キャンセル
         </Button>
         <BusyButton
           busyLabel="削除しています"

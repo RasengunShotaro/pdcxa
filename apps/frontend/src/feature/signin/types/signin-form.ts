@@ -9,7 +9,7 @@ export type SigninEmailSchema = v.InferOutput<typeof signinEmailSchema>;
 export const signinCodeSchema = v.object({
   code: v.pipe(
     v.string(),
-    v.regex(/^\d{6}$/, "コードは6桁の数字で入力してください"),
+    v.regex(/^\d{6}$/, "確認コードは6桁の数字で入力してください"),
   ),
 });
 

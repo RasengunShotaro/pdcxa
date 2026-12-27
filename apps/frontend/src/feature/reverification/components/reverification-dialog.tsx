@@ -26,26 +26,26 @@ type Step = { name: "method" } | { name: "code"; sentAt: number };
 
 type BusyWith = "passkey" | "sendCode" | "code";
 
-const REASON_MESSAGE = "大事な変更の前に、ご本人か確認します";
+const REASON_MESSAGE = "変更を続けるには、本人確認が必要です";
 const OFFLINE_MESSAGE =
   "通信できませんでした。インターネットの接続を確認して、もう一度お試しください。";
 
 const SEND_CODE_MESSAGE = {
-  tooMany: "操作の回数が多すぎます。時間をおいて再試行してください",
+  tooMany: "操作の回数が多すぎます。時間をおいて再試行してください。",
   offline: OFFLINE_MESSAGE,
-  unknown: "確認コードを送れませんでした。時間をおいて再試行してください。",
+  unknown: "確認コードを送信できませんでした。時間をおいて再試行してください。",
 } as const;
 
 const CODE_MESSAGE = {
   incorrectCode: "確認コードが正しくありません。もう一度入力してください。",
   tooManyAttempts:
-    "確認コードの入力回数が上限に達しました。コードを再送してください。",
+    "確認コードの入力回数が上限に達しました。確認コードを再送してください。",
   offline: OFFLINE_MESSAGE,
   unknown: "本人確認に失敗しました。時間をおいて再試行してください。",
 } as const;
 
 const UNKNOWN_PERSON_MESSAGE =
-  "ご本人か確認できませんでした。もう一度お試しください。";
+  "本人確認ができませんでした。もう一度お試しください。";
 const PASSKEY_FAILED_MESSAGE = "パスキーで確認できませんでした。";
 
 interface ReverificationStepsProps
@@ -100,7 +100,7 @@ function ReverificationSteps({
         }
         showError(
           email
-            ? `${PASSKEY_FAILED_MESSAGE}もう一度試すか、メールのコードで確認してください。`
+            ? `${PASSKEY_FAILED_MESSAGE}もう一度試すか、メールの確認コードで本人確認をしてください。`
             : `${PASSKEY_FAILED_MESSAGE}もう一度お試しください。`,
         );
       },
@@ -116,7 +116,7 @@ function ReverificationSteps({
           return;
         }
         setStep({ name: "code", sentAt: Date.now() });
-        setFeedback({ kind: "status", message: "確認コードを送りました" });
+        setFeedback({ kind: "status", message: "確認コードを送信しました" });
       },
     });
 
@@ -181,7 +181,7 @@ function ReverificationSteps({
             <p className="text-sm leading-relaxed text-muted-foreground">
               {isPasskeyAvailable
                 ? "指紋や顔、画面ロックで確認できます"
-                : "今のメールアドレスに、確認コードを送ります"}
+                : "現在のメールアドレスに、確認コードを送信します"}
             </p>
           </div>
           <div className="flex w-full flex-col gap-3">
@@ -200,12 +200,12 @@ function ReverificationSteps({
             ) : null}
             {email ? (
               <BusyButton
-                busyLabel="コードを送っています"
+                busyLabel="確認コードを送信しています"
                 className="w-full"
                 disabled={busyWith !== null}
                 icon={MailCheck}
                 isBusy={busyWith === "sendCode"}
-                label="メールのコードで確認する"
+                label="メールの確認コードで確認する"
                 onClick={() => sendCode(email)}
                 size="lg"
                 type="button"
@@ -231,7 +231,7 @@ export function ReverificationDialog({
 
   return (
     <GlassSheet
-      description="パスキーかメールのコードで、本人か確かめる"
+      description="パスキーまたはメールの確認コードで本人確認をする"
       onOpenChange={(open) => {
         if (!open && busyWith === null) {
           onCancel();

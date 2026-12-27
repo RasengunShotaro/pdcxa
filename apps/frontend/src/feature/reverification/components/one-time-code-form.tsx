@@ -158,7 +158,7 @@ export function OneTimeCodeForm({
                 <FormMessage />
                 {feedback}
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <FormDescription>届いた6桁のコードを入力</FormDescription>
+                  <FormDescription>メールに届いた6桁の数字</FormDescription>
                   <ResendCodeButton
                     disabled={isBusy}
                     isResending={isResending}

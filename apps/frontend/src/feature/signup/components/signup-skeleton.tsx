@@ -19,7 +19,7 @@ export function SignupSkeleton({ isChecking }: SignupSkeletonProps) {
         {isChecking ? (
           <>
             <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-            招待を確かめています
+            招待を確認しています
           </>
         ) : null}
       </p>

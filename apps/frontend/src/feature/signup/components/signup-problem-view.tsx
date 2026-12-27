@@ -36,17 +36,21 @@ const contentOf = (problem: SignupProblem): ProblemContent => {
         icon: MailQuestion,
         tone: "problem",
         message:
-          "招待の情報を読み取れませんでした。招待メールのリンクから、もう一度開いてください",
+          "招待の情報を読み取れませんでした。招待メールのリンクを、もう一度開いてください。",
       };
     case "invalidInvitation":
       return {
         icon: MailX,
         tone: "problem",
         message:
-          "この招待は使えません。招待した人に、もう一度送ってもらってください",
+          "この招待リンクは無効です。招待した方に、もう一度招待を送ってもらってください。",
       };
     case "alreadyRegistered":
-      return { icon: UserCheck, tone: "primary", message: "登録済みです" };
+      return {
+        icon: UserCheck,
+        tone: "primary",
+        message: "ログイン画面からログインしてください",
+      };
     case "checkFailed":
       return problem.reason === "offline"
         ? {
@@ -59,7 +63,7 @@ const contentOf = (problem: SignupProblem): ProblemContent => {
             icon: TriangleAlert,
             tone: "problem",
             message:
-              "招待を確かめられませんでした。時間をおいて再試行してください。",
+              "招待を確認できませんでした。時間をおいて再試行してください。",
           };
   }
 };
@@ -113,7 +117,7 @@ export function SignupProblemView({
           ) : (
             <RotateCw aria-hidden="true" className="size-4" />
           )}
-          {isRetrying ? "確かめています" : "もう一度確かめる"}
+          {isRetrying ? "確認しています" : "もう一度確認する"}
         </Button>
       ) : null}
     </div>

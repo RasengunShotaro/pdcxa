@@ -24,10 +24,15 @@ export default meta;
 
 type Story = StoryObj<typeof SupportRequestForm>;
 
-const ひとことを送る = async (canvasElement: HTMLElement) => {
+const お問い合わせ内容を送る = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
-  await userEvent.type(canvas.getByLabelText("ひとこと"), "機種変更をしました");
-  await userEvent.click(canvas.getByRole("button", { name: "運営に送る" }));
+  await userEvent.type(
+    canvas.getByLabelText("お問い合わせ内容"),
+    "機種変更をしました",
+  );
+  await userEvent.click(
+    canvas.getByRole("button", { name: "問い合わせを送信する" }),
+  );
 };
 
 export const EmailKnown: Story = {
@@ -35,7 +40,7 @@ export const EmailKnown: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByLabelText("ひとこと")).toHaveFocus();
+    await expect(canvas.getByLabelText("お問い合わせ内容")).toHaveFocus();
   },
 };
 
@@ -46,7 +51,7 @@ export const EmailUnknown: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.getByLabelText("登録しているメールアドレス"),
+      canvas.getByLabelText("登録済みのメールアドレス"),
     ).toHaveFocus();
   },
 };
@@ -56,10 +61,12 @@ export const EmptyMessage: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByRole("button", { name: "運営に送る" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "問い合わせを送信する" }),
+    );
 
     await expect(
-      await canvas.findByText("ひとことを入力してください"),
+      await canvas.findByText("お問い合わせ内容を入力してください"),
     ).toBeVisible();
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
@@ -71,10 +78,10 @@ export const Pending: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await ひとことを送る(canvasElement);
+    await お問い合わせ内容を送る(canvasElement);
 
     await expect(
-      await canvas.findByRole("button", { name: "送っています" }),
+      await canvas.findByRole("button", { name: "送信しています" }),
     ).toBeDisabled();
   },
 };
@@ -85,10 +92,10 @@ export const TooMany: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await ひとことを送る(canvasElement);
+    await お問い合わせ内容を送る(canvasElement);
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "操作の回数が多すぎます。時間をおいて再試行してください",
+      "操作の回数が多すぎます。時間をおいて再試行してください。",
     );
   },
 };
@@ -99,12 +106,12 @@ export const Failed: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await ひとことを送る(canvasElement);
+    await お問い合わせ内容を送る(canvasElement);
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "通信に失敗しました。再試行してください",
+      "通信に失敗しました。時間をおいて再試行してください。",
     );
-    await expect(canvas.getByLabelText("ひとこと")).toHaveValue(
+    await expect(canvas.getByLabelText("お問い合わせ内容")).toHaveValue(
       "機種変更をしました",
     );
   },

@@ -48,7 +48,7 @@ export const ResendTooMany: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "再送する" }));
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "操作の回数が多すぎます。時間をおいて再試行してください",
+      "操作の回数が多すぎます。時間をおいて再試行してください。",
     );
   },
 };
@@ -59,7 +59,7 @@ export const Pending: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("コード"), "123456");
+    await userEvent.type(canvas.getByLabelText("確認コード"), "123456");
 
     await expect(
       await canvas.findByRole("button", { name: "確認しています" }),
@@ -73,10 +73,10 @@ export const TooManyAttempts: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("コード"), "123456");
+    await userEvent.type(canvas.getByLabelText("確認コード"), "123456");
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "コードの入力回数が上限に達しました。コードを再送してください",
+      "確認コードの入力回数が上限に達しました。確認コードを再送してください。",
     );
   },
 };
@@ -87,12 +87,12 @@ export const Offline: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("コード"), "123456");
+    await userEvent.type(canvas.getByLabelText("確認コード"), "123456");
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "通信できませんでした。インターネットの接続を確認して、もう一度お試しください",
+      "通信できませんでした。インターネットの接続を確認して、もう一度お試しください。",
     );
-    await expect(canvas.getByLabelText("コード")).toHaveValue("123456");
+    await expect(canvas.getByLabelText("確認コード")).toHaveValue("123456");
   },
 };
 
@@ -101,11 +101,11 @@ export const Incomplete: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("コード"), "123");
+    await userEvent.type(canvas.getByLabelText("確認コード"), "123");
     await userEvent.click(canvas.getByRole("button", { name: "ログイン" }));
 
     await expect(
-      await canvas.findByText("コードは6桁の数字で入力してください"),
+      await canvas.findByText("確認コードは6桁の数字で入力してください"),
     ).toBeVisible();
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
@@ -116,7 +116,7 @@ export const PasteWithSpace: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByLabelText("コード"));
+    await userEvent.click(canvas.getByLabelText("確認コード"));
     await userEvent.paste("123 456");
 
     await waitFor(() => expect(args.onSubmit).toHaveBeenCalledOnce());

@@ -31,7 +31,7 @@ type ErrorReason = Exclude<
 
 const CHANGED_MESSAGE = "メールアドレスを変更しました";
 const STOPPED_MESSAGE =
-  "本人確認が完了しなかったため、メールアドレスは変更していません";
+  "本人確認が完了しなかったため、メールアドレスは変更されていません";
 const OFFLINE_MESSAGE =
   "通信できませんでした。インターネットの接続を確認して、もう一度お試しください。";
 
@@ -39,11 +39,12 @@ const ERROR_MESSAGE: Record<ErrorReason, string> = {
   sameAsCurrent: "現在と同じメールアドレスです。別のものを入力してください。",
   taken: "このメールアドレスは既に使われています。別のものを入力してください。",
   invalidEmail: "このメールアドレスは使えません。入力内容を確認してください。",
-  sendFailed: "確認コードを送れませんでした。時間をおいて再試行してください。",
+  sendFailed:
+    "確認コードを送信できませんでした。時間をおいて再試行してください。",
   incorrectCode: "確認コードが正しくありません。もう一度入力してください。",
-  expiredCode: "確認コードの期限が切れました。コードを再送してください。",
+  expiredCode: "確認コードの期限が切れました。確認コードを再送してください。",
   tooManyAttempts:
-    "確認コードの入力回数が上限に達しました。コードを再送してください。",
+    "確認コードの入力回数が上限に達しました。確認コードを再送してください。",
   rateLimited: "操作の回数が多すぎます。時間をおいて再試行してください。",
   notFresh: "本人確認の期限が切れました。もう一度お試しください。",
   unknown:
@@ -106,7 +107,7 @@ export function ProfileEmailField({
       sentAt: Date.now(),
       visit: current.name === "code" ? current.visit : current.visit + 1,
     }));
-    setFeedback({ kind: "status", message: "確認コードを送りました" });
+    setFeedback({ kind: "status", message: "確認コードを送信しました" });
   };
 
   const confirmCode = async (input: {
@@ -141,7 +142,7 @@ export function ProfileEmailField({
     >
       {step.name === "code" ? (
         <OneTimeCodeForm
-          backLabel="アドレスを変える"
+          backLabel="メールアドレスを変更"
           busyLabel="変更しています"
           email={step.email}
           feedback={feedbackSlot}

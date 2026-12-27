@@ -205,7 +205,7 @@ export const ReverificationStopped: Story = {
 
     await waitFor(() =>
       expect(canvas.getByRole("status")).toHaveTextContent(
-        "本人確認が完了しなかったため、パスキーは変更していません",
+        "本人確認が完了しなかったため、パスキーは変更されていません",
       ),
     );
     await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
@@ -259,7 +259,7 @@ export const CancelDelete: Story = {
     );
 
     await userEvent.click(
-      await canvas.findByRole("button", { name: "やめる" }),
+      await canvas.findByRole("button", { name: "キャンセル" }),
     );
 
     await waitFor(() =>
@@ -298,7 +298,7 @@ export const DeleteLast: Story = {
       canvas.getByRole("button", { name: "「Mac の Chrome」を削除" }),
     );
     await expect(
-      await canvas.findByText(/メールのコードでログインできます/),
+      await canvas.findByText(/メールの確認コードでログインできます/),
     ).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole("button", { name: "削除する" }));

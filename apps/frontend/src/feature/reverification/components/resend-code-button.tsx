@@ -43,7 +43,7 @@ export function ResendCodeButton({
       variant="ghost"
     >
       {isResending ? <Loader2 className="animate-spin" /> : <RotateCw />}
-      {isWaiting ? `再送まで${waitSeconds}秒` : "再送する"}
+      {isWaiting ? `再送する（あと${waitSeconds}秒）` : "再送する"}
     </Button>
   );
 }

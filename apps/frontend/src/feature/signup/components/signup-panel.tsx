@@ -31,10 +31,10 @@ const DESCRIPTION: Record<SignupState["status"], string> = {
   notChecked: "表示名とIDを入力してください。",
   checking: "表示名とIDを入力してください。",
   ready: "表示名とIDを入力してください。",
-  linkIncomplete: "登録に進めませんでした。",
-  invalidInvitation: "登録に進めませんでした。",
-  checkFailed: "登録に進めませんでした。",
-  alreadyRegistered: "このメールアドレスは、登録が済んでいます。",
+  linkIncomplete: "登録を続けられません。",
+  invalidInvitation: "登録を続けられません。",
+  checkFailed: "登録を続けられません。",
+  alreadyRegistered: "このメールアドレスは登録済みです。",
 };
 
 const stepOf = (state: SignupState): string =>

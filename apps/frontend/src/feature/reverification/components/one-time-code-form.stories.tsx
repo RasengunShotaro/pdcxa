@@ -16,7 +16,7 @@ const meta: Meta<typeof OneTimeCodeForm> = {
   ],
   parameters: { layout: "fullscreen" },
   args: {
-    backLabel: "アドレスを変える",
+    backLabel: "メールアドレスを変更",
     busyLabel: "変更しています",
     email: "new@example.com",
     feedback: null,
@@ -114,7 +114,7 @@ export const Submitting: Story = {
       await canvas.findByRole("button", { name: "変更しています" }),
     ).toBeDisabled();
     await expect(
-      canvas.getByRole("button", { name: "アドレスを変える" }),
+      canvas.getByRole("button", { name: "メールアドレスを変更" }),
     ).toBeDisabled();
   },
 };
@@ -131,7 +131,7 @@ export const WaitBeforeResend: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.getByRole("button", { name: /再送まで\d+秒/ }),
+      canvas.getByRole("button", { name: /^再送する（あと\d+秒）$/ }),
     ).toBeDisabled();
   },
 };

@@ -5,8 +5,8 @@ export const supportRequestSchema = v.object({
   message: v.pipe(
     v.string(),
     v.trim(),
-    v.minLength(1, "ひとことを入力してください"),
-    v.maxLength(500, "ひとことは500文字以内で入力してください"),
+    v.minLength(1, "お問い合わせ内容を入力してください"),
+    v.maxLength(500, "お問い合わせ内容は500文字以内で入力してください"),
   ),
 });
 

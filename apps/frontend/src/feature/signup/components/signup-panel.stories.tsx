@@ -73,7 +73,7 @@ export const Checking: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByRole("status")).toHaveTextContent(
-      "招待を確かめています",
+      "招待を確認しています",
     );
     await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
@@ -90,7 +90,7 @@ export const InvalidInvitation: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "この招待は使えません。招待した人に、もう一度送ってもらってください",
+      "この招待リンクは無効です。招待した方に、もう一度招待を送ってもらってください。",
     );
     await expect(
       canvas.getByRole("link", { name: "登録済みの方はログイン" }),
@@ -105,7 +105,7 @@ export const LinkIncomplete: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "招待の情報を読み取れませんでした。招待メールのリンクから、もう一度開いてください",
+      "招待の情報を読み取れませんでした。招待メールのリンクを、もう一度開いてください。",
     );
   },
 };
@@ -128,7 +128,7 @@ export const OfflineThenRetry: Story = {
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
       "通信できませんでした。インターネットの接続を確認して、もう一度お試しください。",
     );
-    await expect(canvas.queryByText(/この招待は使えません/)).toBeNull();
+    await expect(canvas.queryByText(/この招待リンクは無効です/)).toBeNull();
     if (args.flow) {
       mocked(args.flow.checkInvitation).mockResolvedValue({
         ok: true,
@@ -136,7 +136,7 @@ export const OfflineThenRetry: Story = {
       });
     }
     await userEvent.click(
-      canvas.getByRole("button", { name: "もう一度確かめる" }),
+      canvas.getByRole("button", { name: "もう一度確認する" }),
     );
 
     await waitFor(() => expect(canvas.getByLabelText("ID")).toBeVisible());
@@ -154,9 +154,9 @@ export const CheckFailed: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "招待を確かめられませんでした。時間をおいて再試行してください。",
+      "招待を確認できませんでした。時間をおいて再試行してください。",
     );
-    await expect(canvas.queryByText(/この招待は使えません/)).toBeNull();
+    await expect(canvas.queryByText(/この招待リンクは無効です/)).toBeNull();
   },
 };
 
@@ -199,7 +199,7 @@ export const AlreadyRegistered: Story = {
     await fillAndSubmit(canvasElement);
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "登録済みです",
+      "ログイン画面からログインしてください",
     );
     await expect(
       canvas.getByRole("link", { name: "ログインへ進む" }),
@@ -224,7 +224,7 @@ export const InvalidatedWhileFilling: Story = {
     await fillAndSubmit(canvasElement);
 
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
-      "この招待は使えません",
+      "この招待リンクは無効です",
     );
   },
 };
