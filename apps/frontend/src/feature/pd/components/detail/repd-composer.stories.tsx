@@ -6,7 +6,24 @@ const meta: Meta<typeof RePdComposer> = {
   title: "PD詳細/RePdComposer",
   component: RePdComposer,
   parameters: { layout: "padded" },
-  args: { isPending: false, onSubmitRePd: () => Promise.resolve() },
+  args: {
+    isPending: false,
+    onSubmitRePd: () => Promise.resolve(),
+    suggestedUsers: [
+      {
+        id: "user_haruka",
+        userFullName: "遥 佐藤",
+        userName: "haruka",
+        imageUrl: "",
+      },
+      {
+        id: "user_ren",
+        userFullName: "蓮 高橋",
+        userName: "ren",
+        imageUrl: "",
+      },
+    ],
+  },
 };
 
 export default meta;
@@ -77,5 +94,30 @@ export const SubmitFailureKeepsInput: Story = {
     expect(
       canvas.getByDisplayValue("送信に失敗するはずの返信"),
     ).toBeInTheDocument();
+  },
+};
+
+export const CandidatesOpenAbove: Story = {
+  name: "候補を入力欄の上に出す",
+  decorators: [
+    (Story) => (
+      <div className="flex min-h-[calc(100svh-2rem)] flex-col">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const textarea = await within(canvasElement).findByRole("textbox");
+
+    await userEvent.type(textarea, "@");
+    const listbox = await within(document.body).findByRole("listbox");
+    const popup = listbox.closest("[data-slot=popover-content]");
+
+    await waitFor(() =>
+      expect(popup?.getBoundingClientRect().top).toBeGreaterThan(0),
+    );
+    expect(popup?.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      textarea.getBoundingClientRect().top,
+    );
   },
 };

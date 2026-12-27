@@ -1,4 +1,5 @@
 import { HttpResponse, http } from "msw";
+import { MOCK_USER_ID } from "@/lib/auth/mock-user";
 import { getCreatePdResponseMock } from "@/schema/api.msw";
 import { 開発用のあしあとを作る } from "./dev-footprint";
 import { 開発用の週間統計 } from "./dev-stats";
@@ -37,6 +38,21 @@ export const 開発用のタイムラインのハンドラ = [
         cursor: params.get("cursor"),
         userName: params.get("userName"),
       }),
+    );
+  }),
+  http.get("*/user/search", ({ request }) => {
+    const q = (new URL(request.url).searchParams.get("q") ?? "")
+      .normalize("NFKC")
+      .toLowerCase();
+    return HttpResponse.json(
+      開発用の投稿者たち
+        .filter(({ id }) => id !== MOCK_USER_ID)
+        .filter(({ userName, firstName, lastName }) =>
+          [userName, `${lastName}${firstName}`, `${firstName}${lastName}`].some(
+            (text) => text.includes(q),
+          ),
+        )
+        .map((author) => ({ ...author, imageUrl: "" })),
     );
   }),
   http.get("*/user/details", () =>

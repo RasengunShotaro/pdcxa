@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/elements/empty-state";
 import { ListError } from "@/components/elements/list-error";
 import { ListSkeleton } from "@/components/elements/list-skeleton";
 import { Button } from "@/components/ui/button";
+import { PDに関わる人を新しい順に並べる } from "@/feature/mention/utils/suggested-candidates";
 import { usePd } from "@/hooks/use-pd";
 import { useRePd } from "@/hooks/use-repd";
 import { PdDetailCard } from "./pd-detail-card";
@@ -89,6 +90,10 @@ export function PdDetailView({ pdId }: PdDetailViewProps) {
           <RePdComposer
             isPending={isCreating}
             onSubmitRePd={(content) => createRePd(content)}
+            suggestedUsers={PDに関わる人を新しい順に並べる({
+              投稿者: state.pd.userDetail,
+              rePds,
+            })}
           />
         </>
       ) : null}

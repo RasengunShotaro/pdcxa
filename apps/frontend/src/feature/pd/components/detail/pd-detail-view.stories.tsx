@@ -290,3 +290,21 @@ export const ReplyFromComposer: Story = {
     );
   },
 };
+
+export const SuggestsPeopleInThread: Story = {
+  name: "RePD で @ を打つと、投稿者と返信した人が候補に出る",
+  parameters: {
+    msw: { handlers: [userDetailsHandler(), pdOk(), repdsOk()] },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText("とても参考になりました");
+
+    await userEvent.type(await canvas.findByRole("textbox"), "@");
+
+    const options = await within(document.body).findAllByRole("option");
+    expect(
+      options.map((option) => within(option).getByText(/^@/).textContent),
+    ).toEqual(["@taro", "@hanako", "@jiro"]);
+  },
+};
