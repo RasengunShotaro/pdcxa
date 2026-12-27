@@ -13,6 +13,7 @@ import {
   type LoadPage,
   loadPage as loadFromServer,
 } from "@/lib/navigation/load-page";
+import { useMethodChangePeriod } from "../hooks/use-method-change-period";
 import { useMoveToApp } from "../hooks/use-move-to-app";
 import { useSendSupportRequest } from "../hooks/use-send-support-request";
 import { useSigninDevice } from "../hooks/use-signin-device";
@@ -21,6 +22,7 @@ import { アプリへ入る演出を始める } from "../transition/enter-app-tr
 import type { SendSupportRequest } from "../types/support-request";
 import { CodeSignIn } from "./code-signin";
 import { LoginSheet } from "./login-scene/login-sheet";
+import { MethodChangeNotice } from "./method-change-notice";
 import { SignInMethodsStep } from "./signin-methods-step";
 import { SupportAccepted } from "./support-accepted";
 import { SupportRequestForm } from "./support-request-form";
@@ -29,7 +31,10 @@ interface SignInFormProps {
   flow?: SignInFlow;
   sendSupportRequest?: SendSupportRequest;
   loadPage?: LoadPage;
+  now?: () => Date;
 }
+
+const 今の時刻 = (): Date => new Date();
 
 type StepName = "methods" | "code" | "support" | "supportAccepted";
 
@@ -63,12 +68,14 @@ export function SignInForm({
   flow,
   sendSupportRequest,
   loadPage = loadFromServer,
+  now = 今の時刻,
 }: SignInFormProps) {
   const connectedFlow = useSignInFlow();
   const connectedSupport = useSendSupportRequest();
   const signIn = flow ?? connectedFlow;
   const sendRequest = sendSupportRequest ?? connectedSupport.sendSupportRequest;
   const device = useSigninDevice();
+  const isMethodChangePeriod = useMethodChangePeriod(now);
   const { isMoving: isLeaving, moveToApp } = useMoveToApp({
     history: "push",
     loadPage,
@@ -86,6 +93,8 @@ export function SignInForm({
   });
 
   const isWelcome = methods.パスキー && !methods.メール;
+  const showsMethodChange =
+    isMethodChangePeriod && !device.使ったことがある && !hasPasskeyFailed;
 
   const moveTo = (next: { step: StepName; direction: StepDirection }) =>
     setProgress((current) => ({ ...current, ...next, hasMoved: true }));
@@ -152,17 +161,23 @@ export function SignInForm({
         ? "指紋・顔認証・PINなどでログイン"
         : "メールに届く確認コードでログインできます",
       icon: methods.パスキー ? Fingerprint : MailCheck,
+      hidesIconOnPhone: showsMethodChange,
       body: (
-        <SignInMethodsStep
-          defaultEmail={email}
-          isLeaving={isLeaving}
-          methods={methods}
-          onChooseEmail={() => setHasChosenEmail(true)}
-          onOpenSupport={openSupport}
-          onPasskey={signInWithPasskey}
-          onSendCode={sendCode}
-          shouldFocusEmail={progress.hasMoved || hasChosenEmail}
-        />
+        <>
+          {showsMethodChange ? (
+            <MethodChangeNotice supportsPasskey={methods.パスキー} />
+          ) : null}
+          <SignInMethodsStep
+            defaultEmail={email}
+            isLeaving={isLeaving}
+            methods={methods}
+            onChooseEmail={() => setHasChosenEmail(true)}
+            onOpenSupport={openSupport}
+            onPasskey={signInWithPasskey}
+            onSendCode={sendCode}
+            shouldFocusEmail={progress.hasMoved || hasChosenEmail}
+          />
+        </>
       ),
     },
     code: {
