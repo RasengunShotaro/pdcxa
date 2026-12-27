@@ -18,7 +18,11 @@ const aUser = (overrides: Partial<UserDetail>): UserDetail => ({
   ...overrides,
 });
 
-const createDirectory = (params: { users: UserDetail[]; 閲覧者: string }) => {
+const createDirectory = (params: {
+  users: UserDetail[];
+  閲覧者: string;
+  当たる検索語?: string;
+}) => {
   const 検索された文字列: string[] = [];
   const layer = Layer.mergeAll(
     Layer.succeed(UserDirectory, {
@@ -26,7 +30,9 @@ const createDirectory = (params: { users: UserDetail[]; 閲覧者: string }) => 
       ユーザーID一覧で取得する: 未使用,
       文字列で探す: (query) => {
         検索された文字列.push(query);
-        return Effect.succeed(params.users);
+        const 当たるか =
+          params.当たる検索語 === undefined || query === params.当たる検索語;
+        return Effect.succeed(当たるか ? params.users : []);
       },
     }),
     Layer.succeed(AuthContext, { userId: params.閲覧者 }),
@@ -66,5 +72,35 @@ describe("メンション候補を探す", () => {
     );
 
     expect(検索された文字列).toEqual(["TARO"]);
+  });
+
+  it("空白なしでつなげた姓名でも、同じ文字で始まる別の人を除いて見つける", async () => {
+    const { layer } = createDirectory({
+      users: [
+        aUser({ id: "tanaka", firstName: "太郎", lastName: "田中" }),
+        aUser({ id: "tamura", firstName: "花子", lastName: "田村" }),
+      ],
+      閲覧者: "viewer",
+      当たる検索語: "田",
+    });
+
+    const result = await Effect.runPromise(
+      メンション候補を探す("田中太郎").pipe(Effect.provide(layer)),
+    );
+
+    expect(result.map(({ id }) => id)).toEqual(["tanaka"]);
+  });
+
+  it("英数字だけの検索語では、見つからなくても取り直さない", async () => {
+    const { layer, 検索された文字列 } = createDirectory({
+      users: [],
+      閲覧者: "viewer",
+    });
+
+    await Effect.runPromise(
+      メンション候補を探す("gmail").pipe(Effect.provide(layer)),
+    );
+
+    expect(検索された文字列).toEqual(["gmail"]);
   });
 });
