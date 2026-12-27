@@ -20,6 +20,7 @@ export const RawPdMother = (override: Partial<RawPd>): RawPd => ({
   likeCount: 0,
   replyCount: 0,
   likes: [],
+  mentions: [],
   isMyPd: false,
   isBookmarked: false,
   imageFileName: null,

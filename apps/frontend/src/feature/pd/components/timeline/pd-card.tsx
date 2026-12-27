@@ -73,6 +73,7 @@ export function PdCard({
               : "text-[0.9688rem] leading-[1.85]",
           )}
           content={pd.content}
+          mentions={pd.mentions}
         />
 
         <PdCardImage

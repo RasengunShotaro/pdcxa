@@ -29,6 +29,7 @@ const aPd = (id: string, overrides: Partial<Pd> = {}): Pd => ({
   likeCount: 0,
   replyCount: 0,
   likes: [],
+  mentions: [],
   isMyPd: false,
   isBookmarked: false,
   imageFileName: null,

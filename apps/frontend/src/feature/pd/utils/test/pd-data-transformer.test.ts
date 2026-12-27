@@ -83,6 +83,7 @@ describe("ユーザーIDリストを抽出する", () => {
           content: "引用元",
           createdAt: "2026-03-12T00:00:00.000Z",
           userId: "user-9",
+          mentions: [],
         },
       }),
     ];
@@ -90,6 +91,90 @@ describe("ユーザーIDリストを抽出する", () => {
     const result = ユーザーIDリストを抽出する(rawPds);
 
     expect(result).toEqual(["user-1", "user-9"]);
+  });
+
+  test("宛先のユーザーも取得の対象に含める", () => {
+    const rawPds = [
+      RawPdMother({
+        userId: "user-1",
+        mentions: [{ handle: "taro", userId: "user-taro" }],
+        quotedPd: {
+          id: "pd-0",
+          content: "@hanako 引用元",
+          createdAt: "2026-03-12T00:00:00.000Z",
+          userId: "user-9",
+          mentions: [{ handle: "hanako", userId: "user-hanako" }],
+        },
+      }),
+    ];
+
+    const result = ユーザーIDリストを抽出する(rawPds);
+
+    expect(new Set(result)).toEqual(
+      new Set(["user-1", "user-taro", "user-9", "user-hanako"]),
+    );
+  });
+});
+
+describe("PDを詳細化する（メンション）", () => {
+  test("宛先に今の ID を付ける", () => {
+    const rawPds = [
+      RawPdMother({ mentions: [{ handle: "old", userId: "user-taro" }] }),
+    ];
+    const userDetails = [
+      UserDetailMother({ id: "user-taro", userName: "new" }),
+    ];
+
+    const [result] = PDを詳細化する(rawPds, userDetails);
+
+    expect(result.mentions).toEqual([
+      { handle: "old", userId: "user-taro", userName: "new" },
+    ]);
+  });
+
+  test("引用元の宛先に今の ID を付ける", () => {
+    const rawPds = [
+      RawPdMother({
+        quotedPd: {
+          id: "pd-0",
+          content: "@old 引用元",
+          createdAt: "2026-03-12T00:00:00.000Z",
+          userId: "user-9",
+          mentions: [{ handle: "old", userId: "user-taro" }],
+        },
+      }),
+    ];
+    const userDetails = [
+      UserDetailMother({ id: "user-taro", userName: "new" }),
+    ];
+
+    const [result] = PDを詳細化する(rawPds, userDetails);
+
+    expect(result.quotedPd?.mentions).toEqual([
+      { handle: "old", userId: "user-taro", userName: "new" },
+    ]);
+  });
+
+  test("情報が取れない人と ID の無い人は mentions から除く", () => {
+    const rawPds = [
+      RawPdMother({
+        mentions: [
+          { handle: "left", userId: "user-left" },
+          { handle: "noid", userId: "user-noid" },
+          { handle: "taro", userId: "user-taro" },
+        ],
+      }),
+    ];
+    const userDetails = [
+      UserDetailMother({ id: "user-noid", userName: null }),
+      UserDetailMother({ id: "user-taro", userName: "taro" }),
+    ];
+
+    const [result] = PDを詳細化する(rawPds, userDetails);
+
+    expect(result.mentions).toEqual([
+      { handle: "taro", userId: "user-taro", userName: "taro" },
+    ]);
   });
 });
 
@@ -103,6 +188,7 @@ describe("PDを詳細化する（引用）", () => {
           content: "引用元",
           createdAt: "2026-03-12T00:00:00.000Z",
           userId: "user-9",
+          mentions: [],
         },
       }),
     ];
@@ -123,6 +209,7 @@ describe("PDを詳細化する（引用）", () => {
       content: "引用元",
       createdAt: "2026-03-12T00:00:00.000Z",
       userId: "user-9",
+      mentions: [],
       userDetail: {
         userFullName: "陽 佐藤",
         imageUrl: "https://example.com/hinata.jpg",
@@ -141,6 +228,7 @@ describe("PDを詳細化する（引用）", () => {
           content: "引用元",
           createdAt: "2026-03-12T00:00:00.000Z",
           userId: "user-9",
+          mentions: [],
         },
       }),
     ];

@@ -15,9 +15,17 @@ export const 作成したPDを詳細化する = ({
 
   return {
     ...created,
+    mentions: created.mentions.map((mention) => ({
+      ...mention,
+      userName: mention.handle,
+    })),
     quotedPd:
       created.quotedPd && quotedFrom?.id === created.quotedPd.id
-        ? { ...created.quotedPd, userDetail: quotedFrom.userDetail }
+        ? {
+            ...created.quotedPd,
+            mentions: quotedFrom.mentions,
+            userDetail: quotedFrom.userDetail,
+          }
         : null,
     userDetail: {
       id: user?.id ?? created.userId,

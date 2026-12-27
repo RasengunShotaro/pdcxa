@@ -11,6 +11,7 @@ const aPd = (overrides: Partial<Pd> = {}): Pd => ({
   likeCount: 3,
   replyCount: 1,
   likes: [],
+  mentions: [],
   isMyPd: false,
   isBookmarked: false,
   imageFileName: null,
@@ -37,6 +38,7 @@ describe("PDを引用元にする", () => {
       content: "テストは後から書けば十分だと思う",
       createdAt: "2026-03-12T00:00:00.000Z",
       userId: "hinata",
+      mentions: [],
       userDetail: {
         userFullName: "佐藤 陽",
         imageUrl: "https://example.com/hinata.png",
@@ -44,6 +46,19 @@ describe("PDを引用元にする", () => {
         badges: [],
       },
     });
+  });
+
+  test("本文の宛先を引用元に引き継ぐ", () => {
+    const pd = aPd({
+      content: "@taro これ見て",
+      mentions: [{ handle: "taro", userId: "user-taro", userName: "taro_new" }],
+    });
+
+    const result = PDを引用元にする(pd);
+
+    expect(result.mentions).toEqual([
+      { handle: "taro", userId: "user-taro", userName: "taro_new" },
+    ]);
   });
 
   test("引用元の投稿者のバッジを引き継ぐ", () => {

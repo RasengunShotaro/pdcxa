@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { 本文をメンションで分ける } from "@/feature/mention/utils/split-mentions";
 import type { QuotedPd } from "@/feature/pd/types";
 import { 著者の名前を決める } from "@/feature/pd/utils/author-display";
 import {
@@ -40,7 +42,15 @@ export function QuotedPdCard({ quotedPd, linked = true }: QuotedPdCardProps) {
         </time>
       </span>
       <span className="line-clamp-4 whitespace-pre-wrap break-words text-[0.875rem] leading-[1.7] text-ink-2">
-        {quotedPd.content}
+        {本文をメンションで分ける(quotedPd).map((断片) =>
+          断片.kind === "mention" ? (
+            <span className="text-brand-ink" key={断片.start}>
+              @{断片.userName}
+            </span>
+          ) : (
+            <Fragment key={断片.start}>{断片.text}</Fragment>
+          ),
+        )}
       </span>
     </>
   );

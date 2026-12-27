@@ -8,6 +8,7 @@ const aQuotedPd = (badges: string[]): QuotedPd => ({
   content: "テストは後から書けば十分だと思う",
   createdAt: "2026-03-12T00:00:00.000Z",
   userId: "u-taro",
+  mentions: [],
   userDetail: {
     userFullName: "太郎 山田",
     imageUrl: "",
@@ -72,5 +73,22 @@ export const WithoutBadge: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.queryByText("初代様")).not.toBeInTheDocument();
+  },
+};
+
+export const MentionInQuoteIsNotLink: Story = {
+  name: "引用カードの中にリンクを入れない",
+  args: {
+    quotedPd: {
+      ...aQuotedPd([]),
+      content: "ねえ@old さん、これどう思う？",
+      mentions: [{ handle: "old", userId: "u-hanako", userName: "new" }],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText("@new")).toBeVisible();
+    await expect(canvas.getAllByRole("link")).toHaveLength(1);
   },
 };

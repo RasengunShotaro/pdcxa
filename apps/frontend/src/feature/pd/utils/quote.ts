@@ -7,6 +7,7 @@ export const PDを引用元にする = (pd: Pd): QuotedPd => ({
   content: pd.content,
   createdAt: pd.createdAt,
   userId: pd.userId,
+  mentions: pd.mentions,
   userDetail: {
     userFullName: pd.userDetail.userFullName,
     imageUrl: pd.userDetail.imageUrl,

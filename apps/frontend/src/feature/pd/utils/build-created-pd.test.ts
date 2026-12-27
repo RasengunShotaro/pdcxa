@@ -11,6 +11,7 @@ const aCreatedPd = (overrides: Partial<RawPd> = {}): RawPd => ({
   likeCount: 0,
   replyCount: 0,
   likes: [],
+  mentions: [],
   isMyPd: true,
   isBookmarked: false,
   imageFileName: null,
@@ -81,6 +82,7 @@ describe("作成したPDを詳細化する", () => {
       content: "引用元",
       createdAt: "2026-03-12T00:00:00.000Z",
       userId: "hinata",
+      mentions: [],
     };
 
     const result = 作成したPDを詳細化する({
@@ -98,5 +100,52 @@ describe("作成したPDを詳細化する", () => {
     });
 
     expect(result.quotedPd?.userDetail.userFullName).toBe("佐藤 陽");
+  });
+
+  test("投稿直後は書いた ID のまま表示する", () => {
+    const result = 作成したPDを詳細化する({
+      created: aCreatedPd({
+        content: "@taro 今日暇？",
+        mentions: [{ handle: "taro", userId: "user-taro" }],
+      }),
+      user: aUser(),
+    });
+
+    expect(result.mentions).toEqual([
+      { handle: "taro", userId: "user-taro", userName: "taro" },
+    ]);
+  });
+
+  test("引用して作成した PD は引用元に出していた宛先の今の ID を引き継ぐ", () => {
+    const quoted = {
+      id: "pd-0",
+      content: "@old 引用元",
+      createdAt: "2026-03-12T00:00:00.000Z",
+      userId: "hinata",
+    };
+
+    const result = 作成したPDを詳細化する({
+      created: aCreatedPd({
+        quotedPd: {
+          ...quoted,
+          mentions: [{ handle: "old", userId: "user-taro" }],
+        },
+      }),
+      user: aUser(),
+      quotedFrom: {
+        ...quoted,
+        mentions: [{ handle: "old", userId: "user-taro", userName: "new" }],
+        userDetail: {
+          userFullName: "佐藤 陽",
+          imageUrl: "",
+          userName: "hinata",
+          badges: [],
+        },
+      },
+    });
+
+    expect(result.quotedPd?.mentions).toEqual([
+      { handle: "old", userId: "user-taro", userName: "new" },
+    ]);
   });
 });

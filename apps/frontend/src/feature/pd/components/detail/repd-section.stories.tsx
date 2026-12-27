@@ -14,6 +14,7 @@ const aRePd = (overrides: { id: string; content: string }): RePd => ({
   userId: "u-hanako",
   likeCount: 0,
   likes: [],
+  mentions: [],
   isMyRePd: false,
   userDetail: {
     id: "u-hanako",
