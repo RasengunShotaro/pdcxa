@@ -1,0 +1,184 @@
+import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { passkey } from "@better-auth/passkey";
+import { betterAuth } from "better-auth";
+import { emailOTP } from "better-auth/plugins";
+import { uuidv7 } from "uuidv7";
+import {
+  accounts,
+  passkeys,
+  sessions,
+  users,
+  verifications,
+} from "#/db/schema";
+import type { メール, 送信の要求の種類 } from "#/domain/mail/sender";
+import type { DbClient } from "#/lib/db";
+import { 秘密を伏せた記録 } from "./auth-log";
+import { 使う経路だけを通す } from "./plugins/closed-paths";
+import { メールアドレスの変更を守る } from "./plugins/email-change";
+import { 再確認を求める } from "./plugins/fresh-session";
+import { 送りすぎを止める } from "./plugins/mail-guard";
+import { コードの間違いの応答をそろえる } from "./plugins/uniform-sign-in";
+import { 使わない経路, 認証の入口 } from "./sensitive-paths";
+
+export type 認証の依存 = {
+  readonly db: DbClient;
+  readonly appUrl: string;
+  readonly secret: string;
+  readonly メールを送る: (mail: メール) => Promise<void>;
+  readonly 要求を受け付ける: (request: {
+    readonly address: string;
+    readonly source: string;
+    readonly kind: 送信の要求の種類;
+  }) => Promise<"ok" | "too-many">;
+  readonly 応答の後に行う?: (処理: Promise<unknown>) => void;
+};
+
+const メールの失敗を記録する = ({
+  mail,
+  error,
+}: {
+  mail: メール;
+  error: unknown;
+}): void => {
+  const 記録 = 秘密を伏せた記録({
+    message: `メールを送れない: ${mail.kind}`,
+    details: [error],
+  }).replaceAll(mail.to, "[伏せた値]");
+  console.error(
+    "code" in mail ? 記録.replaceAll(mail.code, "[伏せた値]") : 記録,
+  );
+};
+
+export const 認証を作る = ({
+  db,
+  appUrl,
+  secret,
+  メールを送る,
+  要求を受け付ける,
+  応答の後に行う,
+}: 認証の依存) => {
+  const { origin, hostname } = new URL(appUrl);
+
+  const 失敗を応答に出さずに送る = async (mail: メール): Promise<void> => {
+    try {
+      await メールを送る(mail);
+    } catch (error) {
+      メールの失敗を記録する({ mail, error });
+    }
+  };
+
+  const 旧アドレスに知らせる = async ({
+    address,
+    source,
+  }: {
+    address: string;
+    source: string;
+  }): Promise<void> => {
+    const mail: メール = { kind: "email-changed", to: address };
+    try {
+      await 要求を受け付ける({ address, source, kind: mail.kind });
+    } catch (error) {
+      メールの失敗を記録する({ mail, error });
+    }
+    await 失敗を応答に出さずに送る(mail);
+  };
+
+  const メールのコード = emailOTP({
+    otpLength: 6,
+    expiresIn: 300,
+    allowedAttempts: 3,
+    disableSignUp: true,
+    storeOTP: "hashed",
+    changeEmail: { enabled: true },
+    sendVerificationOTP: async ({ email, otp, type }) => {
+      if (type === "sign-in" || type === "change-email") {
+        await 失敗を応答に出さずに送る({ kind: type, to: email, code: otp });
+      }
+    },
+  });
+
+  const auth = betterAuth({
+    appName: "PDCXA",
+    baseURL: origin,
+    basePath: 認証の入口,
+    secret,
+    trustedOrigins: [origin],
+    disabledPaths: [...使わない経路],
+    telemetry: { enabled: false },
+    rateLimit: { enabled: false },
+    database: drizzleAdapter(db, {
+      provider: "pg",
+      transaction: false,
+      schema: {
+        user: users,
+        session: sessions,
+        account: accounts,
+        verification: verifications,
+        passkey: passkeys,
+      },
+    }),
+    user: {
+      additionalFields: {
+        userName: { type: "string", required: false, input: false },
+        badges: { type: "string[]", required: false, input: false },
+      },
+    },
+    session: {
+      expiresIn: 2592000,
+      updateAge: 86400,
+      freshAge: 600,
+      cookieCache: { enabled: true, maxAge: 300 },
+    },
+    advanced: {
+      ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
+      database: { generateId: () => uuidv7() },
+      // 書かないと、NODE_ENV が test のときだけ確認が外れ、テストが本番と違う動きになる
+      disableOriginCheck: false,
+      disableCSRFCheck: false,
+      ...(応答の後に行う && { backgroundTasks: { handler: 応答の後に行う } }),
+    },
+    logger: {
+      level: "warn",
+      log: (level, message, ...details) => {
+        console[level](秘密を伏せた記録({ message, details }));
+      },
+    },
+    // 投げさせないと、ルーターが失敗をそのまま console.error に出し、SQL に渡した値が残る
+    onAPIError: { throw: true },
+    plugins: [
+      使う経路だけを通す(),
+      再確認を求める(),
+      メールのコード,
+      メールアドレスの変更を守る({
+        元の変更の処理: メールのコード.endpoints.changeEmailEmailOTP,
+        旧アドレスに知らせる,
+      }),
+      送りすぎを止める({ 要求を受け付ける }),
+      コードの間違いの応答をそろえる(メールのコード),
+      passkey({
+        rpID: hostname,
+        rpName: "PDCXA",
+        origin,
+        authenticatorSelection: {
+          userVerification: "required",
+          residentKey: "required",
+        },
+      }),
+    ],
+  });
+
+  const handler = async (request: Request): Promise<Response> => {
+    try {
+      return await auth.handler(request);
+    } catch (error) {
+      console.error(
+        秘密を伏せた記録({ message: "認証の処理に失敗した", details: [error] }),
+      );
+      return new Response(null, { status: 500 });
+    }
+  };
+
+  return { ...auth, handler, fetch: handler };
+};
+
+export type Auth = ReturnType<typeof 認証を作る>;

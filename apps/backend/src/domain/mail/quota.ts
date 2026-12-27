@@ -13,6 +13,9 @@ export const 送信の要求として数える種類: readonly 送信の要求�
   "email-changed",
 ];
 
+export const 上限で断る要求か = (kind: 送信の要求の種類): boolean =>
+  kind !== "email-changed";
+
 export const 送信の要求を受けてよいか = ({
   同じ組,
   同じ宛先,

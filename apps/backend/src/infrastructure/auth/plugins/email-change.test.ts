@@ -1,0 +1,404 @@
+import { eq, sql } from "drizzle-orm";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { mailRequests, sessions, users } from "#/db/schema";
+import type { DbClient } from "#/lib/db";
+import {
+  テスト用の認証,
+  テスト用の認証の依存,
+  届いたコード,
+  発行されたcookie,
+} from "#/utils/test/auth";
+import {
+  コードを要求する,
+  出力を集める,
+  呼ぶ,
+  認証のテストデータ,
+} from "#/utils/test/auth-scenario";
+import {
+  テストDBをリセットする,
+  テストDBを削除する,
+  テストDBを起動する,
+} from "#/utils/test/setup-db";
+import { 認証を作る } from "../create-auth";
+
+const 今 = new Date("2027-01-10T10:00:00Z");
+
+const ctx: { db?: DbClient } = {};
+
+const テストDB = (): DbClient => {
+  if (!ctx.db) {
+    throw new Error("テストDBが起動していない");
+  }
+  return ctx.db;
+};
+
+const { 利用者を登録する, 利用者のアドレス } = 認証のテストデータ(テストDB);
+
+const アドレスの変更を始める = async ({
+  認証: { auth, 送られたメール, ログインする },
+  email,
+  newEmail,
+}: {
+  認証: ReturnType<typeof テスト用の認証>;
+  email: string;
+  newEmail: string;
+}) => {
+  const headers = await ログインする(email);
+  const 要求 = await 呼ぶ({
+    auth,
+    path: "/email-otp/request-email-change",
+    body: { newEmail },
+    headers,
+  });
+  return {
+    headers,
+    要求,
+    届いた: () => 届いたコード({ 送られたメール, to: newEmail }),
+  };
+};
+
+describe("メールアドレスの変更を守る", () => {
+  beforeAll(async () => {
+    ctx.db = await テストDBを起動する();
+  });
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: 今 });
+    await テストDBをリセットする(テストDB());
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  afterAll(async () => {
+    await テストDBを削除する();
+  });
+
+  describe("メールアドレスの変更", () => {
+    it("ほかの人のアドレスなら、上限を数える前に断り、メールを送らない", async () => {
+      await 利用者を登録する("taro");
+      await 利用者を登録する("hanako");
+      const { auth, 送られたメール, ログインする } = テスト用の認証(テストDB());
+      const headers = await ログインする("taro@example.com");
+      const 要求の前 = 送られたメール.length;
+
+      const { status, body } = await 呼ぶ({
+        auth,
+        path: "/email-otp/request-email-change",
+        headers,
+        body: { newEmail: " Hanako@Example.com" },
+      });
+
+      expect([status, body]).toEqual([
+        409,
+        expect.objectContaining({ code: "EMAIL_TAKEN" }),
+      ]);
+      expect(送られたメール).toHaveLength(要求の前);
+      expect(
+        await テストDB()
+          .select()
+          .from(mailRequests)
+          .where(eq(mailRequests.kind, "change-email")),
+      ).toEqual([]);
+    });
+
+    it("今と同じアドレスは断り、上限には数えない", async () => {
+      await 利用者を登録する("taro");
+      const { 要求 } = await アドレスの変更を始める({
+        認証: テスト用の認証(テストDB()),
+        email: "taro@example.com",
+        newEmail: "taro@example.com",
+      });
+
+      expect(要求.status).toBe(400);
+      expect(
+        await テストDB()
+          .select()
+          .from(mailRequests)
+          .where(eq(mailRequests.kind, "change-email")),
+      ).toEqual([]);
+    });
+
+    it("同じ新しいアドレスへの 6 回目の要求は断る", async () => {
+      await 利用者を登録する("taro");
+      const { auth, ログインする } = テスト用の認証(テストDB());
+      const headers = await ログインする("taro@example.com");
+      const 要求する = () =>
+        呼ぶ({
+          auth,
+          path: "/email-otp/request-email-change",
+          headers,
+          body: { newEmail: "new@example.com" },
+        });
+      for (const _ of [1, 2, 3, 4, 5]) {
+        await 要求する();
+      }
+
+      const { status, body } = await 要求する();
+
+      expect([status, body]).toEqual([
+        429,
+        expect.objectContaining({ code: "TOO_MANY_MAIL_REQUESTS" }),
+      ]);
+    });
+
+    it("変更すると、旧アドレスへ 1 通知らせ、今のセッションだけを残す", async () => {
+      await 利用者を登録する("taro");
+      await 利用者を登録する("hanako");
+      const 認証 = テスト用の認証(テストDB());
+      const { auth, 送られたメール, ログインする } = 認証;
+      await ログインする("taro@example.com");
+      await ログインする("hanako@example.com");
+      const { headers, 届いた } = await アドレスの変更を始める({
+        認証,
+        email: "taro@example.com",
+        newEmail: "new@example.com",
+      });
+
+      const { status } = await 呼ぶ({
+        auth,
+        path: "/email-otp/change-email",
+        headers,
+        body: { newEmail: " New@Example.com", otp: 届いた() },
+      });
+
+      expect(status).toBe(200);
+      expect(await 利用者のアドレス()).toEqual([
+        "hanako@example.com",
+        "new@example.com",
+      ]);
+      expect(
+        送られたメール.filter(({ kind }) => kind === "email-changed"),
+      ).toEqual([{ kind: "email-changed", to: "taro@example.com" }]);
+      const 残ったセッション = await テストDB()
+        .select({ userId: sessions.userId, token: sessions.token })
+        .from(sessions)
+        .orderBy(sessions.userId);
+      expect(残ったセッション.map(({ userId }) => userId)).toEqual([
+        "hanako",
+        "taro",
+      ]);
+      expect(headers.get("cookie")).toContain(残ったセッション[1].token);
+    });
+
+    it("変更の応答で配る cookie には、新しいアドレスが入る", async () => {
+      await 利用者を登録する("taro");
+      const 認証 = テスト用の認証(テストDB());
+      const { headers, 届いた } = await アドレスの変更を始める({
+        認証,
+        email: "taro@example.com",
+        newEmail: "new@example.com",
+      });
+      const { response } = await 呼ぶ({
+        auth: 認証.auth,
+        path: "/email-otp/change-email",
+        headers,
+        body: { newEmail: "new@example.com", otp: 届いた() },
+      });
+
+      const { body } = await 呼ぶ({
+        auth: 認証.auth,
+        method: "GET",
+        path: "/get-session",
+        headers: { cookie: 発行されたcookie(response) },
+      });
+
+      expect(body).toMatchObject({ user: { email: "new@example.com" } });
+    });
+
+    it("旧アドレスへの通知は、上限に達していても送り、台帳で送信済みにする", async () => {
+      await 利用者を登録する("taro");
+      const 認証 = テスト用の認証(テストDB());
+      const { headers, 届いた } = await アドレスの変更を始める({
+        認証,
+        email: "taro@example.com",
+        newEmail: "new@example.com",
+      });
+      for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+        for (const _ of [1, 2]) {
+          await コードを要求する({
+            auth: 認証.auth,
+            email: "taro@example.com",
+            source: `192.0.2.${n}`,
+          });
+        }
+      }
+
+      await 呼ぶ({
+        auth: 認証.auth,
+        path: "/email-otp/change-email",
+        headers,
+        body: { newEmail: "new@example.com", otp: 届いた() },
+      });
+
+      expect(
+        await テストDB()
+          .select({ sentAt: mailRequests.sentAt })
+          .from(mailRequests)
+          .where(eq(mailRequests.kind, "email-changed")),
+      ).toEqual([{ sentAt: 今 }]);
+      expect(認証.送られたメール.at(-1)).toEqual({
+        kind: "email-changed",
+        to: "taro@example.com",
+      });
+    });
+
+    it("旧アドレスへの通知に失敗しても、変更は取り消さない", async () => {
+      出力を集める();
+      await 利用者を登録する("taro");
+      const 元 = テスト用の認証の依存(テストDB());
+      const auth = 認証を作る({
+        ...元.依存,
+        メールを送る: (mail) =>
+          mail.kind === "email-changed"
+            ? Promise.reject(new Error("送れない"))
+            : 元.依存.メールを送る(mail),
+        要求を受け付ける: (request) =>
+          request.kind === "email-changed"
+            ? Promise.reject(new Error("記録できない"))
+            : 元.依存.要求を受け付ける(request),
+      });
+      const { ログインする } = テスト用の認証(テストDB());
+      const headers = await ログインする("taro@example.com");
+      const body = { newEmail: "new@example.com" };
+      await 呼ぶ({
+        auth,
+        path: "/email-otp/request-email-change",
+        headers,
+        body,
+      });
+
+      const { status } = await 呼ぶ({
+        auth,
+        path: "/email-otp/change-email",
+        headers,
+        body: {
+          ...body,
+          otp: 届いたコード({
+            送られたメール: 元.送られたメール,
+            to: "new@example.com",
+          }),
+        },
+      });
+
+      expect(status).toBe(200);
+      expect(await 利用者のアドレス()).toEqual(["new@example.com"]);
+    });
+
+    it.each([
+      ["別の人", { 使う人: "hanako", 使うアドレス: "new@example.com" }],
+      ["別のアドレス", { 使う人: "taro", 使うアドレス: "x@example.com" }],
+    ])(
+      "変更のコードは、%sには使えない",
+      async (_, { 使う人, 使うアドレス }) => {
+        await 利用者を登録する("taro");
+        await 利用者を登録する("hanako");
+        const 認証 = テスト用の認証(テストDB());
+        const { 届いた } = await アドレスの変更を始める({
+          認証,
+          email: "taro@example.com",
+          newEmail: "new@example.com",
+        });
+        const headers = await 認証.ログインする(`${使う人}@example.com`);
+
+        const { status } = await 呼ぶ({
+          auth: 認証.auth,
+          path: "/email-otp/change-email",
+          headers,
+          body: { newEmail: 使うアドレス, otp: 届いた() },
+        });
+
+        expect(status).toBe(400);
+        expect(await 利用者のアドレス()).toEqual([
+          "hanako@example.com",
+          "taro@example.com",
+        ]);
+      },
+    );
+
+    it("コードを要求した後に、ほかの人がそのアドレスを使い始めたら断る", async () => {
+      await 利用者を登録する("taro");
+      const 認証 = テスト用の認証(テストDB());
+      const { headers, 届いた } = await アドレスの変更を始める({
+        認証,
+        email: "taro@example.com",
+        newEmail: "new@example.com",
+      });
+      await 利用者を登録する("new");
+
+      const { status, body } = await 呼ぶ({
+        auth: 認証.auth,
+        path: "/email-otp/change-email",
+        headers,
+        body: { newEmail: "new@example.com", otp: 届いた() },
+      });
+
+      expect([status, body]).toEqual([
+        409,
+        expect.objectContaining({ code: "EMAIL_TAKEN" }),
+      ]);
+    });
+
+    it("確認をすり抜けて同時に同じアドレスになろうとしたら、後の人を断り、通知もセッションの整理もしない", async () => {
+      const 出力 = 出力を集める();
+      await 利用者を登録する("taro");
+      const 認証 = テスト用の認証(テストDB());
+      await 認証.ログインする("taro@example.com");
+      const { headers, 届いた } = await アドレスの変更を始める({
+        認証,
+        email: "taro@example.com",
+        newEmail: "new@example.com",
+      });
+      const 確定前の登録 = Promise.withResolvers<void>();
+      const 登録した = Promise.withResolvers<void>();
+      const 先の人 = テストDB().transaction(async (tx) => {
+        await tx.insert(users).values({
+          id: "hanako",
+          email: "new@example.com",
+          name: "花子",
+        });
+        登録した.resolve();
+        await 確定前の登録.promise;
+      });
+      await 登録した.promise;
+
+      const 後の人 = 呼ぶ({
+        auth: 認証.auth,
+        path: "/email-otp/change-email",
+        headers,
+        body: { newEmail: "new@example.com", otp: 届いた() },
+      });
+      await vi
+        .waitFor(async () => {
+          const 待ち = await テストDB().execute(
+            sql`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`,
+          );
+          expect(待ち).toHaveLength(1);
+        })
+        .finally(() => 確定前の登録.resolve());
+      await 先の人;
+      const { status, body } = await 後の人;
+
+      expect([status, body]).toEqual([
+        409,
+        expect.objectContaining({ code: "EMAIL_TAKEN" }),
+      ]);
+      expect(await テストDB().select().from(sessions)).toHaveLength(2);
+      expect(認証.送られたメール.map(({ kind }) => kind)).not.toContain(
+        "email-changed",
+      );
+      expect(出力.join("\n")).not.toContain("new@example.com");
+    });
+  });
+});
