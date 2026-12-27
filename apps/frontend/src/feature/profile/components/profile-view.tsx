@@ -73,7 +73,7 @@ function ProfileSections({ user }: ProfileSectionsProps) {
     fetchSignedInUserId,
     signOutUnverifiedUser,
   });
-  const passkeys = usePasskeys();
+  const passkeys = usePasskeys(user.id);
   const passkeySection = useProfilePasskeys({ passkeys, run });
   const { startChange, confirmChange } = useChangeProfileEmail({
     currentEmail: user.email,

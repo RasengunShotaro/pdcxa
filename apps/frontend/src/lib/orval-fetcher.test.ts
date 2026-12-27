@@ -1,5 +1,70 @@
 import { describe, expect, it } from "vitest";
-import { handleOrvalResponse } from "./orval-fetcher";
+import { handleOrvalResponse, requestApi } from "./orval-fetcher";
+
+const createApi = (status: number) => {
+  const requests: { path: string; init: RequestInit | undefined }[] = [];
+  const expirations: string[] = [];
+  return {
+    requests,
+    expirations,
+    send: async (path: string, init?: RequestInit) => {
+      requests.push({ path, init });
+      return new Response("{}", { status });
+    },
+    onSessionExpired: () => {
+      expirations.push("expired");
+    },
+  };
+};
+
+describe("requestApi", () => {
+  it("渡されたパスを、接頭辞を足さずに同じドメインで呼ぶ", async () => {
+    const { requests, send, onSessionExpired } = createApi(200);
+
+    await requestApi({ path: "/api/pd", send, onSessionExpired });
+
+    expect(requests[0].path).toBe("/api/pd");
+  });
+
+  it("認証の情報をヘッダーに付けず、渡された指定のまま送る", async () => {
+    const { requests, send, onSessionExpired } = createApi(200);
+    const options = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    };
+
+    await requestApi({ path: "/api/pd", options, send, onSessionExpired });
+
+    expect(requests[0].init).toEqual({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+  });
+
+  it("ログインが切れていると断られたら知らせて、呼び出し元にも失敗を返す", async () => {
+    const { expirations, send, onSessionExpired } = createApi(401);
+
+    await expect(
+      requestApi({ path: "/api/pd", send, onSessionExpired }),
+    ).rejects.toThrow("API request failed: 401");
+    expect(expirations).toEqual(["expired"]);
+  });
+
+  it.each([200, 403, 500])(
+    "%i の応答は、ログイン切れとして扱わない",
+    async (status) => {
+      const { expirations, send, onSessionExpired } = createApi(status);
+
+      await Promise.allSettled([
+        requestApi({ path: "/api/pd", send, onSessionExpired }),
+      ]);
+
+      expect(expirations).toEqual([]);
+    },
+  );
+});
 
 describe("API レスポンスを envelope に変換する", () => {
   it("成功レスポンスの JSON ボディを data に載せて返す", async () => {

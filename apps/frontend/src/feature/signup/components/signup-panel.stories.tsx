@@ -3,6 +3,7 @@ import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { expect, fn, mocked, userEvent, waitFor, within } from "storybook/test";
 import { メールでログインした直後の印 } from "@/feature/passkey/just-signed-in";
 import { LoginScene } from "@/feature/signin/components/login-scene/login-scene";
+import { stayAt } from "@/lib/navigation/stay-at";
 import type {
   AcceptInvitationResult,
   CheckInvitationResult,
@@ -30,7 +31,7 @@ const meta: Meta<typeof SignupPanel> = {
       </LoginScene>
     ),
   ],
-  args: { token: "invitation-token", flow: aFlow() },
+  args: { token: "invitation-token", flow: aFlow(), loadPage: fn() },
   beforeEach: () => {
     メールでログインした直後の印.消す();
   },
@@ -176,6 +177,16 @@ export const Registered: Story = {
       displayName: "山田 花子",
       userName: "hanako",
     });
+  },
+};
+
+export const StuckAfterRegistered: Story = {
+  name: "登録したのにアプリへ移れなければ、全体を読み込む",
+  beforeEach: () => stayAt("/signup"),
+  play: async ({ args, canvasElement }) => {
+    await fillAndSubmit(canvasElement);
+
+    await waitFor(() => expect(args.loadPage).toHaveBeenCalledWith("/"));
   },
 };
 

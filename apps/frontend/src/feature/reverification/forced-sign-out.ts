@@ -1,12 +1,16 @@
+import { createStoredValue, type StoredValue } from "@/lib/browser-storage";
+
 export type ForcedSignOutStatus = "none" | "signingOut" | "failed";
 
 export interface ForcedSignOut {
   readonly read: () => ForcedSignOutStatus;
   readonly subscribe: (listener: () => void) => () => void;
   readonly run: (signOut: () => Promise<void>) => Promise<ForcedSignOutStatus>;
+  readonly needsResume: () => boolean;
+  readonly reset: () => void;
 }
 
-export const createForcedSignOut = (): ForcedSignOut => {
+export const createForcedSignOut = (unfinished: StoredValue): ForcedSignOut => {
   const listeners = new Set<() => void>();
   let status: ForcedSignOutStatus = "none";
 
@@ -16,6 +20,11 @@ export const createForcedSignOut = (): ForcedSignOut => {
       listener();
     }
     return next;
+  };
+
+  const release = (): ForcedSignOutStatus => {
+    unfinished.remove();
+    return moveTo("none");
   };
 
   return {
@@ -30,15 +39,27 @@ export const createForcedSignOut = (): ForcedSignOut => {
       if (status === "signingOut") {
         return status;
       }
+      unfinished.write("1");
       moveTo("signingOut");
       try {
         await signOut();
-        return moveTo("none");
+        return release();
       } catch {
         return moveTo("failed");
       }
     },
+    needsResume: () => status === "none" && unfinished.read() !== null,
+    reset: () => {
+      release();
+    },
   };
 };
 
-export const 本人と確認できない人のログアウト = createForcedSignOut();
+export const ログアウトの途中の印 = createStoredValue({
+  kind: "sessionStorage",
+  key: "pdcxa.forced-sign-out",
+});
+
+export const 本人と確認できない人のログアウト = createForcedSignOut(
+  ログアウトの途中の印,
+);

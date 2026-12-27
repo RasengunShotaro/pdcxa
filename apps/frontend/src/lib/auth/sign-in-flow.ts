@@ -8,7 +8,7 @@ export type CodeSignInResult =
   | { ok: true }
   | {
       ok: false;
-      reason: "incorrectCode" | "tooManyAttempts" | "offline" | "unknown";
+      reason: "incorrectCode" | "offline" | "unknown";
     };
 
 export interface CodeSignInInput {

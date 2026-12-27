@@ -1,23 +1,17 @@
 "use client";
 
+import { authClient } from "./auth-client";
 import { type EmailChangeResult, startEmailChange } from "./email-change";
+import {
+  type ConfirmEmailInput,
+  createEmailChangeRequests,
+  type EmailChangeRequests,
+} from "./email-change-requests";
 import { AUTH_MOCKING } from "./mocking";
-
-export interface ConfirmEmailInput {
-  readonly email: string;
-  readonly code: string;
-}
 
 export interface ChangeEmail {
   readonly startChange: (email: string) => Promise<EmailChangeResult>;
   readonly confirmChange: (
-    input: ConfirmEmailInput,
-  ) => Promise<EmailChangeResult>;
-}
-
-interface EmailChangeRequests {
-  readonly sendCode: (email: string) => Promise<EmailChangeResult>;
-  readonly confirmCode: (
     input: ConfirmEmailInput,
   ) => Promise<EmailChangeResult>;
 }
@@ -31,20 +25,13 @@ const mockRequests: EmailChangeRequests = {
   confirmCode: async () => ({ ok: true }),
 };
 
-const disconnectedRequests: EmailChangeRequests = {
-  sendCode: async () => ({ ok: false, reason: "unknown" }),
-  confirmCode: async () => ({ ok: false, reason: "unknown" }),
-};
+const { sendCode, confirmCode } = AUTH_MOCKING
+  ? mockRequests
+  : createEmailChangeRequests(authClient);
 
 export const useChangeEmail = ({
   currentEmail,
-}: UseChangeEmailInput): ChangeEmail => {
-  const { sendCode, confirmCode } = AUTH_MOCKING
-    ? mockRequests
-    : disconnectedRequests;
-
-  return {
-    startChange: (email) => startEmailChange({ currentEmail, email, sendCode }),
-    confirmChange: confirmCode,
-  };
-};
+}: UseChangeEmailInput): ChangeEmail => ({
+  startChange: (email) => startEmailChange({ currentEmail, email, sendCode }),
+  confirmChange: confirmCode,
+});

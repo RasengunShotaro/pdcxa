@@ -20,7 +20,7 @@ interface PasskeyPromptProps {
   onPostpone: () => void;
 }
 
-type ErrorReason = "alreadyRegistered" | "notFresh" | "unknown";
+type ErrorReason = "alreadyRegistered" | "notFresh" | "offline" | "unknown";
 
 type AskState =
   | { status: "idle" }
@@ -35,17 +35,22 @@ const ERROR_MESSAGE: Record<ErrorReason, string> = {
     "この端末には、既にパスキーがあります。追加しなくても、パスキーでログインできます。",
   notFresh:
     "ログインから時間がたったため、追加できませんでした。プロフィール画面から追加してください。",
+  offline:
+    "通信できませんでした。インターネットの接続を確認して、もう一度お試しください。",
   unknown: "パスキーを追加できませんでした。時間をおいて再試行してください。",
 };
 
 const ERROR_TOAST: Record<ErrorReason, string> = {
   alreadyRegistered: "この端末には、既にパスキーがあります",
   notFresh: "ログインから時間がたったため、追加できませんでした",
+  offline: "通信できませんでした",
   unknown: "パスキーを追加できませんでした",
 };
 
 const canAddAgain = (state: AskState): boolean =>
-  state.status !== "error" || state.reason === "unknown";
+  state.status !== "error" ||
+  state.reason === "offline" ||
+  state.reason === "unknown";
 
 interface AskStepProps {
   state: AskState;

@@ -1,14 +1,19 @@
 "use client";
 
 import { Check, Fingerprint, type LucideIcon, MailCheck } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { type ReactNode, useState, useTransition } from "react";
+import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import type { StepDirection } from "@/components/elements/step-transition";
 import { メールでログインした直後の印 } from "@/feature/passkey/just-signed-in";
+import { 本人と確認できない人のログアウト } from "@/feature/reverification/forced-sign-out";
 import { パスキーの印 } from "@/lib/auth/passkey-mark";
 import type { SignInFlow } from "@/lib/auth/sign-in-flow";
 import { useSignInFlow } from "@/lib/auth/use-sign-in-flow";
+import {
+  type LoadPage,
+  loadPage as loadFromServer,
+} from "@/lib/navigation/load-page";
+import { useMoveToApp } from "../hooks/use-move-to-app";
 import { useSendSupportRequest } from "../hooks/use-send-support-request";
 import { useSigninDevice } from "../hooks/use-signin-device";
 import { ログイン手段を決める } from "../signin-methods";
@@ -23,6 +28,7 @@ import { SupportRequestForm } from "./support-request-form";
 interface SignInFormProps {
   flow?: SignInFlow;
   sendSupportRequest?: SendSupportRequest;
+  loadPage?: LoadPage;
 }
 
 type StepName = "methods" | "code" | "support" | "supportAccepted";
@@ -52,14 +58,20 @@ const FIRST_PROGRESS: Progress = {
 
 const SUPPORT_TITLE = "メールが使えない方";
 
-export function SignInForm({ flow, sendSupportRequest }: SignInFormProps) {
+export function SignInForm({
+  flow,
+  sendSupportRequest,
+  loadPage = loadFromServer,
+}: SignInFormProps) {
   const connectedFlow = useSignInFlow();
   const connectedSupport = useSendSupportRequest();
   const signIn = flow ?? connectedFlow;
   const sendRequest = sendSupportRequest ?? connectedSupport.sendSupportRequest;
-  const router = useRouter();
   const device = useSigninDevice();
-  const [isLeaving, startLeaving] = useTransition();
+  const { isMoving: isLeaving, moveToApp } = useMoveToApp({
+    history: "push",
+    loadPage,
+  });
   const [progress, setProgress] = useState(FIRST_PROGRESS);
   const [email, setEmail] = useState("");
   const [sentAt, setSentAt] = useState(0);
@@ -76,8 +88,9 @@ export function SignInForm({ flow, sendSupportRequest }: SignInFormProps) {
     setProgress((current) => ({ ...current, ...next, hasMoved: true }));
 
   const enterApp = () => {
+    本人と確認できない人のログアウト.reset();
     アプリへ入る演出を始める();
-    startLeaving(() => router.push("/"));
+    moveToApp();
     toast.success("ログインしました!");
   };
 

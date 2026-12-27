@@ -14,15 +14,27 @@
           "binding": "R2",
           "bucket_name": "dev"
         }
+      ],
+      "services": [
+        {
+          "binding": "BACKEND",
+          "service": "backend-dev"
+        }
       ]
     }
   },
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "name": "pdcxa",
   "r2_buckets": [
     {
       "binding": "R2",
       "bucket_name": "prod"
+    }
+  ],
+  "services": [
+    {
+      "binding": "BACKEND",
+      "service": "backend"
     }
   ]
 }

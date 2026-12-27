@@ -42,8 +42,6 @@ const SEND_CODE_MESSAGE = {
 
 const CODE_MESSAGE = {
   incorrectCode: "確認コードが正しくありません。もう一度入力してください。",
-  tooManyAttempts:
-    "確認コードの入力回数が上限に達しました。確認コードを再送してください。",
   offline: OFFLINE_MESSAGE,
   unknown: "本人確認に失敗しました。時間をおいて再試行してください。",
 } as const;
@@ -134,10 +132,7 @@ function ReverificationSteps({
           return "accepted";
         }
         showError(CODE_MESSAGE[result.reason]);
-        return result.reason === "incorrectCode" ||
-          result.reason === "tooManyAttempts"
-          ? "codeRejected"
-          : "failed";
+        return result.reason === "incorrectCode" ? "codeRejected" : "failed";
       },
     });
 

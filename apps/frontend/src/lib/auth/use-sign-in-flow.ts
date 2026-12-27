@@ -1,7 +1,9 @@
 "use client";
 
+import { authClient } from "./auth-client";
 import { AUTH_MOCKING } from "./mocking";
 import type { SignInFlow } from "./sign-in-flow";
+import { createSignInFlow } from "./sign-in-requests";
 
 const mockSignInFlow: SignInFlow = {
   signInWithPasskey: async () => ({ ok: true }),
@@ -9,11 +11,6 @@ const mockSignInFlow: SignInFlow = {
   signInWithCode: async () => ({ ok: true }),
 };
 
-const disconnectedSignInFlow: SignInFlow = {
-  signInWithPasskey: async () => ({ ok: false }),
-  sendCode: async () => ({ ok: false, reason: "unknown" }),
-  signInWithCode: async () => ({ ok: false, reason: "unknown" }),
-};
+const signInFlow = AUTH_MOCKING ? mockSignInFlow : createSignInFlow(authClient);
 
-export const useSignInFlow = (): SignInFlow =>
-  AUTH_MOCKING ? mockSignInFlow : disconnectedSignInFlow;
+export const useSignInFlow = (): SignInFlow => signInFlow;

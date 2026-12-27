@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { メールでログインした直後の印 } from "@/feature/passkey/just-signed-in";
+import { 本人と確認できない人のログアウト } from "@/feature/reverification/forced-sign-out";
 import { パスキーの印 } from "@/lib/auth/passkey-mark";
+import { stayAt } from "@/lib/navigation/stay-at";
 import { SignInForm } from "./signin-form";
 
 const CODE_SENT =
@@ -50,12 +53,15 @@ const meta: Meta<typeof SignInForm> = {
       signInWithCode: fn(async () => ({ ok: true }) as const),
     },
     sendSupportRequest: fn(async () => ({ ok: true }) as const),
+    loadPage: fn(),
   },
 };
 
 export default meta;
 
 type Story = StoryObj<typeof SignInForm>;
+
+const 前の人のデータが残る端末 = new QueryClient();
 
 const okFlow = {
   signInWithPasskey: async () => ({ ok: true }) as const,
@@ -186,6 +192,68 @@ export const PasskeySuccess: Story = {
 
     await ログインの完了を待つ();
     await expect(パスキーの印.ある()).toBe(true);
+  },
+};
+
+export const StuckAfterSignIn: Story = {
+  name: "ログインしたのにアプリへ移れなければ、全体を読み込む",
+  beforeEach: () => stayAt("/signin"),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "パスキーでログイン" }),
+    );
+
+    await waitFor(() => expect(args.loadPage).toHaveBeenCalledWith("/"));
+    await expect(args.loadPage).toHaveBeenCalledOnce();
+  },
+};
+
+export const PreviousPersonForgotten: Story = {
+  name: "ログインすると、前の人のデータを端末から消す",
+  beforeEach: () => {
+    前の人のデータが残る端末.setQueryData(["user"], "前の人");
+  },
+  decorators: [
+    (Story) => (
+      <QueryClientProvider client={前の人のデータが残る端末}>
+        <Story />
+      </QueryClientProvider>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "パスキーでログイン" }),
+    );
+
+    await ログインの完了を待つ();
+    await expect(
+      前の人のデータが残る端末.getQueryData(["user"]),
+    ).toBeUndefined();
+  },
+};
+
+export const ReleasesForcedSignOut: Story = {
+  name: "ログインし直すと、前のログアウトのやり直しを求めない",
+  beforeEach: async () => {
+    await 本人と確認できない人のログアウト.run(() =>
+      Promise.reject(new Error("offline")),
+    );
+    return () => 本人と確認できない人のログアウト.reset();
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "パスキーでログイン" }),
+    );
+
+    await ログインの完了を待つ();
+    await expect(本人と確認できない人のログアウト.read()).toBe("none");
+    await expect(本人と確認できない人のログアウト.needsResume()).toBe(false);
   },
 };
 

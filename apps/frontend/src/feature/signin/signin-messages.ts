@@ -38,11 +38,6 @@ export const SIGNIN_FAILURE: Readonly<
     message:
       "確認コードが正しくありません。最新のメールに記載されたコードを入力してください。",
   },
-  tooManyAttempts: {
-    severity: "error",
-    message:
-      "確認コードの入力回数が上限に達しました。確認コードを再送してください。",
-  },
 };
 
 export const CODE_SENT_MESSAGE =

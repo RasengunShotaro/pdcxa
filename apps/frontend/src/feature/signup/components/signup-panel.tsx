@@ -1,12 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { StepTransition } from "@/components/elements/step-transition";
 import { メールでログインした直後の印 } from "@/feature/passkey/just-signed-in";
+import { 本人と確認できない人のログアウト } from "@/feature/reverification/forced-sign-out";
 import { LoginSheet } from "@/feature/signin/components/login-scene/login-sheet";
+import { useMoveToApp } from "@/feature/signin/hooks/use-move-to-app";
 import { アプリへ入る演出を始める } from "@/feature/signin/transition/enter-app-transition";
+import {
+  type LoadPage,
+  loadPage as loadFromServer,
+} from "@/lib/navigation/load-page";
 import { useAcceptInvitation } from "../hooks/use-accept-invitation";
 import type {
   AcceptInvitationResult,
@@ -25,6 +30,7 @@ import { SignupSkeleton } from "./signup-skeleton";
 interface SignupPanelProps {
   token: string | null;
   flow?: InvitationFlow;
+  loadPage?: LoadPage;
 }
 
 const DESCRIPTION: Record<SignupState["status"], string> = {
@@ -40,10 +46,14 @@ const DESCRIPTION: Record<SignupState["status"], string> = {
 const stepOf = (state: SignupState): string =>
   state.status === "notChecked" ? "checking" : state.status;
 
-export function SignupPanel({ token, flow }: SignupPanelProps) {
+export function SignupPanel({
+  token,
+  flow,
+  loadPage = loadFromServer,
+}: SignupPanelProps) {
   const seam = useAcceptInvitation();
   const { checkInvitation, acceptInvitation } = flow ?? seam;
-  const router = useRouter();
+  const { moveToApp } = useMoveToApp({ history: "replace", loadPage });
   const [state, setState] = useState<SignupState>(
     token === null ? { status: "linkIncomplete" } : { status: "notChecked" },
   );
@@ -87,9 +97,10 @@ export function SignupPanel({ token, flow }: SignupPanelProps) {
     }
     const result = await acceptInvitation({ token, ...profile });
     if (result.ok) {
+      本人と確認できない人のログアウト.reset();
       メールでログインした直後の印.付ける();
       アプリへ入る演出を始める();
-      router.replace("/");
+      moveToApp();
       return result;
     }
     if (

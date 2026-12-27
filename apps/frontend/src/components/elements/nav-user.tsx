@@ -13,13 +13,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { avatarInitials } from "@/feature/pd/components/timeline/avatar-initials";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
-import { useSignOut } from "@/lib/auth/use-sign-out";
+import { useSignOutWithNotice } from "@/lib/auth/use-sign-out";
 import { useAppSheets } from "./app-sheets";
 import styles from "./app-shell.module.css";
 
 export function NavUser() {
   const { user } = useCurrentUser();
-  const { signOut } = useSignOut();
+  const { signOut } = useSignOutWithNotice();
   const { openSheet } = useAppSheets();
 
   const displayName = user?.displayName ?? "ユーザー";
