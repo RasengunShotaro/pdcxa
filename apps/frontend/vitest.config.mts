@@ -18,9 +18,6 @@ export default defineConfig({
     },
   },
   define: {
-    "process.env.NEXT_PUBLIC_API_URL": JSON.stringify(
-      process.env.NEXT_PUBLIC_API_URL ?? "",
-    ),
     "process.env.NEXT_PUBLIC_API_MOCKING": JSON.stringify(
       process.env.NEXT_PUBLIC_API_MOCKING ?? "",
     ),

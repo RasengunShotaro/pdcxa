@@ -1,17 +1,15 @@
 import { ApiError } from "./api-error";
+import {
+  type HandleSessionExpired,
+  handleSessionExpired,
+} from "./auth/session-expired";
 
-declare global {
-  interface Window {
-    Clerk?: {
-      loaded?: boolean;
-      session?: {
-        getToken: () => Promise<string | null>;
-      } | null;
-    };
-  }
+interface RequestApiInput {
+  readonly path: string;
+  readonly options?: RequestInit;
+  readonly send: (path: string, init?: RequestInit) => Promise<Response>;
+  readonly onSessionExpired: HandleSessionExpired;
 }
-
-const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 
 const parseJsonBody = (body: string): unknown => {
   try {
@@ -19,34 +17,6 @@ const parseJsonBody = (body: string): unknown => {
   } catch {
     return {};
   }
-};
-
-const sleep = (ms: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms));
-
-const MOCKING_ENABLED = process.env.NEXT_PUBLIC_API_MOCKING === "enabled";
-
-const getToken = async (): Promise<string | null> => {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  if (MOCKING_ENABLED) {
-    return null;
-  }
-
-  for (let i = 0; i < 50; i++) {
-    const session = window.Clerk?.session;
-    if (session) {
-      return session.getToken();
-    }
-    if (window.Clerk?.loaded) {
-      return null;
-    }
-    await sleep(100);
-  }
-
-  return null;
 };
 
 const isBinaryResponse = (res: Response): boolean => {
@@ -80,20 +50,26 @@ export const handleOrvalResponse = async <T>(res: Response): Promise<T> => {
   } as T;
 };
 
+export const requestApi = async <T>({
+  path,
+  options,
+  send,
+  onSessionExpired,
+}: RequestApiInput): Promise<T> => {
+  const res = await send(path, options);
+  if (res.status === 401) {
+    onSessionExpired();
+  }
+  return handleOrvalResponse<T>(res);
+};
+
 export const orvalFetch = async <T>(
   path: string,
   options?: RequestInit,
-): Promise<T> => {
-  const token = await getToken();
-  const headers = new Headers(options?.headers);
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-
-  const res = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers,
+): Promise<T> =>
+  requestApi<T>({
+    path,
+    options,
+    send: (target, init) => fetch(target, init),
+    onSessionExpired: handleSessionExpired,
   });
-
-  return handleOrvalResponse<T>(res);
-};
